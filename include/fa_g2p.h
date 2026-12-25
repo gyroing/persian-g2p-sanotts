@@ -25,12 +25,31 @@
  */
 
 
-#define FA_HOMO_NONE 255u
+/* 1-byte Persian POS bitmask (DFAB v3 + FHOM v3 + FEZF v1) */
+#define FA_POS_NOUN  0x01u
+#define FA_POS_ADJ   0x02u
+#define FA_POS_VERB  0x04u
+#define FA_POS_PREP  0x08u
+#define FA_POS_DET   0x10u
+#define FA_POS_PRON  0x20u
+#define FA_POS_ADV   0x40u
+#define FA_POS_CONJ  0x80u
+
+typedef struct FaDict FaDict;
+typedef struct FaPosModel FaPosModel;
+static inline uint8_t fa_dict_pos(const FaDict *d, const char *key);
+static void fa_pos_tag_clause(const FaPosModel *pm, const FaDict *d,
+                              const char *const *toks, size_t n, uint8_t *out_pos);
+
+#define FA_HOMO_NONE   255u
+#define FA_HOMO_NO_CUE 0xFFFFu
 enum { FA_HOMO_MAX_CW = 256 };
 
 typedef struct {
     const char     *pool;
     uint32_t        pool_size;
+    uint32_t        version;     /* 2 or 3 */
+    uint32_t        ent_stride;  /* 36 for v2, 60 for v3 */
     uint32_t        n_cues;
     uint32_t        n_entries;
     uint32_t        n_lex;
@@ -59,7 +78,9 @@ static int fa_homograph_init(FaHomograph *hb, const uint8_t *buf, size_t sz) {
     memset(hb, 0, sizeof(*hb));
     if (!buf || sz < 40u) return -1;
     if (memcmp(buf, "FHOM", 4) != 0) return -2;
-    if (fa_fh_rd32(buf + 4u) != 2u) return -3;
+    uint32_t ver = fa_fh_rd32(buf + 4u);
+    if (ver != 2u && ver != 3u) return -3;
+    uint32_t stride = (ver == 3u) ? 60u : 36u;
 
     uint32_t n_cues      = fa_fh_rd32(buf + 8u);
     uint32_t n_entries   = fa_fh_rd32(buf + 12u);
@@ -71,11 +92,13 @@ static int fa_homograph_init(FaHomograph *hb, const uint8_t *buf, size_t sz) {
     uint32_t pool_off    = fa_fh_rd32(buf + 36u);
 
     if ((size_t)cues_off + (size_t)n_cues * 4u > sz) return -4;
-    if ((size_t)entries_off + (size_t)n_entries * 36u > sz) return -5;
+    if ((size_t)entries_off + (size_t)n_entries * (size_t)stride > sz) return -5;
     if ((size_t)lex_off + (size_t)n_lex * 12u > sz) return -6;
     if ((size_t)bloom_off + 512u > sz) return -7;
     if ((size_t)pool_off > sz) return -8;
 
+    hb->version     = ver;
+    hb->ent_stride  = stride;
     hb->n_cues      = n_cues;
     hb->n_entries   = n_entries;
     hb->n_lex       = n_lex;
@@ -181,7 +204,7 @@ static const uint8_t *fa_hm_bsearch_entry(const FaHomograph *hb, const char *key
     uint32_t lo = 0, hi = hb->n_entries;
     while (lo < hi) {
         uint32_t mid = lo + ((hi - lo) >> 1);
-        const uint8_t *rec = hb->entries_raw + (size_t)mid * 36u;
+        const uint8_t *rec = hb->entries_raw + (size_t)mid * (size_t)hb->ent_stride;
         const char *mk = fa_fh_pool_str(hb, fa_fh_rd32(rec));
         if (!mk) break;
         int cmp = strcmp(mk, key);
@@ -250,19 +273,34 @@ typedef struct {
     uint8_t  wlen[FA_HOMO_MAX_CW];
     uint16_t tok_start[FA_HOMO_MAX_CW];
     uint16_t tok_end[FA_HOMO_MAX_CW];
+    uint8_t  pos_tags[FA_HOMO_MAX_CW];
     int      nw;
 } FaHomoClauseData;
 
 typedef struct {
     const FaHomograph *homo;
-    const char       *clause;
-    FaHomoClauseData *data;
+    const FaDict      *dict;
+    const FaPosModel  *pos;
+    const char        *clause;
+    FaHomoClauseData  *data;
 } FaHomoClauseCtx;
 
-static inline void fa_homo_clause_init(FaHomoClauseCtx *ctx, const FaHomograph *homo, const char *clause) {
-    ctx->homo    = homo;
+static inline void fa_homo_clause_init_pos(FaHomoClauseCtx *ctx, const FaHomograph *homo,
+                                           const FaDict *dict, const FaPosModel *pos, const char *clause) {
+    ctx->homo   = homo;
+    ctx->dict   = dict;
+    ctx->pos    = pos;
     ctx->clause = clause;
     ctx->data   = NULL;
+}
+
+static inline void fa_homo_clause_init_ex(FaHomoClauseCtx *ctx, const FaHomograph *homo,
+                                          const FaDict *dict, const char *clause) {
+    fa_homo_clause_init_pos(ctx, homo, dict, NULL, clause);
+}
+
+static inline void fa_homo_clause_init(FaHomoClauseCtx *ctx, const FaHomograph *homo, const char *clause) {
+    fa_homo_clause_init_ex(ctx, homo, NULL, clause);
 }
 
 static inline void fa_homo_clause_free(FaHomoClauseCtx *ctx) {
@@ -294,8 +332,14 @@ static int fa_homo_clause_ensure_init(FaHomoClauseCtx *ctx) {
             d->wlen[d->nw]      = (uint8_t)clen;
             d->tok_start[d->nw] = (uint16_t)start_off;
             d->tok_end[d->nw]   = (uint16_t)end_off;
+            d->pos_tags[d->nw]  = 0u;
             d->nw++;
         }
+    }
+    if (d->nw > 0 && (ctx->pos || ctx->dict)) {
+        const char *ptrs[FA_HOMO_MAX_CW];
+        for (int i = 0; i < d->nw; i++) ptrs[i] = d->wbuf[i];
+        fa_pos_tag_clause(ctx->pos, ctx->dict, ptrs, (size_t)d->nw, d->pos_tags);
     }
     ctx->data = d;
     return 1;
@@ -825,7 +869,7 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
         }
     }
 
-    /* ---- لایهٔ ۳: رأی‌گیری وزن‌دار (سرنخ‌های معنایی + ویژگی‌های ساختاری SOV) ---- */
+    /* ---- لایهٔ ۳: رأی‌گیری وزن‌دار (سرنخ‌های جهت‌دار FHOM v3 + قوی + معنایی + POS/SOV) ---- */
     int scores[4] = {0, 0, 0, 0};
     if (verb_mask != 0) {
         if (is_nominal_clitic) {
@@ -855,6 +899,33 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
                     if (verb_mask & (1u << r)) scores[r] += 1;
                 }
             }
+            /* سیگنال POS بافت‌محور FPOS v1 (یا پشتیبان DFAB v3) روی واژه و همسایه‌ها */
+            if (ctx->pos || ctx->dict) {
+                uint8_t p_cur  = d->pos_tags[tok_s];
+                uint8_t p_prev = (tok_s > 0) ? d->pos_tags[tok_s - 1] : 0u;
+                uint8_t p_next = (tok_e + 1 < d->nw) ? d->pos_tags[tok_e + 1] : 0u;
+                if (ctx->pos) {
+                    if (p_cur == FA_POS_VERB) {
+                        for (uint8_t r = 0; r < n_read; r++)
+                            if (verb_mask & (1u << r)) scores[r] += 2;
+                    } else if ((p_cur & (FA_POS_NOUN | FA_POS_ADJ | FA_POS_ADV | FA_POS_PREP)) && !(p_cur & FA_POS_VERB)) {
+                        for (uint8_t r = 0; r < n_read; r++)
+                            if (!(verb_mask & (1u << r))) scores[r] += 2;
+                    }
+                }
+                if ((p_prev & (FA_POS_DET | FA_POS_PREP)) && !(p_prev & FA_POS_VERB)) {
+                    for (uint8_t r = 0; r < n_read; r++)
+                        if (!(verb_mask & (1u << r))) scores[r] += 2;
+                }
+                if ((p_next & FA_POS_VERB) && !(p_next & FA_POS_NOUN)) {
+                    for (uint8_t r = 0; r < n_read; r++)
+                        if (!(verb_mask & (1u << r))) scores[r] += 2;
+                }
+                if ((p_prev & FA_POS_NOUN) && !next1) {
+                    for (uint8_t r = 0; r < n_read; r++)
+                        if (verb_mask & (1u << r)) scores[r] += 2;
+                }
+            }
         }
     }
 
@@ -863,6 +934,29 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
         for (uint8_t r = 0; r < n_read; r++) {
             if (fa_hm_word_in_list(hb, zwnj_next, zlen, fa_fh_cue_str(hb, r_cue[r]))) {
                 scores[r] += 3;
+            }
+        }
+    }
+
+    /* سرنخ‌های جهت‌دار و قوی FHOM v3 (بدون نیاز به هاردکد قاعده در C) */
+    const char *next2 = (tok_e + 2 < d->nw) ? d->wbuf[tok_e + 2] : NULL;
+    uint16_t p_cue[4] = { FA_HOMO_NO_CUE, FA_HOMO_NO_CUE, FA_HOMO_NO_CUE, FA_HOMO_NO_CUE };
+    uint16_t n_cue[4] = { FA_HOMO_NO_CUE, FA_HOMO_NO_CUE, FA_HOMO_NO_CUE, FA_HOMO_NO_CUE };
+    uint16_t s_cue[4] = { FA_HOMO_NO_CUE, FA_HOMO_NO_CUE, FA_HOMO_NO_CUE, FA_HOMO_NO_CUE };
+    if (hb->version == 3u) {
+        for (uint8_t r = 0; r < n_read; r++) {
+            p_cue[r] = fa_fh_rd16(rec + 36u + (size_t)r * 2u);
+            n_cue[r] = fa_fh_rd16(rec + 44u + (size_t)r * 2u);
+            s_cue[r] = fa_fh_rd16(rec + 52u + (size_t)r * 2u);
+            if (p_cue[r] != FA_HOMO_NO_CUE) {
+                const char *ps = fa_fh_cue_str(hb, p_cue[r]);
+                if (prev1 && fa_hm_word_in_list(hb, prev1, strlen(prev1), ps)) scores[r] += 7;
+                else if (prev2 && fa_hm_word_in_list(hb, prev2, strlen(prev2), ps)) scores[r] += 4;
+            }
+            if (n_cue[r] != FA_HOMO_NO_CUE) {
+                const char *ns = fa_fh_cue_str(hb, n_cue[r]);
+                if (next1 && fa_hm_word_in_list(hb, next1, strlen(next1), ns)) scores[r] += 7;
+                else if (next2 && fa_hm_word_in_list(hb, next2, strlen(next2), ns)) scores[r] += 4;
             }
         }
     }
@@ -880,7 +974,10 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
         int dist = (i < tok_s) ? (tok_s - i) : (i - tok_e);
         int weight = (dist == 1) ? 4 : ((dist == 2) ? 3 : ((dist <= 5) ? 2 : 1));
         for (uint8_t r = 0; r < n_read; r++) {
-            if (fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, r_cue[r]))) {
+            if (s_cue[r] != FA_HOMO_NO_CUE &&
+                fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, s_cue[r]))) {
+                scores[r] += weight * 2;
+            } else if (fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, r_cue[r]))) {
                 scores[r] += weight;
             }
         }
@@ -1659,14 +1756,83 @@ static void fa_transform_times(FaBuf *buf, const FaG2PRules *rules) {
 
 static void fa_apply_ordinal_ending(FaBuf *spoken, long long val_ord, const FaG2PRules *rules);
 
+static int fa_emit_natural_date(FaBuf *out, long year, long month, long day, const FaG2PRules *rules) {
+    if (!rules || !rules->loaded) return 0;
+    if (month < 1 || month > 12 || day < 1 || day > 31) return 0;
+    int is_jalali = (year >= 1200 && year <= 1599);
+    int is_greg   = (year >= 1700 && year <= 2199);
+    if (!is_jalali && !is_greg) return 0;
+
+    static const char *const FA_MONTHS_FB[13] = {
+        "",
+        "\xD9\x81\xD8\xB1\xD9\x88\xD8\xB1\xD8\xAF\xDB\x8C\xD9\x86",                 /* فروردین */
+        "\xD8\xA7\xD8\xB1\xD8\xAF\xDB\x8C\xD8\xA8\xD9\x87\xD8\xB4\xD8\xAA",         /* اردیبهشت */
+        "\xD8\xAE\xD8\xB1\xD8\xAF\xD8\xA7\xD8\xAF",                                 /* خرداد */
+        "\xD8\xAA\xDB\x8C\xD8\xB1",                                                 /* تیر */
+        "\xD9\x85\xD8\xB1\xD8\xAF\xD8\xA7\xD8\xAF",                                 /* مرداد */
+        "\xD8\xB4\xD9\x87\xD8\xB1\xDB\x8C\xD9\x88\xD8\xB1",                         /* شهریور */
+        "\xD9\x85\xD9\x87\xD8\xB1",                                                 /* مهر */
+        "\xD8\xA2\xD8\xA8\xD8\xA7\xD9\x86",                                         /* آبان */
+        "\xD8\xA2\xD8\xB0\xD8\xB1",                                                 /* آذر */
+        "\xD8\xAF\xDB\x8C",                                                         /* دی */
+        "\xD8\xA8\xD9\x87\xD9\x85\xD9\x86",                                         /* بهمن */
+        "\xD8\xA7\xD8\xB3\xD9\x81\xD9\x86\xD8\xAF"                                  /* اسفند */
+    };
+    static const char *const EN_MONTHS_FB[13] = {
+        "",
+        "\xDA\x98\xD8\xA7\xD9\x86\xD9\x88\xDB\x8C\xD9\x87",                         /* ژانویه */
+        "\xD9\x81\xD9\x88\xD8\xB1\xDB\x8C\xD9\x87",                                 /* فوریه */
+        "\xD9\x85\xD8\xA7\xD8\xB1\xD8\xB3",                                         /* مارس */
+        "\xD8\xA2\xD9\x88\xD8\xB1\xDB\x8C\xD9\x84",                                 /* آوریل */
+        "\xD9\x85\xD9\x87",                                                         /* مه */
+        "\xDA\x98\xD9\x88\xD8\xA6\xD9\x86",                                         /* ژوئن */
+        "\xDA\x98\xD9\x88\xD8\xA6\xDB\x8C\xD9\x87",                                 /* ژوئیه */
+        "\xD8\xA7\xD9\x88\xD8\xAA",                                                 /* اوت */
+        "\xD8\xB3\xD9\xBE\xD8\xAA\xD8\xA7\xD9\x85\xD8\xA8\xD8\xB1",                 /* سپتامبر */
+        "\xD8\xA7\xDA\xA9\xD8\xAA\xD8\xA8\xD8\xB1",                                 /* اکتبر */
+        "\xD9\x86\xD9\x88\xD8\xA7\xD9\x85\xD8\xA8\xD8\xB1",                         /* نوامبر */
+        "\xD8\xAF\xD8\xB3\xD8\xA7\xD9\x85\xD8\xA8\xD8\xB1"                          /* دسامبر */
+    };
+
+    const char *m_name = fa_rules_kv_idx(rules, is_jalali ? "num.m_fa" : "num.m_en", (int)month);
+    if (!m_name || !*m_name) m_name = is_jalali ? FA_MONTHS_FB[month] : EN_MONTHS_FB[month];
+
+    FaBuf day_w;
+    fa_number_words(day, rules, &day_w);
+    fa_apply_ordinal_ending(&day_w, day, rules);
+
+    char ybuf[16];
+    snprintf(ybuf, sizeof(ybuf), "%ld", year);
+
+    fabuf_putc(out, ' ');
+    fabuf_append(out, day_w.data);
+    fabuf_append_n(out, "\xD9\x90", 2); /* کسرهٔ اضافه پس از روز ترتیبی (مثل دوازدهمِ) */
+    fabuf_putc(out, ' ');
+    fabuf_append(out, m_name);
+    fabuf_append_n(out, "\xD9\x90", 2); /* کسرهٔ اضافه پس از نام ماه (مثل مردادِ) */
+    fabuf_putc(out, ' ');
+    fabuf_append(out, ybuf);
+    fabuf_putc(out, ' ');
+
+    fabuf_free(&day_w);
+    return 1;
+}
+
+static long fa_parse_small_uint(const char *s, size_t len) {
+    long v = 0;
+    for (size_t i = 0; i < len; i++) v = v * 10 + (s[i] - '0');
+    return v;
+}
+
 static void fa_transform_dates_and_slashes(FaBuf *buf, const FaG2PRules *rules) {
     FaBuf out;
-    fabuf_init(&out, buf->len + 16);
+    fabuf_init(&out, buf->len + 48);
     const char *s = buf->data;
     size_t n = strlen(s);
 
     for (size_t i = 0; i < n;) {
-        if (i + 7 < n && fa_is_digit(s[i]) && fa_is_digit(s[i+1]) &&
+        int prev_bound = (i == 0) || (!fa_is_digit(s[i - 1]) && s[i - 1] != '/' && s[i - 1] != '-' && s[i - 1] != '+');
+        if (prev_bound && i + 7 < n && fa_is_digit(s[i]) && fa_is_digit(s[i+1]) &&
             fa_is_digit(s[i+2]) && fa_is_digit(s[i+3]) &&
             (s[i+4] == '/' || s[i+4] == '-')) {
             char sep = s[i+4];
@@ -1677,18 +1843,24 @@ static void fa_transform_dates_and_slashes(FaBuf *buf, const FaG2PRules *rules) 
                 size_t b = a_end + 1;
                 size_t b_end = b;
                 while (b_end < n && b_end - b < 2 && fa_is_digit(s[b_end])) b_end++;
-                if (b_end > b) {
-                    fabuf_append_n(&out, s + i, 4);
-                    fabuf_putc(&out, ' ');
-                    fabuf_append_n(&out, s + a, a_end - a);
-                    fabuf_putc(&out, ' ');
-                    fabuf_append_n(&out, s + b, b_end - b);
+                int next_bound = (b_end == n) || (!fa_is_digit(s[b_end]) && s[b_end] != sep);
+                if (b_end > b && next_bound) {
+                    long yv = fa_parse_small_uint(s + i, 4);
+                    long mv = fa_parse_small_uint(s + a, a_end - a);
+                    long dv = fa_parse_small_uint(s + b, b_end - b);
+                    if (!fa_emit_natural_date(&out, yv, mv, dv, rules)) {
+                        fabuf_append_n(&out, s + i, 4);
+                        fabuf_putc(&out, ' ');
+                        fabuf_append_n(&out, s + a, a_end - a);
+                        fabuf_putc(&out, ' ');
+                        fabuf_append_n(&out, s + b, b_end - b);
+                    }
                     i = b_end;
                     continue;
                 }
             }
         }
-        if (fa_is_digit(s[i])) {
+        if (prev_bound && fa_is_digit(s[i])) {
             size_t a_end = i;
             while (a_end < n && a_end - i < 2 && fa_is_digit(s[a_end])) a_end++;
             if (a_end < n && (s[a_end] == '/' || s[a_end] == '-')) {
@@ -1700,14 +1872,22 @@ static void fa_transform_dates_and_slashes(FaBuf *buf, const FaG2PRules *rules) 
                     size_t y = b_end + 1;
                     size_t y_end = y;
                     while (y_end < n && y_end - y < 4 && fa_is_digit(s[y_end])) y_end++;
-                    int prev_is_plus = (i > 0 && s[i - 1] == '+');
-                    int more_digits = (y_end < n && fa_is_digit(s[y_end]));
-                    if (y_end - y == 4 && !prev_is_plus && !more_digits) {
-                        fabuf_append_n(&out, s + i, a_end - i);
-                        fabuf_putc(&out, ' ');
-                        fabuf_append_n(&out, s + b, b_end - b);
-                        fabuf_putc(&out, ' ');
-                        fabuf_append_n(&out, s + y, 4);
+                    int more_digits = (y_end < n && (fa_is_digit(s[y_end]) || s[y_end] == sep));
+                    if (y_end - y == 4 && !more_digits) {
+                        long v1 = fa_parse_small_uint(s + i, a_end - i);
+                        long v2 = fa_parse_small_uint(s + b, b_end - b);
+                        long yv = fa_parse_small_uint(s + y, 4);
+                        long dv = v1, mv = v2;
+                        if (yv >= 1700 && yv <= 2199 && v1 >= 1 && v1 <= 12 && v2 > 12 && v2 <= 31) {
+                            mv = v1; dv = v2; /* MM/DD/YYYY میلادی */
+                        }
+                        if (!fa_emit_natural_date(&out, yv, mv, dv, rules)) {
+                            fabuf_append_n(&out, s + i, a_end - i);
+                            fabuf_putc(&out, ' ');
+                            fabuf_append_n(&out, s + b, b_end - b);
+                            fabuf_putc(&out, ' ');
+                            fabuf_append_n(&out, s + y, 4);
+                        }
                         i = y_end;
                         continue;
                     }
@@ -2854,7 +3034,6 @@ static int fa_vav_followed_by_prep_conj_pron(const FaG2PRules *rules,
     return found;
 }
 
-typedef struct FaDict FaDict;
 static inline const char *fa_dict_find(const FaDict *d, const char *key);
 
 static int fa_u32_span_in_dict(const FaDict *d, const uint32_t *cps, size_t len) {
@@ -3046,9 +3225,11 @@ static inline char *fa_normalize_text(const char *input, const FaLatinDict *ldic
  * ============================================================ */
 
 struct FaDict {
+    uint32_t       version;   /* 2 or 3 */
     uint32_t       n_word;
     uint32_t       pool_size;
     const uint8_t *word_tbl;
+    const uint8_t *pos_tbl;   /* NULL in v2, n_word bytes in v3 */
     const char    *pool;
     uint32_t       b1_lo[256];
     uint32_t       b1_hi[256];
@@ -3070,16 +3251,20 @@ static int fa_dict_init(FaDict *d, const uint8_t *buf, size_t sz) {
     memset(d, 0, sizeof(*d));
     if (!buf || sz < 16u) return -1;
     if (memcmp(buf, "DFAB", 4) != 0) return -2;
-    if (rd_u32_le(buf + 4u) != 2u) return -3;
+    uint32_t ver = rd_u32_le(buf + 4u);
+    if (ver != 2u && ver != 3u) return -3;
 
+    d->version   = ver;
     d->n_word    = rd_u32_le(buf + 8u);
     d->pool_size = rd_u32_le(buf + 12u);
 
     size_t word_bytes = (size_t)d->n_word * 8u;
-    if (16u + word_bytes + (size_t)d->pool_size != sz) return -4;
+    size_t pos_bytes  = (ver == 3u) ? (size_t)d->n_word : 0u;
+    if (16u + word_bytes + pos_bytes + (size_t)d->pool_size != sz) return -4;
 
     d->word_tbl = buf + 16u;
-    d->pool     = (const char *)(d->word_tbl + word_bytes);
+    d->pos_tbl  = (ver == 3u) ? (d->word_tbl + word_bytes) : NULL;
+    d->pool     = (const char *)(d->word_tbl + word_bytes + pos_bytes);
 
     for (int i = 0; i < 256; i++) {
         d->b1_lo[i] = d->n_word;
@@ -3163,30 +3348,50 @@ static inline int fa_strip_hamza_copy(const char *src, size_t src_len,
     return changed;
 }
 
-static inline const char *fa_dict_find_exact(const FaDict *d, const char *key) {
-    if (!key || !*key || d->n_word == 0) return NULL;
+static inline const char *fa_dict_find_exact_pos(const FaDict *d, const char *key, uint8_t *pos_out) {
+    if (pos_out) *pos_out = 0u;
+    if (!d || !key || !*key || d->n_word == 0) return NULL;
     uint32_t lo = 0, hi = 0;
     fa_dict_initial_range(d, key, &lo, &hi);
     while (lo < hi) {
         uint32_t mid = lo + ((hi - lo) >> 1);
         const char *mk = fa_dict_key(d, mid);
         int cmp = strcmp(mk, key);
-        if (cmp == 0) return fa_dict_val(d, mid);
+        if (cmp == 0) {
+            if (pos_out && d->pos_tbl) *pos_out = d->pos_tbl[mid];
+            return fa_dict_val(d, mid);
+        }
         if (cmp < 0) lo = mid + 1;
         else hi = mid;
     }
     return NULL;
 }
 
+static inline const char *fa_dict_find_exact(const FaDict *d, const char *key) {
+    return fa_dict_find_exact_pos(d, key, NULL);
+}
+
 static inline const char *fa_dict_find(const FaDict *d, const char *key) {
-    const char *v = fa_dict_find_exact(d, key);
+    const char *v = fa_dict_find_exact_pos(d, key, NULL);
     if (v || !key) return v;
     char fb[128];
     size_t fb_len = 0;
     if (fa_strip_hamza_copy(key, strlen(key), fb, sizeof(fb), &fb_len) && fb_len > 0) {
-        return fa_dict_find_exact(d, fb);
+        return fa_dict_find_exact_pos(d, fb, NULL);
     }
     return NULL;
+}
+
+static inline uint8_t fa_dict_pos(const FaDict *d, const char *key) {
+    if (!d || !d->pos_tbl || !key || !*key) return 0u;
+    uint8_t pos = 0u;
+    if (fa_dict_find_exact_pos(d, key, &pos)) return pos;
+    char fb[128];
+    size_t fb_len = 0;
+    if (fa_strip_hamza_copy(key, strlen(key), fb, sizeof(fb), &fb_len) && fb_len > 0) {
+        if (fa_dict_find_exact_pos(d, fb, &pos)) return pos;
+    }
+    return 0u;
 }
 
 static char *replace_all(const char *orig_str, const char *search_str, const char *replace_str) {
@@ -4341,8 +4546,9 @@ static int fa_latin_letter_ipa(const FaG2PRules *rules, const char *s, size_t le
     return 0;
 }
 
-static char *text_to_ipa(const char *text, const FaDict *d,
-                         const FaG2PRules *rules, const FaHomograph *homo) {
+static char *text_to_ipa_ex(const char *text, const FaDict *d,
+                            const FaG2PRules *rules, const FaHomograph *homo,
+                            const FaPosModel *pos) {
     size_t tlen = strlen(text);
     char *pword = (char *)xmalloc(tlen + 3);
     pword[0] = ' ';
@@ -4357,7 +4563,7 @@ static char *text_to_ipa(const char *text, const FaDict *d,
     size_t out_len = 0;
 
     FaHomoClauseCtx homo_ctx;
-    fa_homo_clause_init(&homo_ctx, homo, pword);
+    fa_homo_clause_init_pos(&homo_ctx, homo, d, pos, pword);
 
     const char *sp_ru    = fa_rules_kv(rules, "sp.ru");
     const char *sp_sar   = fa_rules_kv(rules, "sp.sar");
@@ -5436,8 +5642,9 @@ static void sb_append_punct(StrBuf *dst, char c) {
     sb_putc(dst, c);
 }
 
-static char *text_to_ipa_piper(const char *text, const FaDict *d,
-                               const FaG2PRules *rules, const FaHomograph *homo) {
+static char *text_to_ipa_piper_ex(const char *text, const FaDict *d,
+                                  const FaG2PRules *rules, const FaHomograph *homo,
+                                  const FaPosModel *pos) {
     char *norm = normalize_fa_punct(text);
     StrBuf out, clause;
     sb_init(&out, strlen(norm) * 3 + 32);
@@ -5450,7 +5657,7 @@ static char *text_to_ipa_piper(const char *text, const FaDict *d,
 
         if (end || is_p) {
             if (clause.len > 0) {
-                char *c_ipa = text_to_ipa(clause.data, d, rules, homo);
+                char *c_ipa = text_to_ipa_ex(clause.data, d, rules, homo, pos);
                 sb_append_clean_ipa(&out, c_ipa);
                 free(c_ipa);
                 clause.len = 0;
@@ -5466,6 +5673,11 @@ static char *text_to_ipa_piper(const char *text, const FaDict *d,
     free(clause.data);
     free(norm);
     return out.data;
+}
+
+static inline char *text_to_ipa_piper(const char *text, const FaDict *d,
+                                      const FaG2PRules *rules, const FaHomograph *homo) {
+    return text_to_ipa_piper_ex(text, d, rules, homo, NULL);
 }
 
 static char *fa_apply_post_replacements(const FaG2PRules *rules, const char *ipa) {
@@ -5488,13 +5700,103 @@ static inline int is_sentence_break_punct(char c) {
     return (c == '.' || c == '?' || c == '!' || c == ';' || c == ':');
 }
 
+/* ---- برچسب‌زن نقش دستوری بافت‌محور Viterbi فارسی (FPOS v1 — ۶۴ کیلوبایت int8) ---- */
+
+struct FaPosModel {
+    uint32_t      n_tags;     /* 8 */
+    uint32_t      n_buckets;  /* 8192 */
+    uint32_t      mask;       /* n_buckets - 1 */
+    float         scale;
+    const int8_t *init_w;     /* [8] */
+    const int8_t *trans_w;    /* [64] = prev * 8 + cur */
+    const int8_t *bias_w;     /* [8] */
+    const int8_t *weights;    /* [n_buckets * 8] */
+    int           loaded;
+};
+
+static inline int fa_pos_init(FaPosModel *pm, const uint8_t *buf, size_t sz) {
+    memset(pm, 0, sizeof(*pm));
+    if (!buf || sz < 24u) return -1;
+    if (memcmp(buf, "FPOS", 4) != 0) return -2;
+    if (rd_u32_le(buf + 4u) != 1u) return -3;
+    uint32_t nt = rd_u32_le(buf + 8u);
+    uint32_t nb = rd_u32_le(buf + 12u);
+    if (nt != 8u || nb == 0u || (nb & (nb - 1u)) != 0u) return -4;
+    size_t expected = 24u + 8u + 64u + 8u + (size_t)nb * 8u;
+    if (sz != expected) return -5;
+
+    float sc = 0.0f;
+    memcpy(&sc, buf + 16u, 4u);
+
+    pm->n_tags    = nt;
+    pm->n_buckets = nb;
+    pm->mask      = nb - 1u;
+    pm->scale     = sc;
+    pm->init_w    = (const int8_t *)(buf + 24u);
+    pm->trans_w   = (const int8_t *)(buf + 24u + 8u);
+    pm->bias_w    = (const int8_t *)(buf + 24u + 8u + 64u);
+    pm->weights   = (const int8_t *)(buf + 24u + 8u + 64u + 8u);
+    pm->loaded    = 1;
+    return 0;
+}
+
+static inline const char *fa_pos_tag_name(uint8_t bit) {
+    if (bit & FA_POS_NOUN) return "NOUN";
+    if (bit & FA_POS_ADJ)  return "ADJ";
+    if (bit & FA_POS_VERB) return "VERB";
+    if (bit & FA_POS_PREP) return "PREP";
+    if (bit & FA_POS_DET)  return "DET";
+    if (bit & FA_POS_PRON) return "PRON";
+    if (bit & FA_POS_ADV)  return "ADV";
+    if (bit & FA_POS_CONJ) return "CONJ";
+    return "UNK";
+}
+
+/* ---- مدل خطی int8 کسرهٔ اضافه (FEZF v1 — ۳۲ کیلوبایت) ---- */
+
 typedef struct {
-    FaDict      fa_dict;
-    FaLatinDict latin_dict; /* alias/mirror of en_g2p.dic for backward compatibility */
-    EnG2P       en_g2p;
-    FaHomograph homograph;
-    FaG2PRules  rules;
-    int         loaded;
+    uint32_t      n_buckets;
+    uint32_t      mask;
+    float         scale;
+    float         bias;
+    float         threshold;
+    const int8_t *weights;
+    int           loaded;
+} FaEzafeModel;
+
+static inline int fa_ezafe_init(FaEzafeModel *ez, const uint8_t *buf, size_t sz) {
+    memset(ez, 0, sizeof(*ez));
+    if (!buf || sz < 24u) return -1;
+    if (memcmp(buf, "FEZF", 4) != 0) return -2;
+    if (rd_u32_le(buf + 4u) != 1u) return -3;
+    uint32_t nb = rd_u32_le(buf + 8u);
+    if (nb == 0u || (nb & (nb - 1u)) != 0u) return -4;
+    if (24u + (size_t)nb != sz) return -5;
+
+    float sc = 0.0f, bi = 0.0f, th = 0.0f;
+    memcpy(&sc, buf + 12u, 4u);
+    memcpy(&bi, buf + 16u, 4u);
+    memcpy(&th, buf + 20u, 4u);
+
+    ez->n_buckets = nb;
+    ez->mask      = nb - 1u;
+    ez->scale     = sc;
+    ez->bias      = bi;
+    ez->threshold = th;
+    ez->weights   = (const int8_t *)(buf + 24u);
+    ez->loaded    = 1;
+    return 0;
+}
+
+typedef struct {
+    FaDict       fa_dict;
+    FaLatinDict  latin_dict; /* alias/mirror of en_g2p.dic for backward compatibility */
+    EnG2P        en_g2p;
+    FaHomograph  homograph;
+    FaG2PRules   rules;
+    FaPosModel   pos;
+    FaEzafeModel ezafe;
+    int          loaded;
 } FaG2P;
 
 static int fa_g2p_init(FaG2P *g2p,
@@ -5512,6 +5814,18 @@ static int fa_g2p_init(FaG2P *g2p,
     if (fa_g2p_rules_init(&g2p->rules, rules_buf, rules_sz) != 0) return -4;
     g2p->loaded = 1;
     return 0;
+}
+
+/* Load optional 64KB int8 Persian Viterbi POS model (pos_model.bin, FPOS v1) */
+static inline int fa_g2p_init_pos(FaG2P *g2p, const uint8_t *pos_buf, size_t pos_sz) {
+    if (!g2p || !pos_buf || pos_sz == 0) return -1;
+    return fa_pos_init(&g2p->pos, pos_buf, pos_sz);
+}
+
+/* Load optional 32KB int8 Persian Ezafe model (ezafe_model.bin, FEZF v1) */
+static inline int fa_g2p_init_ezafe(FaG2P *g2p, const uint8_t *ez_buf, size_t ez_sz) {
+    if (!g2p || !ez_buf || ez_sz == 0) return -1;
+    return fa_ezafe_init(&g2p->ezafe, ez_buf, ez_sz);
 }
 
 /* Load full symmetric 3-bin English G2P (en_dic.bin + en_homograph.bin + en_rules.bin) */
@@ -5624,8 +5938,9 @@ static char *fa_resolve_ezafe_marks(const char *ipa) {
             }
             if (e == 0 && last == 0) continue;         /* نشانگر در آغاز: حذف */
             if (last == ' ') continue;                 /* واژه IPA نداشت */
-            /* اگر واژه پیش‌تر به «je» کوتاه (اضافهٔ یایی مثل دریای/شهرهای/خودروی) ختم شده، تکراری نیفزا */
+            /* اگر واژه پیش‌تر به «je» یا کسرهٔ کوتاه «e» (بدون ː مثل kˈolle / pˈore) ختم شده، تکراری نیفزا */
             if (o >= 2 && out[o - 2] == 'j' && out[o - 1] == 'e') continue;
+            if (o >= 1 && out[o - 1] == 'e') continue;
             if (fa_ipa_cp_is_vowel(last)) { out[o++] = 'j'; }
             out[o++] = 'e';
             continue;
@@ -5690,9 +6005,624 @@ static int fa_starts_with_mi_zwnj(const char *w, const char *sp_mi, size_t mi_le
     return 0;
 }
 
-static char *fa_inject_adj_ezafe(const char *marked, const FaDict *d, const FaG2PRules *rules) {
+static inline uint32_t fa_ez_fnv1a(const char *s) {
+    uint32_t h = 2166136261u;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        h ^= (uint32_t)(*p);
+        h *= 16777619u;
+    }
+    return h;
+}
+
+/* استخراج n نویسهٔ پایانی UTF-8 واژه (دقیقاً همسان با utf8_suffix در train_ezafe_model.py) */
+static void fa_ez_utf8_suffix(const char *w, int n_chars, char *dst, size_t cap) {
+    if (!w || !*w || w[0] == '<') { dst[0] = '\0'; return; }
+    const char *starts[64];
+    int n = 0;
+    const char *p = w;
+    while (*p && n < 64) {
+        starts[n++] = p;
+        unsigned cp = 0;
+        const char *nx = utf8_next(p, &cp);
+        if (nx <= p) break;
+        p = nx;
+    }
+    const char *from = (n > n_chars) ? starts[n - n_chars] : starts[0];
+    size_t len = (size_t)(p - from);
+    if (len >= cap) len = cap - 1;
+    memcpy(dst, from, len);
+    dst[len] = '\0';
+}
+
+static inline int32_t fa_ez_add_feat(const FaEzafeModel *ez, const char *fstr) {
+    uint32_t idx = fa_ez_fnv1a(fstr) & ez->mask;
+    return (int32_t)ez->weights[idx];
+}
+
+static int fa_ezafe_model_predict(const FaEzafeModel *ez,
+                                  const char *wm1, const char *w0, const char *w1, const char *w2,
+                                  uint8_t pm1, uint8_t p0, uint8_t p1, uint8_t p2,
+                                  int t0_ez, int t0_adj, int t1_ez, int t1_adj) {
+    if (!ez || !ez->loaded) return 0;
+    char s0_2[24], s0_3[32], s1_2[24], s1_3[32];
+    fa_ez_utf8_suffix(w0, 2, s0_2, sizeof(s0_2));
+    fa_ez_utf8_suffix(w0, 3, s0_3, sizeof(s0_3));
+    fa_ez_utf8_suffix(w1, 2, s1_2, sizeof(s1_2));
+    fa_ez_utf8_suffix(w1, 3, s1_3, sizeof(s1_3));
+    int is_bos = (wm1[0] == '<') ? 1 : 0;
+    int is_eos = (w2[0] == '<') ? 1 : 0;
+
+    char fb[192];
+    int32_t acc = 0;
+    snprintf(fb, sizeof(fb), "p0=%u", (unsigned)p0); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "p1=%u", (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "p01=%u_%u", (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "pm1_01=%u_%u_%u", (unsigned)pm1, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "p01_2=%u_%u_%u", (unsigned)p0, (unsigned)p1, (unsigned)p2); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "pm1_01_2=%u_%u_%u_%u", (unsigned)pm1, (unsigned)p0, (unsigned)p1, (unsigned)p2); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "tags=%d%d_%d%d", t0_ez, t0_adj, t1_ez, t1_adj); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "s0_2=%s", s0_2); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "s0_3=%s", s0_3); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "s1_2=%s", s1_2); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "s1_3=%s", s1_3); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "s0_p1=%s_%u", s0_2, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "p0_s1=%u_%s", (unsigned)p0, s1_2); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "w0=%s", w0); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "w1=%s", w1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "w01=%s|%s", w0, w1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "w0_p1=%s_%u", w0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "pm1_w0=%u_%s", (unsigned)pm1, w0); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "w1_p2=%s_%u", w1, (unsigned)p2); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "bos=%d_%u_%u", is_bos, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    snprintf(fb, sizeof(fb), "eos=%d_%u_%u", is_eos, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+
+    float score = ez->bias + ez->scale * (float)acc;
+    return (score >= ez->threshold) ? 1 : 0;
+}
+
+/* بررسی اینکه آیا واژهٔ OOV به «ی» نکره یا ضمیر ملکی پیوسته (ـم/ـت/ـش/ـمان/ـتان/ـشان/ـمون/ـتون/ـشون) ختم شده است */
+static int fa_ez_has_indef_or_poss_clitic(const FaDict *d, const char *w) {
+    if (!d || !w || !*w) return 0;
+    if (fa_dict_find(d, w) != NULL) return 0; /* در دیکشنری ثبت شده -> ریشهٔ ذاتی است (مثل صندلی، کشتی، ماهی) */
+    size_t n = strlen(w);
+    /* پایان با «ی» نکره (مردی، کتابی، خانه‌ای) */
+    if (n >= 6 && (unsigned char)w[n - 2] == 0xDB && (unsigned char)w[n - 1] == 0x8C) {
+        /* استثنا: جمعِ «های» که خودش اضافهٔ یایی دارد را دست نزن (در fa_resolve_ezafe_marks هم skip می‌شود) */
+        if (n >= 6 && (unsigned char)w[n - 6] == 0xD9 && (unsigned char)w[n - 5] == 0x87 &&
+            (unsigned char)w[n - 4] == 0xD8 && (unsigned char)w[n - 3] == 0xA7) {
+            return 1;
+        }
+        /* اگر ریشهٔ قبل از «ی» (یا قبل از «‌ای») در دیکشنری باشد -> قطعا نکره است */
+        char stem[64];
+        if (n - 2 < sizeof(stem)) {
+            memcpy(stem, w, n - 2);
+            stem[n - 2] = '\0';
+            if (fa_dict_find(d, stem) != NULL) return 1;
+            /* خانه‌ای -> خانه */
+            if (n >= 9 && (unsigned char)w[n - 4] == 0xD8 && (unsigned char)w[n - 3] == 0xA7) {
+                size_t sl = n - 4;
+                if (sl >= 3 && (unsigned char)w[sl - 3] == 0xE2 && (unsigned char)w[sl - 2] == 0x80 && (unsigned char)w[sl - 1] == 0x8C) sl -= 3;
+                if (sl >= 4 && sl < sizeof(stem)) {
+                    memcpy(stem, w, sl); stem[sl] = '\0';
+                    if (fa_dict_find(d, stem) != NULL) return 1;
+                }
+            }
+        }
+    }
+    /* ضمایر پیوسته ملکی روی ریشهٔ دیکشنری (کتابم، کتابت، کتابش، دوستانمان، خانه‌ام، ...) */
+    static const char *const POSS[] = {
+        "\xD9\x85\xD8\xA7\xD9\x86", /* مان */
+        "\xD8\xAA\xD8\xA7\xD9\x86", /* تان */
+        "\xD8\xB4\xD8\xA7\xD9\x86", /* شان */
+        "\xD9\x85\xD9\x88\xD9\x86", /* مون */
+        "\xD8\xAA\xD9\x88\xD9\x86", /* تون */
+        "\xD8\xB4\xD9\x88\xD9\x86", /* شون */
+        "\xD8\xA7\xD9\x85",         /* ام */
+        "\xD8\xA7\xD8\xAA",         /* ات */
+        "\xD8\xA7\xD8\xB4",         /* اش */
+        "\xD9\x85",                 /* م */
+        "\xD8\xAA",                 /* ت */
+        "\xD8\xB4",                 /* ش */
+    };
+    for (size_t i = 0; i < sizeof(POSS) / sizeof(POSS[0]); i++) {
+        size_t pl = strlen(POSS[i]);
+        if (n > pl + 3 && memcmp(w + n - pl, POSS[i], pl) == 0) {
+            size_t sl = n - pl;
+            if (sl >= 3 && (unsigned char)w[sl - 3] == 0xE2 && (unsigned char)w[sl - 2] == 0x80 && (unsigned char)w[sl - 1] == 0x8C) sl -= 3;
+            if (sl >= 4 && sl < 64) {
+                char stem[64];
+                memcpy(stem, w, sl);
+                stem[sl] = '\0';
+                if (fa_dict_find(d, stem) != NULL) return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static int fa_ez_is_num_word(const FaG2PRules *rules, const char *w) {
+    if (!rules || !w || !*w) return 0;
+    const char *z_w = fa_rules_kv(rules, "num.zero");
+    if (z_w && strcmp(w, z_w) == 0) return 1;
+    for (int ni = 1; ni <= 9; ni++) {
+        const char *ow = fa_rules_kv_idx(rules, "num.ones", ni);
+        if (ow && *ow && strcmp(w, ow) == 0) return 1;
+        const char *hw = fa_rules_kv_idx(rules, "num.hundreds", ni);
+        if (hw && *hw && strcmp(w, hw) == 0) return 1;
+    }
+    for (int ni = 0; ni <= 9; ni++) {
+        const char *tw = fa_rules_kv_idx(rules, "num.teens", ni);
+        if (tw && *tw && strcmp(w, tw) == 0) return 1;
+    }
+    for (int ni = 2; ni <= 9; ni++) {
+        const char *tn = fa_rules_kv_idx(rules, "num.tens", ni);
+        if (tn && *tn && strcmp(w, tn) == 0) return 1;
+    }
+    for (int ni = 0; ni < 4; ni++) {
+        const char *sc = fa_rules_kv_idx(rules, "num.scale", ni);
+        if (sc && *sc && strcmp(w, sc) == 0) return 1;
+    }
+    return 0;
+}
+
+/* ---- تحلیلگر صرفی OOV و دیکدر Viterbi برای FPOS v1 ---- */
+
+static void fa_pos_strip_zwnj(const char *src, char *dst, size_t cap, int *had_zw_out) {
+    size_t o = 0;
+    int hz = 0;
+    for (const unsigned char *p = (const unsigned char *)src; *p; ) {
+        if (p[0] == 0xE2 && p[1] == 0x80 && p[2] == 0x8C) {
+            hz = 1;
+            p += 3;
+            continue;
+        }
+        if (o + 1 < cap) dst[o++] = (char)*p;
+        p++;
+    }
+    dst[o] = '\0';
+    if (had_zw_out) *had_zw_out = hz;
+}
+
+static int fa_pos_utf8_len(const char *s) {
+    int c = 0;
+    while (*s) {
+        unsigned cp = 0;
+        const char *nx = utf8_next(s, &cp);
+        if (nx <= s) break;
+        c++;
+        s = nx;
+    }
+    return c;
+}
+
+static void fa_pos_utf8_prefix(const char *w, int n_chars, char *dst, size_t cap) {
+    if (!w || !*w || w[0] == '<') { dst[0] = '\0'; return; }
+    const char *p = w;
+    int c = 0;
+    while (*p && c < n_chars) {
+        unsigned cp = 0;
+        const char *nx = utf8_next(p, &cp);
+        if (nx <= p) break;
+        p = nx;
+        c++;
+    }
+    size_t len = (size_t)(p - w);
+    if (len >= cap) len = cap - 1;
+    memcpy(dst, w, len);
+    dst[len] = '\0';
+}
+
+static int fa_pos_ends_any(const char *w, size_t wl, const char *const *sufs, size_t ns) {
+    for (size_t i = 0; i < ns; i++) {
+        size_t sl = strlen(sufs[i]);
+        if (wl >= sl && memcmp(w + wl - sl, sufs[i], sl) == 0) return 1;
+    }
+    return 0;
+}
+
+static int fa_pos_starts_any(const char *w, size_t wl, const char *const *pres, size_t np) {
+    for (size_t i = 0; i < np; i++) {
+        size_t pl = strlen(pres[i]);
+        if (wl >= pl && memcmp(w, pres[i], pl) == 0) return 1;
+    }
+    return 0;
+}
+
+/* دقیقاً همسان با oov_morph_mask() در tools/train_pos_model.py */
+static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
+    if (!word || !*word || word[0] == '<') return FA_POS_NOUN;
+    char w[96];
+    fa_pos_strip_zwnj(word, w, sizeof(w), NULL);
+    size_t wl = strlen(w);
+    int nch = fa_pos_utf8_len(w);
+    uint8_t m = 0u;
+
+    /* پیشوند فعلی می/نمی + شناسه */
+    if (nch >= 4 && ((wl >= 4 && memcmp(w, "\xD9\x85\xDB\x8C", 4) == 0) ||
+                     (wl >= 6 && memcmp(w, "\xD9\x86\xD9\x85\xDB\x8C", 6) == 0))) {
+        static const char *const V_ENDS[] = {
+            "\xD9\x85", "\xDB\x8C", "\xD8\xAF", "\xDB\x8C\xD9\x85",
+            "\xDB\x8C\xD8\xAF", "\xD9\x86\xD8\xAF", "\xD9\x87"
+        };
+        static const char *const MI_EX[] = {
+            "\xD9\x85\xDB\x8C\xD8\xAF\xD8\xA7\xD9\x86",         /* میدان */
+            "\xD9\x85\xDB\x8C\xD9\x85\xD9\x88\xD9\x86",         /* میمون */
+            "\xD9\x85\xDB\x8C\xD9\x88\xD9\x87",                 /* میوه */
+            "\xD9\x85\xDB\x8C\xD8\xB2\xD8\xA7\xD9\x86",         /* میزان */
+            "\xD9\x85\xDB\x8C\xD9\x84\xD8\xA7\xD8\xAF",         /* میلاد */
+            "\xD9\x85\xDB\x8C\xD8\xB1\xD8\xA7\xD8\xAB",         /* میراث */
+            "\xD9\x85\xDB\x8C\xD8\xB2\xD8\xA8\xD8\xA7\xD9\x86", /* میزبان */
+            "\xD9\x85\xDB\x8C\xD9\x87\xD9\x86",                 /* میهن */
+            "\xD9\x85\xDB\x8C\xD9\x87\xD9\x85",                 /* میهم */
+            "\xD9\x85\xDB\x8C\xD8\xAE",                         /* میخ */
+            "\xD9\x85\xDB\x8C\xD8\xB2",                         /* میز */
+            "\xD9\x85\xDB\x8C\xD9\x84"                          /* میل */
+        };
+        if (fa_pos_ends_any(w, wl, V_ENDS, sizeof(V_ENDS)/sizeof(V_ENDS[0])) &&
+            !fa_pos_starts_any(w, wl, MI_EX, sizeof(MI_EX)/sizeof(MI_EX[0]))) {
+            m |= FA_POS_VERB;
+        }
+    }
+    /* قید تنوین‌دار (ـاً) */
+    if (nch >= 3 && wl >= 4 && memcmp(w + wl - 4, "\xD8\xA7\xD9\x8B", 4) == 0) m |= FA_POS_ADV;
+    /* صفت/قید با پسوند ـانه */
+    if (nch >= 5 && wl >= 6 && memcmp(w + wl - 6, "\xD8\xA7\xD9\x86\xD9\x87", 6) == 0) m |= (FA_POS_ADJ | FA_POS_ADV);
+    /* صفت تفضیلی/عالی (ـتر / ـترین) */
+    if (nch >= 4 && ((wl >= 8 && memcmp(w + wl - 8, "\xD8\xAA\xD8\xB1\xDB\x8C\xD9\x86", 8) == 0) ||
+                     (wl >= 4 && memcmp(w + wl - 4, "\xD8\xAA\xD8\xB1", 4) == 0))) {
+        m |= FA_POS_ADJ;
+    }
+    /* پسوندهای صفت‌ساز اشتقاقی */
+    if (nch >= 5) {
+        static const char *const ADJ_SUFS[] = {
+            "\xD9\x86\xD8\xA7\xDA\xA9",         /* ناک */
+            "\xD9\x85\xD9\x86\xD8\xAF",         /* مند */
+            "\xD8\xA2\xD9\x85\xDB\x8C\xD8\xB2", /* آمیز */
+            "\xD8\xA7\xD9\x86\xDA\xAF\xDB\x8C\xD8\xB2", /* انگیز */
+            "\xD9\xBE\xD8\xB0\xDB\x8C\xD8\xB1", /* پذیر */
+            "\xD9\xBE\xD8\xB3\xD9\x86\xD8\xAF", /* پسند */
+            "\xD8\xA2\xD9\x88\xD8\xB1",         /* آور */
+            "\xDA\xAF\xD9\x88\xD9\x86\xD9\x87", /* گونه */
+            "\xD9\x81\xD8\xA7\xD9\x85",         /* فام */
+            "\xDA\xAF\xD9\x88\xD9\x86",         /* گون */
+            "\xD8\xAF\xD8\xA7\xD8\xB1",         /* دار */
+            "\xD9\x88\xD8\xA7\xD8\xB1",         /* وار */
+            "\xD8\xA8\xD8\xAE\xD8\xB4",         /* بخش */
+            "\xD8\xB3\xD8\xA7\xD8\xB2",         /* ساز */
+            "\xDA\xAF\xD8\xB1\xD8\xA7",         /* گرا */
+            "\xD8\xB7\xD9\x84\xD8\xA8",         /* طلب */
+            "\xD8\xAF\xD9\x88\xD8\xB3\xD8\xAA"  /* دوست */
+        };
+        if (fa_pos_ends_any(w, wl, ADJ_SUFS, sizeof(ADJ_SUFS)/sizeof(ADJ_SUFS[0]))) m |= FA_POS_ADJ;
+    }
+    /* صفات مفعولی (ـیده، ـشته، ـخته، ـفته، ـسته، ـشده، ـکرده، ـداده، ـگرفته، ـیافته) */
+    if (nch >= 4) {
+        static const char *const PART_SUFS[] = {
+            "\xDB\x8C\xD8\xAF\xD9\x87",         /* یده */
+            "\xD8\xB4\xD8\xAA\xD9\x87",         /* شته */
+            "\xD8\xAE\xD8\xAA\xD9\x87",         /* خته */
+            "\xD9\x81\xD8\xAA\xD9\x87",         /* فته */
+            "\xD8\xB3\xD8\xAA\xD9\x87",         /* سته */
+            "\xD8\xB4\xD8\xAF\xD9\x87",         /* شده */
+            "\xDA\xA9\xD8\xB1\xD8\xAF\xD9\x87", /* کرده */
+            "\xD8\xAF\xD8\xA7\xD8\xAF\xD9\x87", /* داده */
+            "\xDA\xAF\xD8\xB1\xD9\x81\xD8\xAA\xD9\x87", /* گرفته */
+            "\xDB\x8C\xD8\xA7\xD9\x81\xD8\xAA\xD9\x87"  /* یافته */
+        };
+        if (fa_pos_ends_any(w, wl, PART_SUFS, sizeof(PART_SUFS)/sizeof(PART_SUFS[0]))) m |= (FA_POS_ADJ | FA_POS_VERB);
+    }
+    /* افعال ماضی با شناسه (ـیدم/ـیدند/ـشتم/ـشتند/...) */
+    if (nch >= 5) {
+        static const char *const PAST_SUFS[] = {
+            "\xDB\x8C\xD8\xAF\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C", "\xDB\x8C\xD8\xAF\xDB\x8C\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C\xD8\xAF", "\xDB\x8C\xD8\xAF\xD9\x86\xD8\xAF",
+            "\xD8\xB4\xD8\xAA\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C", "\xD8\xB4\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB4\xD8\xAA\xD9\x86\xD8\xAF",
+            "\xD8\xAE\xD8\xAA\xD9\x85", "\xD8\xAE\xD8\xAA\xDB\x8C", "\xD8\xAE\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xAE\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xAE\xD8\xAA\xD9\x86\xD8\xAF",
+            "\xD9\x81\xD8\xAA\xD9\x85", "\xD9\x81\xD8\xAA\xDB\x8C", "\xD9\x81\xD8\xAA\xDB\x8C\xD9\x85", "\xD9\x81\xD8\xAA\xDB\x8C\xD8\xAF", "\xD9\x81\xD8\xAA\xD9\x86\xD8\xAF",
+            "\xD8\xB3\xD8\xAA\xD9\x85", "\xD8\xB3\xD8\xAA\xDB\x8C", "\xD8\xB3\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB3\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB3\xD8\xAA\xD9\x86\xD8\xAF"
+        };
+        if (fa_pos_ends_any(w, wl, PAST_SUFS, sizeof(PAST_SUFS)/sizeof(PAST_SUFS[0]))) m |= FA_POS_VERB;
+    }
+    /* اسم‌های جمع (ـها / ـهای / ـگان / ـیان / ـندگان) */
+    if (nch >= 4) {
+        static const char *const PL_SUFS[] = {
+            "\xD9\x87\xD8\xA7", "\xD9\x87\xD8\xA7\xDB\x8C", "\xD9\x87\xD8\xA7\xDB\x8C\xDB\x8C",
+            "\xD9\x87\xD8\xA7\xD9\x85", "\xD9\x87\xD8\xA7\xD8\xAA", "\xD9\x87\xD8\xA7\xD8\xB4",
+            "\xD9\x87\xD8\xA7\xD9\x85\xD8\xA7\xD9\x86", "\xD9\x87\xD8\xA7\xDB\x8C\xD9\x85\xD8\xA7\xD9\x86",
+            "\xD9\x87\xD8\xA7\xDB\x8C\xD8\xB4", "\xDA\xAF\xD8\xA7\xD9\x86", "\xDB\x8C\xD8\xA7\xD9\x86",
+            "\xD9\x86\xD8\xAF\xDA\xAF\xD8\xA7\xD9\x86"
+        };
+        if (fa_pos_ends_any(w, wl, PL_SUFS, sizeof(PL_SUFS)/sizeof(PL_SUFS[0]))) m |= FA_POS_NOUN;
+    }
+    /* «ی» نکره یا صفت نسبی روی ریشهٔ دیکشنری -> NOUN|ADJ تا Viterbi در بافت تصمیم بگیرد */
+    if (m == 0u && nch >= 4 && wl >= 4 && (unsigned char)w[wl - 2] == 0xDB && (unsigned char)w[wl - 1] == 0x8C && d) {
+        char stem[96];
+        size_t sl = wl - 2;
+        memcpy(stem, w, sl);
+        stem[sl] = '\0';
+        if (fa_dict_find(d, stem) != NULL) {
+            m = FA_POS_NOUN | FA_POS_ADJ;
+        } else if (sl >= 4 && (unsigned char)stem[sl - 2] == 0xD8 && (unsigned char)stem[sl - 1] == 0xA7) {
+            stem[sl - 2] = '\0';
+            if (fa_dict_find(d, stem) != NULL) m = FA_POS_NOUN | FA_POS_ADJ;
+        }
+    }
+    if (m == 0u) m = (uint8_t)(FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB);
+    return m;
+}
+
+static uint8_t fa_pos_token_mask(const FaDict *d, const char *w) {
+    if (!w || !*w || strcmp(w, "<EN>") == 0) return FA_POS_NOUN;
+    if (d && d->pos_tbl) {
+        uint8_t pos = 0u;
+        if (fa_dict_find_exact_pos(d, w, &pos) && pos != 0u) return pos;
+        char nozw[96];
+        int hz = 0;
+        fa_pos_strip_zwnj(w, nozw, sizeof(nozw), &hz);
+        if (hz && fa_dict_find_exact_pos(d, nozw, &pos) && pos != 0u) return pos;
+        pos = fa_dict_pos(d, w);
+        if (pos != 0u) return pos;
+    }
+    return fa_pos_oov_morph_mask(d, w);
+}
+
+static inline void fa_pos_add_feat(const FaPosModel *pm, const char *fstr, int32_t em[8]) {
+    uint32_t idx = fa_ez_fnv1a(fstr) & pm->mask;
+    const int8_t *row = pm->weights + (size_t)idx * 8u;
+    for (int t = 0; t < 8; t++) em[t] += (int32_t)row[t];
+}
+
+static void fa_pos_tag_clause(const FaPosModel *pm, const FaDict *d,
+                              const char *const *toks, size_t n, uint8_t *out_pos) {
+    if (n == 0 || !toks || !out_pos) return;
+    uint8_t masks_stack[256];
+    uint8_t *masks = (n <= 256) ? masks_stack : (uint8_t *)xmalloc(n);
+    for (size_t i = 0; i < n; i++) masks[i] = fa_pos_token_mask(d, toks[i]);
+
+    if (!pm || !pm->loaded) {
+        memcpy(out_pos, masks, n);
+        if (masks != masks_stack) free(masks);
+        return;
+    }
+
+    uint8_t bp_stack[256 * 8];
+    uint8_t *bp = (n <= 256) ? bp_stack : (uint8_t *)xmalloc(n * 8u);
+    int32_t dp_prev[8], dp_cur[8];
+
+    for (size_t i = 0; i < n; i++) {
+        const char *w0  = toks[i];
+        const char *wm1 = (i >= 1) ? toks[i - 1] : "<BOS>";
+        const char *wm2 = (i >= 2) ? toks[i - 2] : "<BOS>";
+        const char *wp1 = (i + 1 < n) ? toks[i + 1] : "<EOS>";
+        const char *wp2 = (i + 2 < n) ? toks[i + 2] : "<EOS>";
+
+        uint8_t m0  = masks[i];
+        uint8_t mm1 = (i >= 1) ? masks[i - 1] : 0u;
+        uint8_t mm2 = (i >= 2) ? masks[i - 2] : 0u;
+        uint8_t mp1 = (i + 1 < n) ? masks[i + 1] : 0u;
+        uint8_t mp2 = (i + 2 < n) ? masks[i + 2] : 0u;
+
+        char w0c[96];
+        int has_zw = 0;
+        fa_pos_strip_zwnj(w0, w0c, sizeof(w0c), &has_zw);
+
+        char p2[16], p3[24], s1[12], s2[16], s3[24], s4[32];
+        fa_pos_utf8_prefix(w0c, 2, p2, sizeof(p2));
+        fa_pos_utf8_prefix(w0c, 3, p3, sizeof(p3));
+        fa_ez_utf8_suffix(w0c, 1, s1, sizeof(s1));
+        fa_ez_utf8_suffix(w0c, 2, s2, sizeof(s2));
+        fa_ez_utf8_suffix(w0c, 3, s3, sizeof(s3));
+        fa_ez_utf8_suffix(w0c, 4, s4, sizeof(s4));
+
+        int is_bos  = (i == 0) ? 1 : 0;
+        int is_eos  = (i + 1 == n) ? 1 : 0;
+        int is_peos = (i + 2 == n) ? 1 : 0;
+        int is_en   = (strcmp(w0, "<EN>") == 0) ? 1 : 0;
+
+        int32_t em[8];
+        for (int t = 0; t < 8; t++) em[t] = (int32_t)pm->bias_w[t];
+
+        char fb[192];
+        snprintf(fb, sizeof(fb), "w0=%s", w0); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "wm1=%s", wm1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "wp1=%s", wp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "wm2=%s", wm2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "wp2=%s", wp2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "w0_wm1=%s|%s", w0, wm1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "w0_wp1=%s|%s", w0, wp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0=%u", (unsigned)m0); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "mm1=%u", (unsigned)mm1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "mp1=%u", (unsigned)mp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "mm1_m0=%u_%u", (unsigned)mm1, (unsigned)m0); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_mp1=%u_%u", (unsigned)m0, (unsigned)mp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "mm1_m0_mp1=%u_%u_%u", (unsigned)mm1, (unsigned)m0, (unsigned)mp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "mm2_mm1_m0=%u_%u_%u", (unsigned)mm2, (unsigned)mm1, (unsigned)m0); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_mp1_mp2=%u_%u_%u", (unsigned)m0, (unsigned)mp1, (unsigned)mp2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "p2=%s", p2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "p3=%s", p3); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "s1=%s", s1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "s2=%s", s2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "s3=%s", s3); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "s4=%s", s4); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_s2=%u_%s", (unsigned)m0, s2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_s3=%u_%s", (unsigned)m0, s3); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_eos=%u_%d", (unsigned)m0, is_eos); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_bos=%u_%d", (unsigned)m0, is_bos); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_peos=%u_%d", (unsigned)m0, is_peos); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "w0_eos=%s_%d", w0, is_eos); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "w0_bos=%s_%d", w0, is_bos); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "wm1_m0=%s_%u", wm1, (unsigned)m0); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "m0_wp1=%u_%s", (unsigned)m0, wp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "s2_mp1=%s_%u", s2, (unsigned)mp1); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "mm1_s2=%u_%s", (unsigned)mm1, s2); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "zw=%d_%u", has_zw, (unsigned)m0); fa_pos_add_feat(pm, fb, em);
+        snprintf(fb, sizeof(fb), "en=%d", is_en); fa_pos_add_feat(pm, fb, em);
+
+        uint8_t allow = (m0 == 0u) ? 0xFFu : ((m0 == FA_POS_NOUN) ? (uint8_t)(FA_POS_NOUN | FA_POS_ADJ) : m0);
+        const int32_t NEG_INF = -1000000000;
+
+        if (i == 0) {
+            for (int t = 0; t < 8; t++) {
+                dp_cur[t] = (allow & (1u << t)) ? ((int32_t)pm->init_w[t] + em[t]) : NEG_INF;
+                bp[t] = 0u;
+            }
+        } else {
+            for (int t = 0; t < 8; t++) {
+                if (!(allow & (1u << t))) {
+                    dp_cur[t] = NEG_INF;
+                    bp[i * 8u + (size_t)t] = 0u;
+                    continue;
+                }
+                int32_t best_sc = NEG_INF;
+                uint8_t best_p  = 0u;
+                for (int p = 0; p < 8; p++) {
+                    if (dp_prev[p] <= NEG_INF / 2) continue;
+                    int32_t sc = dp_prev[p] + (int32_t)pm->trans_w[p * 8 + t];
+                    if (sc > best_sc) {
+                        best_sc = sc;
+                        best_p  = (uint8_t)p;
+                    }
+                }
+                dp_cur[t] = best_sc + em[t];
+                bp[i * 8u + (size_t)t] = best_p;
+            }
+        }
+        memcpy(dp_prev, dp_cur, sizeof(dp_prev));
+    }
+
+    int best_last = 0;
+    for (int t = 1; t < 8; t++) {
+        if (dp_prev[t] > dp_prev[best_last]) best_last = t;
+    }
+    int cur_tag = best_last;
+    for (size_t i = n; i > 0; i--) {
+        out_pos[i - 1] = (uint8_t)(1u << cur_tag);
+        if (i > 1) cur_tag = (int)bp[(i - 1) * 8u + (size_t)cur_tag];
+    }
+
+    if (bp != bp_stack) free(bp);
+    if (masks != masks_stack) free(masks);
+}
+
+typedef struct {
+    const char *raw_start;
+    const char *raw_end;
+    char        w[64];
+    int         has_ez;
+    int         letters;
+    int         is_en;
+} FaEzClauseTok;
+
+static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t ntok,
+                               const FaDict *d, const FaG2PRules *rules,
+                               const FaEzafeModel *ez, const FaPosModel *pos,
+                               const char *blk_prev, const char *blk_next, const char *blk_w3,
+                               const char *sp_mi, size_t mi_len, const char *sp_nemi, size_t nemi_len) {
+    if (ntok == 0) return;
+    const char *ptrs[256];
+    uint8_t cpos[256];
+    for (size_t i = 0; i < ntok; i++) ptrs[i] = toks[i].w;
+    fa_pos_tag_clause(pos, d, ptrs, ntok, cpos);
+
+    for (size_t i = 0; i < ntok; i++) {
+        if (i > 0) {
+            fabuf_append_n(out, toks[i - 1].raw_end, (size_t)(toks[i].raw_start - toks[i - 1].raw_end));
+        }
+        fabuf_append_n(out, toks[i].raw_start, (size_t)(toks[i].raw_end - toks[i].raw_start));
+
+        if (i + 1 >= ntok || toks[i].is_en || *(toks[i].raw_end) != ' ') continue;
+
+        const char *w0 = toks[i].w;
+        const char *w1 = toks[i + 1].w;
+        uint8_t pm1 = (i > 0) ? cpos[i - 1] : 0u;
+        uint8_t p0  = cpos[i];
+        uint8_t p1  = cpos[i + 1];
+        uint8_t p2  = (i + 2 < ntok) ? cpos[i + 2] : 0u;
+
+        const char *v0 = fa_dict_find(d, w0);
+        int t0_ez = 0, t0_adj = 0;
+        if (v0) fa_ipa_strip_tags(v0, &t0_ez, &t0_adj);
+
+        int w0_blocked = toks[i].has_ez || t0_ez || toks[i].letters < 2 ||
+                         fa_starts_with_mi_zwnj(w0, sp_mi, mi_len, sp_nemi, nemi_len) ||
+                         (blk_prev && *blk_prev && fa_space_list_contains(blk_prev, w0)) ||
+                         ((p0 & (FA_POS_CONJ | FA_POS_DET | FA_POS_PRON | FA_POS_ADV | FA_POS_PREP)) != 0u) ||
+                         ((p0 & FA_POS_VERB) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) ||
+                         fa_ez_has_indef_or_poss_clitic(d, w0);
+        if (w0_blocked) continue;
+
+        int w1_is_en = toks[i + 1].is_en;
+        if (!w1_is_en && toks[i + 1].letters < 2) continue;
+
+        const char *v1 = w1_is_en ? NULL : fa_dict_find(d, w1);
+        int t1_ez = 0, t1_adj = 0;
+        if (v1) fa_ipa_strip_tags(v1, &t1_ez, &t1_adj);
+
+        int w1_blocked = (!w1_is_en) && (
+            fa_starts_with_mi_zwnj(w1, sp_mi, mi_len, sp_nemi, nemi_len) ||
+            (blk_next && *blk_next && fa_space_list_contains(blk_next, w1)) ||
+            ((p1 & (FA_POS_CONJ | FA_POS_PREP | FA_POS_DET)) != 0u) ||
+            ((p1 & FA_POS_VERB) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+        );
+        if (w1_blocked) continue;
+
+        /* محافظ ۱: اگر جفت «W0 W1» خودش هم‌آیند/بایگرام در دیکشنری است، کسره تزریق نکن */
+        int is_mw = 0;
+        if (!w1_is_en) {
+            size_t l0 = strlen(w0), l1 = strlen(w1);
+            if (l0 + 1 + l1 < 128) {
+                char pair[128];
+                memcpy(pair, w0, l0);
+                pair[l0] = ' ';
+                memcpy(pair + l0 + 1, w1, l1 + 1);
+                if (fa_dict_find(d, pair) != NULL) is_mw = 1;
+            }
+        }
+        if (is_mw) continue;
+
+        const char *w2 = (i + 2 < ntok) ? toks[i + 2].w : "<EOS>";
+        int w2_is_copula_block = 0;
+        int w2_is_num_sign_block = 0;
+        if (i + 2 < ntok && !toks[i + 2].is_en) {
+            if (fa_starts_with_mi_zwnj(w2, sp_mi, mi_len, sp_nemi, nemi_len) ||
+                (blk_w3 && *blk_w3 && fa_space_list_contains(blk_w3, w2))) {
+                w2_is_copula_block = 1;
+            } else if (!w1_is_en &&
+                       (strcmp(w1, "\xD9\x85\xD9\x86\xD9\x81\xDB\x8C") == 0 ||
+                        strcmp(w1, "\xD9\x85\xD8\xAB\xD8\xA8\xD8\xAA") == 0) &&
+                       fa_ez_is_num_word(rules, w2)) {
+                w2_is_num_sign_block = 1;
+            }
+        }
+        if (w2_is_num_sign_block) continue;
+
+        int inject = 0;
+        if (t1_adj && !w2_is_copula_block) {
+            inject = 1;
+        } else if (!w1_is_en && ez && ez->loaded) {
+            int pred_adj_block = (((p1 & FA_POS_ADJ) != 0u) && ((p1 & FA_POS_NOUN) == 0u) && w2_is_copula_block);
+            if (!pred_adj_block) {
+                const char *wm1_s = (i > 0) ? toks[i - 1].w : "<BOS>";
+                inject = fa_ezafe_model_predict(ez, wm1_s, w0, w1, w2,
+                                                pm1, p0, p1, p2,
+                                                t0_ez, t0_adj, t1_ez, t1_adj);
+            }
+        } else if (!w1_is_en) {
+            if ((p0 & FA_POS_NOUN) && (p1 & FA_POS_PRON)) inject = 1;
+            else if ((pm1 & FA_POS_PREP) && (p0 & FA_POS_NOUN) && (p1 & FA_POS_NOUN) && !(p1 & FA_POS_VERB)) inject = 1;
+            else if ((p0 & FA_POS_NOUN) && (p1 & FA_POS_ADJ) && !(p1 & FA_POS_NOUN) && !w2_is_copula_block) inject = 1;
+        }
+        if (inject) {
+            fabuf_append_n(out, FA_EZAFE_MARK, 3);
+        }
+    }
+}
+
+static char *fa_inject_ezafe_ex(const char *marked, const FaDict *d,
+                                const FaG2PRules *rules, const FaEzafeModel *ez,
+                                const FaPosModel *pos) {
     if (!marked || !d || !rules || !rules->loaded) return xstrdup(marked ? marked : "");
     const char *blk_prev = fa_rules_kv(rules, "sp.ezafe_block_prev");
+    const char *blk_next = fa_rules_kv(rules, "sp.ezafe_block_next");
     const char *blk_w3   = fa_rules_kv(rules, "sp.ezafe_adj_block_w3");
     const char *sp_mi    = fa_rules_kv(rules, "sp.mi");
     const char *sp_nemi  = fa_rules_kv(rules, "sp.nemi");
@@ -5700,97 +6630,98 @@ static char *fa_inject_adj_ezafe(const char *marked, const FaDict *d, const FaG2
     size_t nemi_len = strlen(sp_nemi);
 
     FaBuf out;
-    fabuf_init(&out, strlen(marked) + 64);
+    fabuf_init(&out, strlen(marked) + 96);
+
+    FaEzClauseTok toks[256];
+    size_t ntok = 0;
 
     const char *p = marked;
     while (*p) {
-        /* کپی فاصله‌ها یا علائم سجاوندی پیش از توکن */
-        if (*p == ' ' || fa_is_punct_cp((unsigned char)*p)) {
-            fabuf_putc(&out, *p++);
+        if (*p == ' ') {
+            if (ntok == 0) fabuf_putc(&out, *p);
+            p++;
             continue;
         }
-        char w1[64];
-        const char *w1_end = NULL;
-        int w1_has_ez = 0, w1_letters = 0;
-        if (!fa_read_clean_token(p, w1, sizeof(w1), &w1_end, &w1_has_ez, &w1_letters)) {
-            int cl = utf8_char_len((unsigned char)*p);
-            fabuf_append_n(&out, p, (size_t)cl);
-            p += cl;
-            continue;
-        }
-        fabuf_append_n(&out, p, (size_t)(w1_end - p));
-
-        /* بررسی نگاه به جلو: فقط اگر بلافاصله بعد از W1 فاصلهٔ ساده و سپس W2 با برچسب |adj باشد */
-        if (!w1_has_ez && w1_letters >= 2 && *w1_end == ' ' &&
-            !fa_starts_with_mi_zwnj(w1, sp_mi, mi_len, sp_nemi, nemi_len) &&
-            !(blk_prev && *blk_prev && fa_space_list_contains(blk_prev, w1))) {
-            const char *sp1 = w1_end;
-            while (*sp1 == ' ') sp1++;
-            char w2[64];
-            const char *w2_end = NULL;
-            int w2_has_ez = 0, w2_letters = 0;
-            if (fa_read_clean_token(sp1, w2, sizeof(w2), &w2_end, &w2_has_ez, &w2_letters) && w2_letters >= 2) {
-                const char *v2 = fa_dict_find(d, w2);
-                int w2_is_adj = 0;
-                if (v2) fa_ipa_strip_tags(v2, NULL, &w2_is_adj);
-                if (w2_is_adj) {
-                    /* محافظ ۱: اگر جفت «W1 W2» خودش هم‌آیند/بایگرام در دیکشنری است، کسره تزریق نکن */
-                    int is_mw = 0;
-                    size_t l1 = strlen(w1), l2 = strlen(w2);
-                    if (l1 + 1 + l2 < 128) {
-                        char pair[128];
-                        memcpy(pair, w1, l1);
-                        pair[l1] = ' ';
-                        memcpy(pair + l1 + 1, w2, l2 + 1);
-                        if (fa_dict_find(d, pair) != NULL) is_mw = 1;
-                    }
-                    /* محافظ ۲: اگر W3 (بعد از W2) فعل ربطی/اسنادی است، W2 مسند است و W1 نباید کسره بگیرد؛
-                     * همچنین اگر W2 علامت عددی «منفی/مثبت» و W3 یک کلمهٔ عددی است (مثل «دمای هوا منفی پنج درجه»)، اضافه نگذار */
-                    int w3_blocks = 0;
-                    if (!is_mw && *w2_end == ' ') {
-                        const char *sp2 = w2_end;
-                        while (*sp2 == ' ') sp2++;
-                        char w3[64];
-                        const char *w3_end = NULL;
-                        if (fa_read_clean_token(sp2, w3, sizeof(w3), &w3_end, NULL, NULL)) {
-                            if (fa_starts_with_mi_zwnj(w3, sp_mi, mi_len, sp_nemi, nemi_len) ||
-                                (blk_w3 && *blk_w3 && fa_space_list_contains(blk_w3, w3))) {
-                                w3_blocks = 1;
-                            } else if (strcmp(w2, "\xD9\x85\xD9\x86\xD9\x81\xDB\x8C") == 0 ||
-                                       strcmp(w2, "\xD9\x85\xD8\xAB\xD8\xA8\xD8\xAA") == 0) {
-                                /* منفی یا مثبت پیش از عدد -> علامت عدد است، نه صفت برای اسم قبلی */
-                                const char *z_w = fa_rules_kv(rules, "num.zero");
-                                if (z_w && strcmp(w3, z_w) == 0) w3_blocks = 1;
-                                for (int ni = 1; !w3_blocks && ni <= 9; ni++) {
-                                    const char *ow = fa_rules_kv_idx(rules, "num.ones", ni);
-                                    if (ow && *ow && strcmp(w3, ow) == 0) w3_blocks = 1;
-                                    const char *hw = fa_rules_kv_idx(rules, "num.hundreds", ni);
-                                    if (hw && *hw && strcmp(w3, hw) == 0) w3_blocks = 1;
-                                }
-                                for (int ni = 0; !w3_blocks && ni <= 9; ni++) {
-                                    const char *tw = fa_rules_kv_idx(rules, "num.teens", ni);
-                                    if (tw && *tw && strcmp(w3, tw) == 0) w3_blocks = 1;
-                                }
-                                for (int ni = 2; !w3_blocks && ni <= 9; ni++) {
-                                    const char *tn = fa_rules_kv_idx(rules, "num.tens", ni);
-                                    if (tn && *tn && strcmp(w3, tn) == 0) w3_blocks = 1;
-                                }
-                                for (int ni = 0; !w3_blocks && ni < 4; ni++) {
-                                    const char *sc = fa_rules_kv_idx(rules, "num.scale", ni);
-                                    if (sc && *sc && strcmp(w3, sc) == 0) w3_blocks = 1;
-                                }
-                            }
-                        }
-                    }
-                    if (!is_mw && !w3_blocks) {
-                        fabuf_append_n(&out, FA_EZAFE_MARK, 3);
-                    }
-                }
+        unsigned cur_cp = 0;
+        const char *cur_nx = utf8_next(p, &cur_cp);
+        if (fa_is_punct_cp(cur_cp) || is_piper_punct((char)*p)) {
+            if (ntok > 0) {
+                fa_ez_flush_clause(&out, toks, ntok, d, rules, ez, pos,
+                                   blk_prev, blk_next, blk_w3, sp_mi, mi_len, sp_nemi, nemi_len);
+                fabuf_append_n(&out, toks[ntok - 1].raw_end, (size_t)(p - toks[ntok - 1].raw_end));
+                ntok = 0;
             }
+            fabuf_append_n(&out, p, (size_t)(cur_nx - p));
+            p = cur_nx;
+            continue;
         }
-        p = w1_end;
+
+        if (ntok >= 256) {
+            fa_ez_flush_clause(&out, toks, ntok, d, rules, ez, pos,
+                               blk_prev, blk_next, blk_w3, sp_mi, mi_len, sp_nemi, nemi_len);
+            fabuf_append_n(&out, toks[ntok - 1].raw_end, (size_t)(p - toks[ntok - 1].raw_end));
+            ntok = 0;
+        }
+
+        if (cur_cp == 0xE009u) {
+            toks[ntok].raw_start = p;
+            toks[ntok].raw_end   = cur_nx;
+            strcpy(toks[ntok].w, "<EN>");
+            toks[ntok].has_ez  = 0;
+            toks[ntok].letters = 2;
+            toks[ntok].is_en   = 1;
+            ntok++;
+            p = cur_nx;
+            continue;
+        }
+        if (cur_cp == 0xE006u || cur_cp == 0xE001u) {
+            /* نشانگر «و» عطفی (FA_VA_MARK / 0xE001): به‌عنوان توکن «و» (CONJ) در بافت حفظ شود */
+            toks[ntok].raw_start = p;
+            toks[ntok].raw_end   = cur_nx;
+            strcpy(toks[ntok].w, "\xD9\x88");
+            toks[ntok].has_ez  = 0;
+            toks[ntok].letters = 1;
+            toks[ntok].is_en   = 0;
+            ntok++;
+            p = cur_nx;
+            continue;
+        }
+
+        char w0[64];
+        const char *w0_end = NULL;
+        int w0_has_ez = 0, w0_letters = 0;
+        if (!fa_read_clean_token(p, w0, sizeof(w0), &w0_end, &w0_has_ez, &w0_letters)) {
+            if (ntok > 0) {
+                fa_ez_flush_clause(&out, toks, ntok, d, rules, ez, pos,
+                                   blk_prev, blk_next, blk_w3, sp_mi, mi_len, sp_nemi, nemi_len);
+                fabuf_append_n(&out, toks[ntok - 1].raw_end, (size_t)(p - toks[ntok - 1].raw_end));
+                ntok = 0;
+            }
+            fabuf_append_n(&out, p, (size_t)(cur_nx - p));
+            p = cur_nx;
+            continue;
+        }
+
+        toks[ntok].raw_start = p;
+        toks[ntok].raw_end   = w0_end;
+        strcpy(toks[ntok].w, w0);
+        toks[ntok].has_ez  = w0_has_ez;
+        toks[ntok].letters = w0_letters;
+        toks[ntok].is_en   = 0;
+        ntok++;
+        p = w0_end;
+    }
+
+    if (ntok > 0) {
+        fa_ez_flush_clause(&out, toks, ntok, d, rules, ez, pos,
+                           blk_prev, blk_next, blk_w3, sp_mi, mi_len, sp_nemi, nemi_len);
+        fabuf_append_n(&out, toks[ntok - 1].raw_end, (size_t)(p - toks[ntok - 1].raw_end));
     }
     return out.data;
+}
+
+static inline char *fa_inject_adj_ezafe(const char *marked, const FaDict *d, const FaG2PRules *rules) {
+    return fa_inject_ezafe_ex(marked, d, rules, NULL, NULL);
 }
 
 /* ============================================================================
@@ -6002,9 +6933,12 @@ static inline int fa_g2p_stream(const FaG2P *g2p, const char *raw_text, FaG2PEmi
     /* دیگر fa_clean_persian/fa_normalize_symbols دوباره اجرا نمی‌شود (فقط نهایی‌سازی UTF-32) */
     char *norm_text = fa_normalize_finalize_u32(ph.data, &g2p->fa_dict, &g2p->rules);
     fabuf_free(&ph);
+    const FaPosModel *use_pos = g2p->pos.loaded ? &g2p->pos : NULL;
     char *marked    = fa_mark_ezafe_kasra(norm_text);
-    char *adj_mark  = fa_inject_adj_ezafe(marked, &g2p->fa_dict, &g2p->rules);
-    char *piper_ipa = text_to_ipa_piper(adj_mark, &g2p->fa_dict, &g2p->rules, &g2p->homograph);
+    char *adj_mark  = fa_inject_ezafe_ex(marked, &g2p->fa_dict, &g2p->rules,
+                                         g2p->ezafe.loaded ? &g2p->ezafe : NULL,
+                                         use_pos);
+    char *piper_ipa = text_to_ipa_piper_ex(adj_mark, &g2p->fa_dict, &g2p->rules, &g2p->homograph, use_pos);
     char *raw_ipa   = fa_resolve_ezafe_marks(piper_ipa);
     const char *va_s = fa_rules_kv(&g2p->rules, "sp.va_ipa");
     char *va_ipa    = replace_all(raw_ipa, FA_VA_MARK, (va_s && *va_s) ? va_s : "va");

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
+"""Build homograph.bin (FHOM v3: directional prev/next/strong cues + Bloom filter)
+from homograph_bundle.json (backward-compatible with homograph_editor-v4.html JSON).
+"""
 import argparse
 import json
 import struct
 from pathlib import Path
+
+NO_CUE = 0xFFFF
 
 
 def fnv1a_32(data: bytes) -> int:
@@ -14,12 +19,7 @@ def fnv1a_32(data: bytes) -> int:
 
 
 def normalize_fa_cue_text(text: str) -> str:
-    """Normalize cue tokens identically to fa_hm_clean_token() in fa_g2p.h:
-    - tanvin اً / ً -> ا
-    - strip ZWNJ and Arabic vowel/shadda/sukun diacritics
-    - fold hamza/teh marbuta (أ/إ->ا, ؤ->و, ة->ه, ء->empty)
-    - deduplicate tokens while preserving order
-    """
+    """Normalize cue tokens identically to fa_hm_clean_token() in fa_g2p.h."""
     if not text:
         return ""
     s = text.replace("\u0627\u064b", "\u0627").replace("\u064b", "\u0627")
@@ -59,16 +59,6 @@ def normalize_cue_id(raw_id: object) -> str:
 
 
 def parse_cues(raw_cues: object) -> tuple[list[str], dict[str, int]]:
-    """
-    پشتیبانی از هر دو قالب:
-    1) لیست اشیای دارای id: [{"id": 577, "text": "..."}, ...] (ترتیب لیست آزاد است!)
-    2) دیکشنری {"577": "..."}
-    3) لیست سادهٔ رشته‌ها ["...", "..."] (اندیس به‌عنوان id)
-
-    خروجی:
-    - cue_texts: لیست متراکمِ رشته‌ها بدون ذخیرهٔ فیلد id در باینری
-    - id_to_idx: نگاشت id سرنخ به اندیس واقعیِ متناظر در جدول cues باینری
-    """
     cue_texts: list[str] = []
     id_to_idx: dict[str, int] = {}
 
@@ -113,6 +103,12 @@ def resolve_cue_ref(ref: object, id_to_idx: dict[str, int], context: str) -> int
     return id_to_idx[key]
 
 
+def resolve_opt_cue_ref(ref: object, id_to_idx: dict[str, int], context: str) -> int:
+    if ref is None or str(ref).strip() == "":
+        return NO_CUE
+    return resolve_cue_ref(ref, id_to_idx, context)
+
+
 def pack_homograph(bundle_path: Path, out_path: Path) -> None:
     bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
     if not isinstance(bundle, dict):
@@ -137,12 +133,10 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
         pool_map[b] = off
         return off
 
-    # در باینری فقط افست رشتهٔ سرنخ ذخیره می‌شود؛ خودِ id در باینری کنار گذاشته می‌شود
     cues_tbl = bytearray()
     for txt in cue_texts:
         cues_tbl.extend(struct.pack("<I", intern(normalize_fa_cue_text(txt))))
 
-    # حذف کلیدهای نیم‌فاصله‌دارِ تکراری که fa_hm_clean_token هرگز به آن‌ها نمی‌رسد
     dedup_map = {}
     for e in sorted_entries:
         raw_k = str(e["key"])
@@ -161,11 +155,14 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
         bloom[b1 >> 3] |= (1 << (b1 & 7))
         bloom[b2 >> 3] |= (1 << (b2 & 7))
 
+    # FHOM v3 entry: 60 bytes = 36B v2 prefix + prev_cues[4] + next_cues[4] + strong_cues[4]
     entries_tbl = bytearray()
+    dir_cnt = 0
     for ekey, e in final_entries:
         k_off = intern(ekey)
         r_list = e.get("r") or []
-        r_offs, r_cues = [], []
+        r_offs, r_cues, p_cues, n_cues, s_cues = [], [], [], [], []
+        has_dir = False
         for idx in range(4):
             if idx < len(r_list):
                 item = r_list[idx]
@@ -173,16 +170,32 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
                 if ipa_val is None:
                     r_offs.append(0xFFFFFFFF)
                     r_cues.append(0)
+                    p_cues.append(NO_CUE)
+                    n_cues.append(NO_CUE)
+                    s_cues.append(NO_CUE)
                 else:
                     r_offs.append(intern(str(ipa_val)))
                     raw_ref = item["cue_id"] if "cue_id" in item else item.get("cue_ref", 0)
                     r_cues.append(resolve_cue_ref(raw_ref, id_to_idx, f"entry '{ekey}' r[{idx}]"))
+                    pc = resolve_opt_cue_ref(item.get("prev_cue_id"), id_to_idx, f"entry '{ekey}' r[{idx}].prev")
+                    nc = resolve_opt_cue_ref(item.get("next_cue_id"), id_to_idx, f"entry '{ekey}' r[{idx}].next")
+                    sc = resolve_opt_cue_ref(item.get("strong_cue_id"), id_to_idx, f"entry '{ekey}' r[{idx}].strong")
+                    if pc != NO_CUE or nc != NO_CUE or sc != NO_CUE:
+                        has_dir = True
+                    p_cues.append(pc)
+                    n_cues.append(nc)
+                    s_cues.append(sc)
             else:
                 r_offs.append(0xFFFFFFFF)
                 r_cues.append(0)
+                p_cues.append(NO_CUE)
+                n_cues.append(NO_CUE)
+                s_cues.append(NO_CUE)
+        if has_dir:
+            dir_cnt += 1
 
         entries_tbl.extend(struct.pack(
-            "<IBBBB4I4HI",
+            "<IBBBB4I4HI4H4H4H",
             k_off,
             int(e.get("rule_id", 0)) & 0xFF,
             int(e.get("n_read", len(r_list))) & 0xFF,
@@ -191,6 +204,9 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
             r_offs[0], r_offs[1], r_offs[2], r_offs[3],
             r_cues[0], r_cues[1], r_cues[2], r_cues[3],
             0,
+            p_cues[0], p_cues[1], p_cues[2], p_cues[3],
+            n_cues[0], n_cues[1], n_cues[2], n_cues[3],
+            s_cues[0], s_cues[1], s_cues[2], s_cues[3],
         ))
 
     lex_records = []
@@ -219,19 +235,19 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
     pool_off = bloom_off + len(bloom)
 
     hdr = struct.pack(
-        "<4s9I", b"FHOM", 2, len(cue_texts), len(final_entries), len(lex_records),
+        "<4s9I", b"FHOM", 3, len(cue_texts), len(final_entries), len(lex_records),
         cues_off, entries_off, lex_off, bloom_off, pool_off,
     )
     blob = hdr + cues_tbl + entries_tbl + lex_tbl + bloom + pool
     out_path.write_bytes(blob)
     print(
-        f"OK: {out_path} ({len(blob) / 1024:.1f} KB) | "
-        f"cues={len(cue_texts)} entries={len(final_entries)} lex={len(lex_records)}"
+        f"OK: {out_path} ({len(blob) / 1024:.1f} KB) | FHOM v3 | "
+        f"cues={len(cue_texts)} entries={len(final_entries)} dir_entries={dir_cnt} lex={len(lex_records)}"
     )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build homograph.bin (FHOM v2) from homograph_bundle.json")
+    parser = argparse.ArgumentParser(description="Build homograph.bin (FHOM v3) from homograph_bundle.json")
     parser.add_argument("--in", dest="inp", type=Path, default=Path("homograph_bundle.json"))
     parser.add_argument("--out", type=Path, default=Path("homograph.bin"))
     args = parser.parse_args()

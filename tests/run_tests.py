@@ -32,19 +32,24 @@ static void emit_cb(FaLangTag lang, const char *ipa, size_t len, void *user) {
 }
 
 int main(int argc, char **argv) {
-    size_t d_sz, h_sz, r_sz, ed_sz, eh_sz, er_sz;
-    unsigned char *d  = load_bin("dbmo/dic_fa.bin", &d_sz);
-    unsigned char *h  = load_bin("dbmo/homograph.bin", &h_sz);
-    unsigned char *r  = load_bin("dbmo/g2p_rules.bin", &r_sz);
-    unsigned char *ed = load_bin("dbmo/en_dic.bin", &ed_sz);
-    unsigned char *eh = load_bin("dbmo/en_homograph.bin", &eh_sz);
-    unsigned char *er = load_bin("dbmo/en_rules.bin", &er_sz);
+    size_t d_sz, h_sz, r_sz, pos_sz, ez_sz, ed_sz, eh_sz, er_sz;
+    unsigned char *d   = load_bin("dbmo/dic_fa.bin", &d_sz);
+    unsigned char *h   = load_bin("dbmo/homograph.bin", &h_sz);
+    unsigned char *r   = load_bin("dbmo/g2p_rules.bin", &r_sz);
+    unsigned char *pos = load_bin("dbmo/pos_model.bin", &pos_sz);
+    unsigned char *ez  = load_bin("dbmo/ezafe_model.bin", &ez_sz);
+    unsigned char *ed  = load_bin("dbmo/en_dic.bin", &ed_sz);
+    unsigned char *eh  = load_bin("dbmo/en_homograph.bin", &eh_sz);
+    unsigned char *er  = load_bin("dbmo/en_rules.bin", &er_sz);
 
     FaG2P g2p;
     if (fa_g2p_init(&g2p, d, d_sz, NULL, 0, h, h_sz, r, r_sz) != 0) return 1;
+    if (fa_g2p_init_pos(&g2p, pos, pos_sz) != 0) return 1;
+    if (fa_g2p_init_ezafe(&g2p, ez, ez_sz) != 0) return 1;
     if (fa_g2p_init_en(&g2p, ed, ed_sz, eh, eh_sz, er, er_sz) != 0) return 1;
 
-    int mode_en = (argc > 1 && strcmp(argv[1], "--en") == 0);
+    int mode_en  = (argc > 1 && strcmp(argv[1], "--en") == 0);
+    int mode_pos = (argc > 1 && strcmp(argv[1], "--pos") == 0);
     char line[4096];
     while (fgets(line, sizeof(line), stdin)) {
         size_t l = strlen(line);
@@ -54,6 +59,28 @@ int main(int argc, char **argv) {
             char *res = en_g2p_text_to_ipa(&g2p.en_g2p, line);
             printf("OUT: %s\n", res ? res : "");
             free(res);
+        } else if (mode_pos) {
+            const char *toks[128];
+            char bufs[128][64];
+            size_t nt = 0;
+            const char *q = line;
+            while (*q && nt < 128) {
+                while (*q == ' ') q++;
+                if (!*q) break;
+                const char *st = q;
+                while (*q && *q != ' ') q++;
+                size_t tl = (size_t)(q - st);
+                if (tl >= sizeof(bufs[0])) tl = sizeof(bufs[0]) - 1;
+                memcpy(bufs[nt], st, tl);
+                bufs[nt][tl] = '\0';
+                toks[nt] = bufs[nt];
+                nt++;
+            }
+            uint8_t tags[128];
+            fa_pos_tag_clause(&g2p.pos, &g2p.fa_dict, toks, nt, tags);
+            printf("OUT:");
+            for (size_t k = 0; k < nt; k++) printf(" %s/%s", bufs[k], fa_pos_tag_name(tags[k]));
+            printf("\n");
         } else {
             printf("OUT: ");
             fa_g2p_stream(&g2p, line, emit_cb, NULL);
@@ -87,6 +114,43 @@ FA_CASES = [
     ("I have 3 cats and 25 dollars in 2026.", ["[EN:ˈθɹi]", "[EN:ˈtwɛnti]", "[EN:ˈdɑɫɝz]", "[EN:ˈtwɛnti] [EN:ˈtwɛnti] [EN:ˈsɪks]"]),
     ("نامه مورخ ۱۵ مهر و یک مورخ ایرانی و میل به غذا و میل باستانی", ["movarrˈax", "mˈehr", "movarrˈexe", "mˈejl", "mˈiːle"]),
     ("هلدینگ بزرگ", ["hˈoldinɡ"]),
+    # --- New Ezafe (FEZF v1 + DFAB v3 POS) positive & negative precision tests ---
+    ("در خانه دوست و با کمک دوستان و از طرف شرکت", ["xɑnˈeːje", "kˈomake", "tarˈafe"]),
+    ("کتاب من و دوست تو و پدر او روی میز است.", ["kˈetɑbe mˈan", "dˈuːste tˈo", "pˈedare ˈuː"]),
+    ("رنگ آسمان آبی است و درب خانه باز شد.", ["rˈanɡe ˈɑsemˌɑn", "dˈarbe xɑnˈeː"]),
+    ("کتاب بزرگ قدیمی من روی میز است.", ["kˈetɑbe bozˈorɡe qadiːmˈiːje mˈan"]),
+    ("این کتاب بزرگ است و هوا سرد شد.", ["kˈetɑb bozˈorɡ ˈast", "hˈavɑ sˈard ʃˈod"]),
+    ("علی کتاب را خواند و کتاب علی را خواندم.", ["ˈali kˈetɑb rˈɑ", "kˈetɑbe ˈali rˈɑ"]),
+    ("مردی بزرگ آمد و کتابم جدید است.", ["mˈardiː bozˈorɡ", "kˈetɑbam dʒˈadid"]),
+    # --- New FHOM v3 directional prev/next/strong cue tests ---
+    ("قبل از جلسه و در قبال این کار", ["qˈabl ˈaz", "dˈar qebˈɑle"]),
+    ("صرف وقت و یک بحث علمی صرف", ["sˈarfe vˈaqt", "sˈerf"]),
+    ("خلط مبحث نکن و خلط گلو دارد.", ["xˈalte mabhˈas", "xˈelte ɡˈalu"]),
+    ("پره پنکه شکست و باغ پره از گل است.", ["parrˈeːje pˈankeː ʃˈekast", "pˈore ˈaz"]),
+    ("عالم هستی و یک عالم دینی", ["ʔɑlˈame hastˈiː", "ʔɑlˈeme diːnˈiː"]),
+    ("کله پاچه خوردیم و کله ایران خبر دارد.", ["kallˈeː pɑtʃˈeː", "kˈolle ˈiːrɑn"]),
+    # --- Natural Persian (Jalali) & Gregorian Date reading tests (Day -> Month -> Year) ---
+    ("تاریخ 1404/05/12 و 12/05/1404 است.", ["davɑzdˈahome mˈordɑde hˈezɑr o tʃɑhˈɑrsad o tʃˈɑhɑr"]),
+    ("امروز ۱۴۰۴/۰۱/۰۱ و فردا ۱۴۰۴/۰۸/۳۰ است.", ["ˈavvale farvˈardine", "ˈɑbɑne"]),
+    ("تاریخ 2026-12-25 و 25/12/2026 است.", ["bˈist o pˈandʒome dˈesɑmbre dˈo hˈezɑr o bˈist o ʃˈeʃ"]),
+    # --- Contextual POS + Ezafe disambiguation (NOUN vs VERB) ---
+    ("شکست تیم ما تلخ بود و پره پنکه شکست.", ["ʃˈekaste tˈime mˈɑ", "parrˈeːje pˈankeː ʃˈekast"]),
+    ("ساخت این بنا طول کشید و او خانه را ساخت.", ["sˈɑxt ˈiːn", "rˈɑ sˈɑxt"]),
+]
+
+POS_CASES = [
+    ("پره پنکه شکست", ["پره/NOUN", "پنکه/NOUN", "شکست/VERB"]),
+    ("شکست تیم ما بسیار تلخ بود", ["شکست/NOUN", "تیم/NOUN", "ما/PRON", "بسیار/ADV", "تلخ/ADJ", "بود/VERB"]),
+    ("در خانه دوست نشستیم", ["در/PREP", "خانه/NOUN", "دوست/NOUN", "نشستیم/VERB"]),
+    ("در را آرام بست", ["در/NOUN", "را/CONJ", "آرام/ADV", "بست/VERB"]),
+    ("عالم هستی بسیار بزرگ است", ["عالم/NOUN", "هستی/NOUN", "بسیار/ADV", "بزرگ/ADJ", "است/VERB"]),
+    ("تو دانشجوی خوبی هستی", ["تو/PRON", "دانشجوی/NOUN", "خوبی/ADJ", "هستی/VERB"]),
+    ("یک عالم دینی سخنرانی کرد", ["یک/DET", "عالم/NOUN", "دینی/ADJ", "سخنرانی/NOUN", "کرد/VERB"]),
+    ("مردی بزرگ از راه رسید", ["مردی/NOUN", "بزرگ/ADJ", "از/PREP", "راه/NOUN", "رسید/VERB"]),
+    ("او خیلی سریع دوید", ["او/PRON", "خیلی/ADV", "سریع/ADV", "دوید/VERB"]),
+    ("این ماشین سریع است", ["این/DET", "ماشین/NOUN", "سریع/ADJ", "است/VERB"]),
+    ("همه دانشجویان در کلاس حاضر بودند", ["همه/DET", "دانشجویان/NOUN", "حاضر/ADJ", "بودند/VERB"]),
+    ("همه از این خبر خوشحال شدند", ["همه/PRON", "از/PREP", "این/DET", "خبر/NOUN", "خوشحال/ADJ", "شدند/VERB"]),
 ]
 
 EN_CASES = [
@@ -151,8 +215,9 @@ def main() -> None:
             return passed == len(cases)
 
         ok1 = run_suite([], FA_CASES, "PERSIAN+MIXED")
-        ok2 = run_suite(["--en"], EN_CASES, "ENGLISH+HOMOGRAPHS")
-        if not (ok1 and ok2):
+        ok2 = run_suite(["--pos"], POS_CASES, "PERSIAN-POS-VITERBI")
+        ok3 = run_suite(["--en"], EN_CASES, "ENGLISH+HOMOGRAPHS")
+        if not (ok1 and ok2 and ok3):
             raise SystemExit(1)
         print("ALL REGRESSION TESTS PASSED!")
 

@@ -68,6 +68,8 @@ def pack_g2p_rules(rules_path: Path, out_path: Path) -> None:
     for i, w in enumerate(nw.get("hundreds") or []): kv[f"num.hundreds.{i}"] = str(w)
     for i, w in enumerate(nw.get("scales") or []):   kv[f"num.scale.{i}"]    = str(w)
     for i, w in enumerate(nw.get("frac_units") or []): kv[f"num.frac.{i}"]   = str(w)
+    for i, w in enumerate(nw.get("months_jalali") or []):    kv[f"num.m_fa.{i}"] = str(w)
+    for i, w in enumerate(nw.get("months_gregorian") or []): kv[f"num.m_en.{i}"] = str(w)
 
     ord_cfg = nw.get("ordinal") or {}
     for k, v in ord_cfg.items():

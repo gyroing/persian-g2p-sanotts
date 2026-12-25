@@ -6,6 +6,8 @@ mkdir -p dbmo
 python3 tools/build_dic_bin.py --in data/dic.json --homograph data/homograph_bundle.json --out dbmo/dic_fa.bin
 python3 tools/build_homograph_bin.py --in data/homograph_bundle.json --out dbmo/homograph.bin
 python3 tools/build_g2p_rules_bin.py --in data/g2p_rules.json --out dbmo/g2p_rules.bin
+python3 tools/train_pos_model.py --dic data/dic.json --homograph data/homograph_bundle.json --out dbmo/pos_model.bin
+python3 tools/train_ezafe_model.py --dic data/dic.json --homograph data/homograph_bundle.json --pos dbmo/pos_model.bin --out dbmo/ezafe_model.bin
 
 python3 tools/build_en_dic_bin.py --in data/en_dic.json --homograph data/en_homograph_bundle.json --out dbmo/en_dic.bin
 python3 tools/build_en_homograph_bin.py --in data/en_homograph_bundle.json --out dbmo/en_homograph.bin

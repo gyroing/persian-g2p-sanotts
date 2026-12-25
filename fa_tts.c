@@ -1061,6 +1061,8 @@ static void usage(const char *prog) {
         "  -d <file>   override dic_fa.bin path (default: <model_dir>/dic_fa.bin)\n"
         "  -H <file>   override homograph.bin path (default: <model_dir>/homograph.bin)\n"
         "  -r <file>   override g2p_rules.bin path (default: <model_dir>/g2p_rules.bin)\n"
+        "  -P <file>   override pos_model.bin path (default: <model_dir>/pos_model.bin)\n"
+        "  -Z <file>   override ezafe_model.bin path (default: <model_dir>/ezafe_model.bin)\n"
         "  -L <file>   override en_dic.bin path (default: <model_dir>/en_dic.bin)\n"
         "  -E <file>   override en_homograph.bin path (default: <model_dir>/en_homograph.bin)\n"
         "  -R <file>   override en_rules.bin path (default: <model_dir>/en_rules.bin)\n"
@@ -1080,6 +1082,8 @@ int main(int argc, char **argv) {
     const char *ldic_arg    = NULL;
     const char *homo_arg    = NULL;
     const char *rules_arg   = NULL;
+    const char *pos_arg     = NULL;
+    const char *ez_arg      = NULL;
     const char *en_homo_arg = NULL;
     const char *en_rule_arg = NULL;
     const char *out_path   = "-";
@@ -1098,6 +1102,8 @@ int main(int argc, char **argv) {
         else if ((strcmp(argv[i], "-R") == 0 || strcmp(argv[i], "--en-rules") == 0) && i + 1 < argc) en_rule_arg = argv[++i];
         else if (strcmp(argv[i], "-H") == 0 && i + 1 < argc) homo_arg     = argv[++i];
         else if (strcmp(argv[i], "-r") == 0 && i + 1 < argc) rules_arg    = argv[++i];
+        else if (strcmp(argv[i], "-P") == 0 && i + 1 < argc) pos_arg      = argv[++i];
+        else if (strcmp(argv[i], "-Z") == 0 && i + 1 < argc) ez_arg       = argv[++i];
         else if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path     = argv[++i];
         else if (strcmp(argv[i], "-l") == 0 && i + 1 < argc) length_scale = strtof(argv[++i], NULL);
         else if (strcmp(argv[i], "-s") == 0 && i + 1 < argc) sentence_sil = strtof(argv[++i], NULL);
@@ -1123,7 +1129,7 @@ int main(int argc, char **argv) {
     }
 
     char front_path[512], dec_path[512];
-    char dic_path_buf[512], ldic_path_buf[512], homo_path_buf[512], rules_path_buf[512];
+    char dic_path_buf[512], ldic_path_buf[512], homo_path_buf[512], rules_path_buf[512], pos_path_buf[512], ez_path_buf[512];
     char en_homo_buf_path[512], en_rule_buf_path[512];
 
     join_dir_file(front_path, sizeof(front_path), model_dir, "front_q8.bin");
@@ -1133,6 +1139,8 @@ int main(int argc, char **argv) {
     const char *use_ldic    = pick_path(ldic_arg,    model_dir, "en_dic.bin",       ldic_path_buf,    sizeof(ldic_path_buf));
     const char *use_homo    = pick_path(homo_arg,    model_dir, "homograph.bin",    homo_path_buf,    sizeof(homo_path_buf));
     const char *use_rules   = pick_path(rules_arg,   model_dir, "g2p_rules.bin",    rules_path_buf,   sizeof(rules_path_buf));
+    const char *use_pos     = pick_path(pos_arg,     model_dir, "pos_model.bin",    pos_path_buf,     sizeof(pos_path_buf));
+    const char *use_ez      = pick_path(ez_arg,      model_dir, "ezafe_model.bin",  ez_path_buf,      sizeof(ez_path_buf));
     const char *use_en_homo = pick_path(en_homo_arg, model_dir, "en_homograph.bin", en_homo_buf_path, sizeof(en_homo_buf_path));
     const char *use_en_rule = pick_path(en_rule_arg, model_dir, "en_rules.bin",     en_rule_buf_path, sizeof(en_rule_buf_path));
 
@@ -1200,6 +1208,23 @@ int main(int argc, char **argv) {
     unsigned char *rules_buf = load_file(use_rules, &rules_sz);
     if (!homo_buf || !rules_buf) return 1;
 
+    size_t pos_sz = 0, ez_sz = 0;
+    unsigned char *pos_buf = NULL, *ez_buf = NULL;
+    if (pos_arg && *pos_arg) {
+        pos_buf = load_file(use_pos, &pos_sz);
+        if (!pos_buf) return 1;
+    } else {
+        FILE *probe = fopen(use_pos, "rb");
+        if (probe) { fclose(probe); pos_buf = load_file(use_pos, &pos_sz); }
+    }
+    if (ez_arg && *ez_arg) {
+        ez_buf = load_file(use_ez, &ez_sz);
+        if (!ez_buf) return 1;
+    } else {
+        FILE *probe = fopen(use_ez, "rb");
+        if (probe) { fclose(probe); ez_buf = load_file(use_ez, &ez_sz); }
+    }
+
     FaG2P g2p;
     int g2p_rc = fa_g2p_init(&g2p,
                              dict_buf, dict_sz,
@@ -1208,6 +1233,14 @@ int main(int argc, char **argv) {
                              rules_buf, rules_sz);
     if (g2p_rc != 0) {
         fprintf(stderr, "error: fa_g2p_init failed (code=%d)\n", g2p_rc);
+        return 1;
+    }
+    if (pos_buf && fa_g2p_init_pos(&g2p, pos_buf, pos_sz) != 0) {
+        fprintf(stderr, "error: fa_g2p_init_pos failed\n");
+        return 1;
+    }
+    if (ez_buf && fa_g2p_init_ezafe(&g2p, ez_buf, ez_sz) != 0) {
+        fprintf(stderr, "error: fa_g2p_init_ezafe failed\n");
         return 1;
     }
     if (ldic_buf || en_homo_buf || en_rule_buf) {
@@ -1270,6 +1303,8 @@ int main(int argc, char **argv) {
             SAMPLE_RATE, as_f32 ? "f32le" : "s16le");
 
     free(ipa);
+    free(pos_buf);
+    free(ez_buf);
     free(en_rule_buf);
     free(en_homo_buf);
     free(rules_buf);
