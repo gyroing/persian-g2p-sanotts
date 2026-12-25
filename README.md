@@ -1,8 +1,8 @@
-# PersianG2P & sanoTTS (Nano + PiperLite)
+# Persian G2P & sanoTTS
 
 > **🇬🇧 English** | **[🇮🇷 فارسی (README.fa.md)](README.fa.md)**
 
-**PersianG2P** is a standalone, zero-dependency, pure-C99 **Persian + English Grapheme-to-Phoneme (G2P)** engine — **100% independent of eSpeak-ng** — featuring automatic language-tagged streaming (`FA` / `EN` / `PUNCT`), an 8-class contextual Viterbi Persian POS tagger (`FPOS v1`), a high-precision Persian Ezafe scorer (`FEZF v1`), context-aware homograph disambiguation for both languages, natural Jalali & Gregorian date reading, and compact memory-mappable binary tables.
+**Persian G2P** is a standalone, zero-dependency, pure-C99 **Persian + English Grapheme-to-Phoneme (G2P)** engine — **100% independent of eSpeak-ng** — featuring automatic language-tagged streaming (`FA` / `EN` / `PUNCT`), an 8-class contextual Viterbi Persian POS tagger (`FPOS v1`), a high-precision Persian Ezafe scorer (`FEZF v1`), context-aware homograph disambiguation for both languages, natural Jalali & Gregorian date reading, and compact memory-mappable binary tables.
 
 Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sharing the exact same G2P frontend and `dbmo/` directory:
 1. **sanoTTS Nano (`fa_tts.c`)**: ultra-compact **sub-1 MB (667.6 KB)** `int8` neural TTS (22.05 kHz).
