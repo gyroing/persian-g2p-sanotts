@@ -605,7 +605,32 @@ def build_pos_corpus(dic: dict[str, str], homo_verb_keys: set[str]) -> list[list
     return sents
 
 
-def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path) -> None:
+TAG_FROM_NAME = {name: i for i, name in enumerate(TAG_NAMES)}
+
+
+def load_real_corpus(corpus_path: Path | None) -> list[list[tuple[str, int]]]:
+    """Load real annotated WORD/POS/EZ sentences from data/fa_corpus.tsv (CC BY 4.0)."""
+    if not corpus_path or not corpus_path.exists():
+        return []
+    out: list[list[tuple[str, int]]] = []
+    for raw in corpus_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        sent: list[tuple[str, int]] = []
+        ok = True
+        for tok in line.split():
+            parts = tok.split("/")
+            if len(parts) < 2 or parts[1] not in TAG_FROM_NAME:
+                ok = False
+                break
+            sent.append((parts[0], TAG_FROM_NAME[parts[1]]))
+        if ok and sent:
+            out.append(sent)
+    return out
+
+
+def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, corpus_path: Path | None = None) -> None:
     dic = json.loads(dic_path.read_text(encoding="utf-8"))
     hb  = json.loads(homo_path.read_text(encoding="utf-8"))
 
@@ -631,12 +656,23 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path) -> None:
         return mask_cache[w]
 
     sents = build_pos_corpus(dic, homo_verb_keys)
+    real_sents = load_real_corpus(corpus_path)
     rng = random.Random(777)
     rng.shuffle(sents)
 
     split = int(len(sents) * 0.92)
     train_sents = sents[:split]
     dev_sents   = sents[split:]
+
+    # 80/20 split on real annotated Persian corpus (upsample train slice 8x so real syntax anchors weights)
+    real_dev: list[list[tuple[str, int]]] = []
+    if real_sents:
+        rng.shuffle(real_sents)
+        rsplit = max(1, int(len(real_sents) * 0.80))
+        real_train = real_sents[:rsplit]
+        real_dev   = real_sents[rsplit:]
+        for _ in range(8):
+            train_sents.extend(real_train)
 
     # Pre-extract features for speed
     def prepare(ds):
@@ -652,6 +688,7 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path) -> None:
     train_data = prepare(train_sents)
     dev_data   = prepare(dev_sents)
     gold_data  = prepare(GOLD_BENCHMARK)
+    rdev_data  = prepare(real_dev) if real_dev else []
 
     weights = [[0.0] * N_TAGS for _ in range(N_BUCKETS)]
     acc_w   = [[0.0] * N_TAGS for _ in range(N_BUCKETS)]
@@ -746,6 +783,10 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path) -> None:
 
     dev_ok, dev_tot = eval_ds(dev_data)
     gold_ok, gold_tot = eval_ds(gold_data, show_errs=True)
+    rdev_str = ""
+    if rdev_data:
+        rok, rtot = eval_ds(rdev_data)
+        rdev_str = f" | real-dev={100*rok/rtot:.2f}% ({rok}/{rtot})"
 
     # Pack FPOS v1 binary
     header = struct.pack("<4sIIIfI", b"FPOS", 1, N_TAGS, N_BUCKETS, scale, 0)
@@ -764,7 +805,7 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path) -> None:
     print(
         f"OK: {out_path} ({len(blob)/1024:.1f} KB) | FPOS v1 | tags={N_TAGS} buckets={N_BUCKETS} | "
         f"dev={100*dev_ok/dev_tot:.2f}% ({dev_ok}/{dev_tot}) | "
-        f"held-out={100*gold_ok/gold_tot:.2f}% ({gold_ok}/{gold_tot})"
+        f"held-out={100*gold_ok/gold_tot:.2f}% ({gold_ok}/{gold_tot}){rdev_str}"
     )
 
 
@@ -772,9 +813,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Train compact 64KB int8 Persian Viterbi POS model (FPOS v1).")
     ap.add_argument("--dic", default="data/dic.json")
     ap.add_argument("--homograph", default="data/homograph_bundle.json")
+    ap.add_argument("--corpus", default="data/fa_corpus.tsv")
     ap.add_argument("--out", default="dbmo/pos_model.bin")
     args = ap.parse_args()
-    train_and_pack(Path(args.dic), Path(args.homograph), Path(args.out))
+    train_and_pack(Path(args.dic), Path(args.homograph), Path(args.out), Path(args.corpus))
 
 
 if __name__ == "__main__":

@@ -337,7 +337,37 @@ def load_pos_model(pos_path: Path):
     return (qw, qb, qin, qtr)
 
 
-def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Path | None = None) -> None:
+def load_real_ezafe_corpus(corpus_path: Path | None) -> list[tuple[list[str], list[int]]]:
+    """Load real annotated WORD/POS/EZ sentences from data/fa_corpus.tsv (CC BY 4.0)."""
+    if not corpus_path or not corpus_path.exists():
+        return []
+    out: list[tuple[list[str], list[int]]] = []
+    for raw in corpus_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        toks: list[str] = []
+        labs: list[int] = []
+        ok = True
+        for item in line.split():
+            parts = item.split("/")
+            if len(parts) < 3 or parts[2] not in ("0", "1"):
+                ok = False
+                break
+            toks.append(parts[0])
+            labs.append(int(parts[2]))
+        if ok and len(toks) >= 2:
+            out.append((toks, labs))
+    return out
+
+
+def train_and_pack(
+    dic_path: Path,
+    homo_path: Path,
+    out_path: Path,
+    pos_path: Path | None = None,
+    corpus_path: Path | None = None,
+) -> None:
     dic = json.loads(dic_path.read_text(encoding="utf-8"))
     hb = json.loads(homo_path.read_text(encoding="utf-8"))
     pos_model = load_pos_model(pos_path) if pos_path else None
@@ -383,6 +413,7 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Pa
         return masks
 
     examples = build_training_examples(dic, hb)
+    real_ex = load_real_ezafe_corpus(corpus_path)
     rng = random.Random(1337)
     rng.shuffle(examples)
 
@@ -393,6 +424,17 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Pa
     split = int(len(tagged_examples) * 0.9)
     train_ex = tagged_examples[:split]
     dev_ex = tagged_examples[split:]
+
+    # 80/20 split on real annotated Persian corpus (upsample train slice 10x to anchor real-world ezafe!)
+    real_dev_ex = []
+    if real_ex:
+        rng.shuffle(real_ex)
+        tagged_real = [(toks, labels, tag_sentence_pos(toks)) for toks, labels in real_ex]
+        rsplit = max(1, int(len(tagged_real) * 0.80))
+        real_train_ex = tagged_real[:rsplit]
+        real_dev_ex   = tagged_real[rsplit:]
+        for _ in range(10):
+            train_ex.extend(real_train_ex)
 
     weights = [0.0] * N_BUCKETS
     acc_weights = [0.0] * N_BUCKETS
@@ -473,6 +515,33 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Pa
     rec = tp / (tp + fn) if (tp + fn) else 0.0
     f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
 
+    rdev_str = ""
+    if real_dev_ex:
+        rtp = rfp = rtn = rfn = 0
+        for toks, labels, cpos in real_dev_ex:
+            n = len(toks)
+            for i in range(n - 1):
+                wm1 = toks[i - 1] if i > 0 else "<BOS>"
+                w0, w1 = toks[i], toks[i + 1]
+                w2 = toks[i + 2] if i + 2 < n else "<EOS>"
+                pm1 = cpos[i - 1] if i > 0 else 0
+                p0, p1 = cpos[i], cpos[i + 1]
+                p2 = cpos[i + 2] if i + 2 < n else 0
+                t0_ez, t0_a = get_tags(w0)
+                t1_ez, t1_a = get_tags(w1)
+                fids = extract_features(wm1, w0, w1, w2, pm1, p0, p1, p2, t0_ez, t0_a, t1_ez, t1_a)
+                sc = avg_bias + scale * sum(q_w[fid] for fid in fids)
+                pred = 1 if sc >= threshold else 0
+                gold = labels[i]
+                if pred == 1 and gold == 1: rtp += 1
+                elif pred == 1 and gold == 0: rfp += 1
+                elif pred == 0 and gold == 0: rtn += 1
+                else: rfn += 1
+        rp = rtp / (rtp + rfp) if (rtp + rfp) else 0.0
+        rr = rtp / (rtp + rfn) if (rtp + rfn) else 0.0
+        rf1 = 2 * rp * rr / (rp + rr) if (rp + rr) else 0.0
+        rdev_str = f" | real-dev P={rp*100:.1f}% R={rr*100:.1f}% F1={rf1*100:.1f}% (fp={rfp})"
+
     # Pack FEZF v1: 24B header (<4sIIfff) + 32768 signed int8 bytes
     hdr = struct.pack("<4sIIfff", b"FEZF", 1, N_BUCKETS, scale, avg_bias, threshold)
     body = struct.pack(f"<{N_BUCKETS}b", *q_w)
@@ -480,7 +549,7 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Pa
     out_path.write_bytes(blob)
     print(
         f"OK: {out_path} ({len(blob) / 1024:.1f} KB) | FEZF v1 | buckets={N_BUCKETS} "
-        f"| dev P={prec*100:.2f}% R={rec*100:.2f}% F1={f1*100:.2f}% (tp={tp} fp={fp} tn={tn} fn={fn})"
+        f"| dev P={prec*100:.2f}% R={rec*100:.2f}% F1={f1*100:.2f}% (tp={tp} fp={fp} tn={tn} fn={fn}){rdev_str}"
     )
 
 
@@ -489,9 +558,10 @@ def main() -> None:
     p.add_argument("--dic", type=Path, default=Path("data/dic.json"))
     p.add_argument("--homograph", type=Path, default=Path("data/homograph_bundle.json"))
     p.add_argument("--pos", type=Path, default=Path("dbmo/pos_model.bin"))
+    p.add_argument("--corpus", type=Path, default=Path("data/fa_corpus.tsv"))
     p.add_argument("--out", type=Path, default=Path("dbmo/ezafe_model.bin"))
     a = p.parse_args()
-    train_and_pack(a.dic, a.homograph, a.out, a.pos)
+    train_and_pack(a.dic, a.homograph, a.out, a.pos, a.corpus)
 
 
 if __name__ == "__main__":

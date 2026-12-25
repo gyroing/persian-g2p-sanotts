@@ -32,11 +32,11 @@ Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sha
 
 | Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
-| **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.24 MB | **36,478** base entries + **3,020** disambiguating bigrams = **39,509** runtime keys + **1-byte POS bitmask** per entry (**428** `\|ez` + **214** `\|adj`) |
+| **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.29 MB | **37,798** base entries (incl. conjugated verbs & colloquial Persian) + **3,017** disambiguating bigrams = **40,828** runtime keys + **1-byte POS bitmask** per entry (**2,382** tagged verbs, **428** `\|ez`, **214** `\|adj`) |
 | **Persian Homographs** | `data/homograph_bundle.json` | `dbmo/homograph.bin` (`FHOM v3`) | 136.1 KB | **594** homograph entries (**41** with directional `prev`/`next`/`strong` cues), **811** normalized cue sets, **39** lexical rule tables, **10** SOV rule families |
 | **Persian Rules & Morphology** | `data/fa_rules.json` | `dbmo/fa_rules.bin` (`FG2P v2`) | 45.9 KB | **734** attached clitic/affix rules (consonant / vowel-ɑ / vowel-u,i / silent-h allomorphs + stress shift), **345** nominal clitics, **39** symbol mappings, **17** compound prefixes, **13** honorifics/abbreviations, Jalali & Gregorian month tables |
-| **Persian POS Tagger** | `tools/train_pos_model.py` | `dbmo/pos_model.bin` (`FPOS v1`) | 64.1 KB | **8-class** lexicon-constrained Viterbi `int8` Averaged Perceptron (**8,192** hashed buckets + `8×8` transition matrix + runtime OOV morphology) |
-| **Persian Ezafe Scorer** | `tools/train_ezafe_model.py` | `dbmo/ezafe_model.bin` (`FEZF v1`) | 32.0 KB | **32,768**-bucket `int8` hashed Averaged Perceptron powered by `FPOS v1` (`P=99.92%`, `R=97.20%`, `F1=98.54%` on dev) |
+| **Persian POS Tagger** | `tools/train_pos_model.py` + `data/fa_corpus.tsv` | `dbmo/pos_model.bin` (`FPOS v1`) | 64.1 KB | **8-class** lexicon-constrained Viterbi `int8` Averaged Perceptron (**8,192** hashed buckets + `8×8` transition matrix + runtime OOV morphology; `100%` held-out) |
+| **Persian Ezafe Scorer** | `tools/train_ezafe_model.py` + `data/fa_corpus.tsv` | `dbmo/ezafe_model.bin` (`FEZF v1`) | 32.0 KB | **32,768**-bucket `int8` hashed Averaged Perceptron powered by `FPOS v1` (`P=99.92%`, `R=97.10%`, `F1=98.49%` on dev) |
 
 **Persian Text Normalization & Linguistic Features:**
 - Numbers up to **999 trillion** (15 digits), fractions (`1/2`, `3/4`), decimals, percentages, currencies (`$`, `€`, `£`, `¥`, `﷼`), **natural Jalali & Gregorian dates** (`1404/05/12` & `12/05/1404` → *«دوازدهمِ مردادِ هزار و چهارصد و چهار»*; `2026-12-25` & `12/25/2026` → *«بیست و پنجمِ دسامبرِ دو هزار و بیست و شش»*), times (`14:30`, `08:05:12`), phone numbers (`021-88776655`, `0912-345-6789`, `+98-21-...`), version/IP chains (`v2.4.1`, `192.168.1.1`), sports scores (`3-1`) vs ranges (`14-15`), math operators (`+`, `-`, `*`, `^`, `<=`, `>=`, `!=`), temperatures (`-5°C`), Roman numerals (`فصل III`, `لویی XIV`).
@@ -162,9 +162,9 @@ If you want to use **only the Persian + English G2P** inside your own TTS (Piper
 
 | Purpose | Headers (`include/`) | Binary Tables (`dbmo/`) | Total Size |
 | :--- | :--- | :--- | ---: |
-| **Persian Only (Minimal)** | `fa_g2p.h`, `en_g2p.h` | `dic_fa.bin`, `homograph.bin`, `fa_rules.bin` | ~1.42 MB |
-| **Persian + Contextual POS & Ezafe** | `fa_g2p.h`, `en_g2p.h` | + `pos_model.bin`, `ezafe_model.bin` | ~1.52 MB |
-| **Full Persian + English Bilingual** | `fa_g2p.h`, `en_g2p.h` | + `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~1.86 MB |
+| **Persian Only (Minimal)** | `fa_g2p.h`, `en_g2p.h` | `dic_fa.bin`, `homograph.bin`, `fa_rules.bin` | ~1.47 MB |
+| **Persian + Contextual POS & Ezafe** | `fa_g2p.h`, `en_g2p.h` | + `pos_model.bin`, `ezafe_model.bin` | ~1.56 MB |
+| **Full Persian + English Bilingual** | `fa_g2p.h`, `en_g2p.h` | + `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~1.90 MB |
 | **English Only** | `en_g2p.h` | `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~346 KB |
 
 > Neither `dbmo/nano/`, `dbmo/piperlite/`, nor `src/snt_*.c` is required for standalone G2P. All top-level `dbmo/*.bin` files are strictly G2P tables.
@@ -259,7 +259,7 @@ cc -O3 -std=c99 -Iinclude my_g2p_app.c -lm -o my_g2p_app && ./my_g2p_app
 ## Editing Homographs & Running Tests
 
 - Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh`.
-- Run the **90-case** automated regression suite (Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
+- Run the **100-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
 
 ```bash
 python3 tests/run_tests.py
@@ -285,16 +285,17 @@ python3 tests/run_tests.py
 ├── src/
 │   ├── snt_front_f32.c         # sanoTTS PiperLite frontend runtime (pure C99 + NEON/OpenMP)
 │   └── snt_piperlite.c         # sanoTTS PiperLite decoder runtime (pure C99 + NEON/OpenMP)
-├── data/                       # Human-editable JSON source lexicons, homographs & rules
-│   ├── dic.json                # 36,478 Persian words (+ |ez / |adj tags)
+├── data/                       # Human-editable JSON/TSV source lexicons, corpus, homographs & rules
+│   ├── dic.json                # 37,798 Persian words (formal + conjugated verbs + colloquial + |ez/|adj)
+│   ├── fa_corpus.tsv           # Annotated real Persian POS + Ezafe corpus (CC BY 4.0)
 │   ├── homograph_bundle.json   # 594 Persian homographs, 811 cues (prev/next/strong), 3,020 bigrams
 │   ├── fa_rules.json           # 734 Persian clitics, numbers, dates, symbols, normalization rules
 │   ├── en_dic.json             # 6,866 English runtime delta entries (abb + exact + lower)
 │   ├── en_dic-full.json        # 51,853-entry full English reference lexicon
 │   ├── en_homograph_bundle.json# 425 English heteronyms, 92 cues, 197 bigrams
 │   └── en_rules.json           # 26 English CART LTS trees (20,338 nodes)
-├── dbmo/                       # Shared runtime G2P binaries + both TTS neural models
-│   ├── dic_fa.bin              # Persian dictionary + bigrams + 1B POS (DFAB v3, 1.24 MB)
+├── dbmo/                       # Shared runtime G2P binaries (~1.90 MB) + both TTS neural models
+│   ├── dic_fa.bin              # Persian dictionary + bigrams + 1B POS (DFAB v3, 1.29 MB)
 │   ├── homograph.bin           # Persian homograph engine (FHOM v3, 136.1 KB)
 │   ├── fa_rules.bin            # Persian G2P rules & dates (FG2P v2, 45.9 KB)
 │   ├── pos_model.bin           # Contextual 8-class Viterbi Persian POS tagger (FPOS v1, 64.1 KB)
@@ -313,6 +314,6 @@ python3 tests/run_tests.py
 │   ├── fa2ipa.c                # Standalone text -> IPA / POS / language-tagged stream CLI
 │   └── fa_lf_formant.c         # Standalone C99 LF-Klatt formant synthesizer
 ├── tests/
-│   └── run_tests.py            # Automated 90-case Persian/POS/Ezafe/Date/English regression suite
+│   └── run_tests.py            # Automated 100-case Persian/POS/Ezafe/Date/Colloquial/English regression suite
 └── LICENSE                     # CC BY 4.0
 ```
