@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train a compact 32 KB int8 Averaged-Perceptron Persian Ezafe Model (FEZF v1).
+"""Train a compact 128 KB int8 Averaged-Perceptron Persian Ezafe Model (FEZF v1).
 
 Uses ONLY Python stdlib + data/dic.json + data/homograph_bundle.json + DFAB v3 POS tags.
 Feature hashing matches fa_ezafe_model_score() in include/fa_g2p.h byte-for-byte.
@@ -30,7 +30,7 @@ from train_pos_model import (
     viterbi_decode as pos_viterbi_decode,
 )
 
-N_BUCKETS = 32768
+N_BUCKETS = 131072
 BUCKET_MASK = N_BUCKETS - 1
 
 
@@ -425,7 +425,7 @@ def train_and_pack(
     train_ex = tagged_examples[:split]
     dev_ex = tagged_examples[split:]
 
-    # 80/20 split on real annotated Persian corpus (upsample train slice 10x to anchor real-world ezafe!)
+    # 80/20 split on real annotated Persian corpus (upsample train slice 6x to anchor real-world ezafe!)
     real_dev_ex = []
     if real_ex:
         rng.shuffle(real_ex)
@@ -433,7 +433,7 @@ def train_and_pack(
         rsplit = max(1, int(len(tagged_real) * 0.80))
         real_train_ex = tagged_real[:rsplit]
         real_dev_ex   = tagged_real[rsplit:]
-        for _ in range(10):
+        for _ in range(6):
             train_ex.extend(real_train_ex)
 
     weights = [0.0] * N_BUCKETS
@@ -554,7 +554,7 @@ def train_and_pack(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Train & pack 32KB int8 Persian Ezafe model (FEZF v1)")
+    p = argparse.ArgumentParser(description="Train & pack 128KB int8 Persian Ezafe model (FEZF v1)")
     p.add_argument("--dic", type=Path, default=Path("data/dic.json"))
     p.add_argument("--homograph", type=Path, default=Path("data/homograph_bundle.json"))
     p.add_argument("--pos", type=Path, default=Path("dbmo/pos_model.bin"))

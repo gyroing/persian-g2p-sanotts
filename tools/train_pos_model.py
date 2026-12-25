@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train a compact 64 KB int8 Contextual Viterbi Persian POS Tagger (FPOS v1).
+"""Train a compact 256 KB int8 Contextual Viterbi Persian POS Tagger (FPOS v1).
 
 100% pure Python stdlib + original CC BY 4.0 training pipeline built on data/dic.json
 and data/homograph_bundle.json. Feature templates & FNV-1a hashing match
@@ -52,7 +52,7 @@ TAG_TO_BIT = (
     FA_POS_DET, FA_POS_PRON, FA_POS_ADV, FA_POS_CONJ,
 )
 
-N_BUCKETS = 8192
+N_BUCKETS = 32768
 BUCKET_MASK = N_BUCKETS - 1
 
 
@@ -84,30 +84,32 @@ def oov_morph_mask(word: str, dic: dict[str, str]) -> int:
     m = 0
     if (w.startswith("می") or w.startswith("نمی")) and len(w) >= 4:
         if any(w.endswith(s) for s in ("م", "ی", "د", "یم", "ید", "ند", "ه")):
-            if not any(w.startswith(x) for x in ("میدان", "میمون", "میوه", "میزان", "میلاد", "میراث", "میزبان", "میهن", "میهم", "میخ", "میز", "میل")):
+            if not any(w.startswith(x) for x in ("میدان", "میمون", "میوه", "میزان", "میلاد", "میراث", "میزبان", "میهن", "میهم", "مینا", "میلی", "میرزا")):
                 m |= FA_POS_VERB
     if len(w) >= 3 and w.endswith("اً"):
         m |= FA_POS_ADV
     if len(w) >= 5 and w.endswith("انه"):
-        m |= (FA_POS_ADJ | FA_POS_ADV)
+        m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_ADV)
     if len(w) >= 4 and (w.endswith("ترین") or w.endswith("تر")):
-        m |= FA_POS_ADJ
+        m |= (FA_POS_ADJ | FA_POS_ADV)
     if len(w) >= 5 and any(w.endswith(s) for s in ("ناک", "مند", "آمیز", "انگیز", "پذیر", "پسند", "آور", "گونه", "فام", "گون", "دار", "وار", "بخش", "ساز", "گرا", "طلب", "دوست")):
-        m |= FA_POS_ADJ
+        m |= (FA_POS_NOUN | FA_POS_ADJ)
     if len(w) >= 4 and any(w.endswith(s) for s in ("یده", "شته", "خته", "فته", "سته", "شده", "کرده", "داده", "گرفته", "یافته")):
-        m |= (FA_POS_ADJ | FA_POS_VERB)
-    # Check stem + ی (indefinite / nisba like جدیدی، کلیدی، امیدی، سفیدی) BEFORE past-verb -یدی!
-    if m == 0 and len(w) >= 4 and w.endswith("ی"):
+        m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB)
+    # Check stem + ی / possessive clitic (جدیدی، کلیدی، دوستم، دستم) BEFORE past-verb suffixes!
+    if m == 0 and len(w) >= 4 and w.endswith(("ی", "م", "ت", "ش")):
         stem = w[:-1]
         if stem in dic:
             s_flags = infer_pos_flags(stem, dic[stem], set())
             if (s_flags & (FA_POS_NOUN | FA_POS_ADJ)) and not (s_flags & FA_POS_VERB):
                 m = FA_POS_NOUN | FA_POS_ADJ
-        elif stem.endswith("ا") and stem[:-1] in dic:
+        elif w.endswith("ی") and stem.endswith("ا") and stem[:-1] in dic:
             s_flags = infer_pos_flags(stem[:-1], dic[stem[:-1]], set())
             if (s_flags & (FA_POS_NOUN | FA_POS_ADJ)) and not (s_flags & FA_POS_VERB):
                 m = FA_POS_NOUN | FA_POS_ADJ
-    if m == 0 and len(w) >= 5 and any(w.endswith(s) for s in ("یدم", "یدی", "یدیم", "یدید", "یدند", "شتم", "شتی", "شتیم", "شتید", "شتند", "ختم", "ختی", "ختیم", "ختید", "ختند", "فتم", "فتی", "فتیم", "فتید", "فتند", "ستم", "ستی", "ستیم", "ستید", "ستند")):
+    if m == 0 and len(w) >= 5 and any(w.endswith(s) for s in ("یدی", "شتی", "ختی", "فتی", "ستی")):
+        m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB)
+    elif m == 0 and len(w) >= 5 and any(w.endswith(s) for s in ("یدم", "یدیم", "یدید", "یدند", "شتم", "شتیم", "شتید", "شتند", "ختم", "ختیم", "ختید", "ختند", "فتم", "فتیم", "فتید", "فتند", "ستم", "ستیم", "ستید", "ستند")):
         m |= FA_POS_VERB
     if len(w) >= 4 and any(w.endswith(s) for s in ("ها", "های", "هایی", "هام", "هات", "هاش", "هامان", "هایمان", "هایش", "گان", "یان", "ندگان")):
         m |= FA_POS_NOUN
@@ -664,14 +666,14 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, corpus_path:
     train_sents = sents[:split]
     dev_sents   = sents[split:]
 
-    # 80/20 split on real annotated Persian corpus (upsample train slice 8x so real syntax anchors weights)
+    # 80/20 split on real annotated Persian corpus (upsample train slice 5x so real syntax anchors weights)
     real_dev: list[list[tuple[str, int]]] = []
     if real_sents:
         rng.shuffle(real_sents)
         rsplit = max(1, int(len(real_sents) * 0.80))
         real_train = real_sents[:rsplit]
         real_dev   = real_sents[rsplit:]
-        for _ in range(8):
+        for _ in range(5):
             train_sents.extend(real_train)
 
     # Pre-extract features for speed

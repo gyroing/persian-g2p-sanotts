@@ -5700,11 +5700,11 @@ static inline int is_sentence_break_punct(char c) {
     return (c == '.' || c == '?' || c == '!' || c == ';' || c == ':');
 }
 
-/* ---- برچسب‌زن نقش دستوری بافت‌محور Viterbi فارسی (FPOS v1 — ۶۴ کیلوبایت int8) ---- */
+/* ---- برچسب‌زن نقش دستوری بافت‌محور Viterbi فارسی (FPOS v1 — int8) ---- */
 
 struct FaPosModel {
     uint32_t      n_tags;     /* 8 */
-    uint32_t      n_buckets;  /* 8192 */
+    uint32_t      n_buckets;  /* power of 2 (e.g. 32768) */
     uint32_t      mask;       /* n_buckets - 1 */
     float         scale;
     const int8_t *init_w;     /* [8] */
@@ -5752,7 +5752,7 @@ static inline const char *fa_pos_tag_name(uint8_t bit) {
     return "UNK";
 }
 
-/* ---- مدل خطی int8 کسرهٔ اضافه (FEZF v1 — ۳۲ کیلوبایت) ---- */
+/* ---- مدل خطی int8 کسرهٔ اضافه (FEZF v1) ---- */
 
 typedef struct {
     uint32_t      n_buckets;
@@ -6254,9 +6254,9 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
             "\xD9\x85\xDB\x8C\xD8\xB2\xD8\xA8\xD8\xA7\xD9\x86", /* میزبان */
             "\xD9\x85\xDB\x8C\xD9\x87\xD9\x86",                 /* میهن */
             "\xD9\x85\xDB\x8C\xD9\x87\xD9\x85",                 /* میهم */
-            "\xD9\x85\xDB\x8C\xD8\xAE",                         /* میخ */
-            "\xD9\x85\xDB\x8C\xD8\xB2",                         /* میز */
-            "\xD9\x85\xDB\x8C\xD9\x84"                          /* میل */
+            "\xD9\x85\xDB\x8C\xD9\x86\xD8\xA7",                 /* مینا */
+            "\xD9\x85\xDB\x8C\xD9\x84\xDB\x8C",                 /* میلی */
+            "\xD9\x85\xDB\x8C\xD8\xB1\xD8\xB2\xD8\xA7"          /* میرزا */
         };
         if (fa_pos_ends_any(w, wl, V_ENDS, sizeof(V_ENDS)/sizeof(V_ENDS[0])) &&
             !fa_pos_starts_any(w, wl, MI_EX, sizeof(MI_EX)/sizeof(MI_EX[0]))) {
@@ -6265,14 +6265,14 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
     }
     /* قید تنوین‌دار (ـاً) */
     if (nch >= 3 && wl >= 4 && memcmp(w + wl - 4, "\xD8\xA7\xD9\x8B", 4) == 0) m |= FA_POS_ADV;
-    /* صفت/قید با پسوند ـانه */
-    if (nch >= 5 && wl >= 6 && memcmp(w + wl - 6, "\xD8\xA7\xD9\x86\xD9\x87", 6) == 0) m |= (FA_POS_ADJ | FA_POS_ADV);
-    /* صفت تفضیلی/عالی (ـتر / ـترین) */
+    /* اسم/صفت/قید با پسوند ـانه (سامانه، کتابخانه، دوستانه، سالانه) */
+    if (nch >= 5 && wl >= 6 && memcmp(w + wl - 6, "\xD8\xA7\xD9\x86\xD9\x87", 6) == 0) m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_ADV);
+    /* صفت/قید تفضیلی/عالی (ـتر / ـترین) */
     if (nch >= 4 && ((wl >= 8 && memcmp(w + wl - 8, "\xD8\xAA\xD8\xB1\xDB\x8C\xD9\x86", 8) == 0) ||
                      (wl >= 4 && memcmp(w + wl - 4, "\xD8\xAA\xD8\xB1", 4) == 0))) {
-        m |= FA_POS_ADJ;
+        m |= (FA_POS_ADJ | FA_POS_ADV);
     }
-    /* پسوندهای صفت‌ساز اشتقاقی */
+    /* پسوندهای صفت/اسم اشتقاقی (شهردار، استانداردساز، ارزشمند) */
     if (nch >= 5) {
         static const char *const ADJ_SUFS[] = {
             "\xD9\x86\xD8\xA7\xDA\xA9",         /* ناک */
@@ -6293,9 +6293,9 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
             "\xD8\xB7\xD9\x84\xD8\xA8",         /* طلب */
             "\xD8\xAF\xD9\x88\xD8\xB3\xD8\xAA"  /* دوست */
         };
-        if (fa_pos_ends_any(w, wl, ADJ_SUFS, sizeof(ADJ_SUFS)/sizeof(ADJ_SUFS[0]))) m |= FA_POS_ADJ;
+        if (fa_pos_ends_any(w, wl, ADJ_SUFS, sizeof(ADJ_SUFS)/sizeof(ADJ_SUFS[0]))) m |= (FA_POS_NOUN | FA_POS_ADJ);
     }
-    /* صفات مفعولی (ـیده، ـشته، ـخته، ـفته، ـسته، ـشده، ـکرده، ـداده، ـگرفته، ـیافته) */
+    /* صفات مفعولی/اسمی (ـیده، ـشته، ـخته، ـفته، ـسته، ـشده، ـکرده، ـداده، ـگرفته، ـیافته) */
     if (nch >= 4) {
         static const char *const PART_SUFS[] = {
             "\xDB\x8C\xD8\xAF\xD9\x87",         /* یده */
@@ -6309,34 +6309,46 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
             "\xDA\xAF\xD8\xB1\xD9\x81\xD8\xAA\xD9\x87", /* گرفته */
             "\xDB\x8C\xD8\xA7\xD9\x81\xD8\xAA\xD9\x87"  /* یافته */
         };
-        if (fa_pos_ends_any(w, wl, PART_SUFS, sizeof(PART_SUFS)/sizeof(PART_SUFS[0]))) m |= (FA_POS_ADJ | FA_POS_VERB);
+        if (fa_pos_ends_any(w, wl, PART_SUFS, sizeof(PART_SUFS)/sizeof(PART_SUFS[0]))) m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB);
     }
-    /* «ی» نکره یا صفت نسبی روی ریشهٔ دیکشنری (پیش از پسوند ماضی -یدی تا «جدیدی/کلیدی/سفیدی» فعل نشود!) */
-    if (m == 0u && nch >= 4 && wl >= 4 && (unsigned char)w[wl - 2] == 0xDB && (unsigned char)w[wl - 1] == 0x8C && d) {
-        char stem[96];
-        size_t sl = wl - 2;
-        memcpy(stem, w, sl);
-        stem[sl] = '\0';
-        uint8_t sp = 0u;
-        if (fa_dict_find_exact_pos(d, stem, &sp) && (sp & (FA_POS_NOUN | FA_POS_ADJ)) && !(sp & FA_POS_VERB)) {
-            m = FA_POS_NOUN | FA_POS_ADJ;
-        } else if (sl >= 4 && (unsigned char)stem[sl - 2] == 0xD8 && (unsigned char)stem[sl - 1] == 0xA7) {
-            stem[sl - 2] = '\0';
+    /* «ی» نکره/نسبی و ضمایر ملکی (-م/-ت/-ش) روی ریشهٔ دیکشنری (پیش از پسوند ماضی تا «جدیدی/دوستم» فعل نشود!) */
+    if (m == 0u && nch >= 4 && wl >= 4 && d) {
+        int is_ye = ((unsigned char)w[wl - 2] == 0xDB && (unsigned char)w[wl - 1] == 0x8C);
+        int is_cl = (is_ye ||
+                     ((unsigned char)w[wl - 2] == 0xD9 && (unsigned char)w[wl - 1] == 0x85) || /* م */
+                     ((unsigned char)w[wl - 2] == 0xD8 && (unsigned char)w[wl - 1] == 0xAA) || /* ت */
+                     ((unsigned char)w[wl - 2] == 0xD8 && (unsigned char)w[wl - 1] == 0xB4));  /* ش */
+        if (is_cl) {
+            char stem[96];
+            size_t sl = wl - 2;
+            memcpy(stem, w, sl);
+            stem[sl] = '\0';
+            uint8_t sp = 0u;
             if (fa_dict_find_exact_pos(d, stem, &sp) && (sp & (FA_POS_NOUN | FA_POS_ADJ)) && !(sp & FA_POS_VERB)) {
                 m = FA_POS_NOUN | FA_POS_ADJ;
+            } else if (is_ye && sl >= 4 && (unsigned char)stem[sl - 2] == 0xD8 && (unsigned char)stem[sl - 1] == 0xA7) {
+                stem[sl - 2] = '\0';
+                if (fa_dict_find_exact_pos(d, stem, &sp) && (sp & (FA_POS_NOUN | FA_POS_ADJ)) && !(sp & FA_POS_VERB)) {
+                    m = FA_POS_NOUN | FA_POS_ADJ;
+                }
             }
         }
     }
-    /* افعال ماضی با شناسه (ـیدم/ـیدند/ـشتم/ـشتند/...) */
+    /* افعال ماضی با شناسه (ـیدی/ـفتی مبهم با صفت نسبی، بقیه صرفاً فعل) */
     if (m == 0u && nch >= 5) {
-        static const char *const PAST_SUFS[] = {
-            "\xDB\x8C\xD8\xAF\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C", "\xDB\x8C\xD8\xAF\xDB\x8C\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C\xD8\xAF", "\xDB\x8C\xD8\xAF\xD9\x86\xD8\xAF",
-            "\xD8\xB4\xD8\xAA\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C", "\xD8\xB4\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB4\xD8\xAA\xD9\x86\xD8\xAF",
-            "\xD8\xAE\xD8\xAA\xD9\x85", "\xD8\xAE\xD8\xAA\xDB\x8C", "\xD8\xAE\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xAE\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xAE\xD8\xAA\xD9\x86\xD8\xAF",
-            "\xD9\x81\xD8\xAA\xD9\x85", "\xD9\x81\xD8\xAA\xDB\x8C", "\xD9\x81\xD8\xAA\xDB\x8C\xD9\x85", "\xD9\x81\xD8\xAA\xDB\x8C\xD8\xAF", "\xD9\x81\xD8\xAA\xD9\x86\xD8\xAF",
-            "\xD8\xB3\xD8\xAA\xD9\x85", "\xD8\xB3\xD8\xAA\xDB\x8C", "\xD8\xB3\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB3\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB3\xD8\xAA\xD9\x86\xD8\xAF"
+        static const char *const PAST_YE[] = {
+            "\xDB\x8C\xD8\xAF\xDB\x8C", "\xD8\xB4\xD8\xAA\xDB\x8C", "\xD8\xAE\xD8\xAA\xDB\x8C",
+            "\xD9\x81\xD8\xAA\xDB\x8C", "\xD8\xB3\xD8\xAA\xDB\x8C"
         };
-        if (fa_pos_ends_any(w, wl, PAST_SUFS, sizeof(PAST_SUFS)/sizeof(PAST_SUFS[0]))) m |= FA_POS_VERB;
+        static const char *const PAST_SUFS[] = {
+            "\xDB\x8C\xD8\xAF\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C\xD8\xAF", "\xDB\x8C\xD8\xAF\xD9\x86\xD8\xAF",
+            "\xD8\xB4\xD8\xAA\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB4\xD8\xAA\xD9\x86\xD8\xAF",
+            "\xD8\xAE\xD8\xAA\xD9\x85", "\xD8\xAE\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xAE\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xAE\xD8\xAA\xD9\x86\xD8\xAF",
+            "\xD9\x81\xD8\xAA\xD9\x85", "\xD9\x81\xD8\xAA\xDB\x8C\xD9\x85", "\xD9\x81\xD8\xAA\xDB\x8C\xD8\xAF", "\xD9\x81\xD8\xAA\xD9\x86\xD8\xAF",
+            "\xD8\xB3\xD8\xAA\xD9\x85", "\xD8\xB3\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB3\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB3\xD8\xAA\xD9\x86\xD8\xAF"
+        };
+        if (fa_pos_ends_any(w, wl, PAST_YE, sizeof(PAST_YE)/sizeof(PAST_YE[0]))) m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB);
+        else if (fa_pos_ends_any(w, wl, PAST_SUFS, sizeof(PAST_SUFS)/sizeof(PAST_SUFS[0]))) m |= FA_POS_VERB;
     }
     /* اسم‌های جمع (ـها / ـهای / ـگان / ـیان / ـندگان) */
     if (nch >= 4) {

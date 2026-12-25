@@ -1,6 +1,6 @@
 # Authentic CC BY 4.0 Persian POS + Ezafe Annotated Corpus (Persian G2P & sanoTTS)
 # Format: space-separated WORD/POS/EZ tokens (POS in NOUN,ADJ,VERB,PREP,DET,PRON,ADV,CONJ; EZ in 0,1)
-# --- News & Politics ---
+# --- News, Politics & Geopolitics ---
 دونالد/NOUN/0 ترامپ/NOUN/0 اظهار/NOUN/0 داشت/VERB/0 که/CONJ/0 مذاکرات/NOUN/0 ادامه/NOUN/0 دارد/VERB/0
 ترامپ/NOUN/0 راهبرد/NOUN/1 جدیدی/ADJ/0 اعلام/NOUN/0 کرد/VERB/0
 رئیس/NOUN/1 جمهور/NOUN/1 آمریکا/NOUN/0 در/PREP/0 نشست/NOUN/1 خبری/ADJ/0 سخنرانی/NOUN/0 کرد/VERB/0
@@ -21,7 +21,47 @@
 قوه/NOUN/1 قضاییه/ADJ/0 پرونده/NOUN/1 تخلفات/NOUN/1 مالی/ADJ/0 را/CONJ/0 بررسی/NOUN/0 کرد/VERB/0
 شورای/NOUN/1 نگهبان/NOUN/0 مصوبه/NOUN/1 مجلس/NOUN/0 را/CONJ/0 تایید/NOUN/0 کرد/VERB/0
 هیئت/NOUN/1 وزیران/NOUN/0 آیین‌نامه/NOUN/1 اجرایی/ADJ/1 قانون/NOUN/1 جدید/ADJ/0 را/CONJ/0 ابلاغ/NOUN/0 کرد/VERB/0
-# --- Economy, Energy & Society ---
+کویت/NOUN/0 تحت/PREP/0 حملات/NOUN/1 موشکی/ADJ/0 قرار/NOUN/0 گرفت/VERB/0
+شورای/NOUN/1 امنیت/NOUN/1 سازمان/NOUN/1 ملل/NOUN/0 نشست/NOUN/1 اضطراری/ADJ/0 برگزار/ADJ/0 کرد/VERB/0
+ولادیمیر/NOUN/0 پوتین/NOUN/0 با/PREP/0 همتای/NOUN/1 چینی/ADJ/1 خود/PRON/0 در/PREP/0 مسکو/NOUN/0 دیدار/NOUN/0 کرد/VERB/0
+امانوئل/NOUN/0 ماکرون/NOUN/0 خواستار/ADJ/1 آتش‌بس/NOUN/1 فوری/ADJ/0 در/PREP/0 منطقه/NOUN/0 شد/VERB/0
+وزارت/NOUN/1 امور/NOUN/1 خارجه/ADJ/0 بیانیه/NOUN/1 رسمی/ADJ/0 منتشر/ADJ/0 کرد/VERB/0
+اتحادیه/NOUN/1 اروپا/NOUN/0 تحریم‌های/NOUN/1 تازه‌ای/ADJ/0 علیه/PREP/0 برخی/DET/0 شرکت‌ها/NOUN/0 وضع/NOUN/0 کرد/VERB/0
+نمایندگان/NOUN/1 مجلس/NOUN/0 طرح/NOUN/1 اصلاح/NOUN/1 قانون/NOUN/1 کار/NOUN/0 را/CONJ/0 بررسی/NOUN/0 کردند/VERB/0
+سخنگوی/NOUN/1 وزارت/NOUN/1 دفاع/NOUN/0 ادعای/NOUN/1 رسانه‌های/NOUN/1 غربی/ADJ/0 را/CONJ/0 رد/NOUN/0 کرد/VERB/0
+در/PREP/0 پی/NOUN/1 حملات/NOUN/1 هوایی/ADJ/0 بسیاری/PRON/0 از/PREP/0 پروازها/NOUN/0 لغو/NOUN/0 شد/VERB/0
+رهبران/NOUN/1 کشورهای/NOUN/1 همسایه/ADJ/0 بر/PREP/0 حفظ/NOUN/1 ثبات/NOUN/1 منطقه/NOUN/0 توافق/NOUN/0 کردند/VERB/0
+آنتونیو/NOUN/0 گوترش/NOUN/0 درباره/PREP/0 بحران/NOUN/1 انسانی/ADJ/0 در/PREP/0 خاورمیانه/NOUN/0 ابراز/NOUN/1 نگرانی/NOUN/0 کرد/VERB/0
+وزیر/NOUN/1 کشور/NOUN/0 دستور/NOUN/1 تشکیل/NOUN/1 ستاد/NOUN/1 مدیریت/NOUN/1 بحران/NOUN/0 را/CONJ/0 صادر/ADJ/0 کرد/VERB/0
+فرمانده/NOUN/1 کل/NOUN/1 ارتش/NOUN/0 از/PREP/0 پایگاه/NOUN/1 هوایی/ADJ/1 جنوب/NOUN/0 بازدید/NOUN/0 کرد/VERB/0
+مذاکرات/NOUN/1 صلح/NOUN/0 در/PREP/0 ژنو/NOUN/0 بدون/PREP/0 نتیجه/NOUN/1 مشخصی/ADJ/0 پایان/NOUN/0 یافت/VERB/0
+دولت/NOUN/1 ژاپن/NOUN/0 بسته/NOUN/1 کمک‌های/NOUN/1 بشردوستانه/ADJ/0 به/PREP/0 منطقه/NOUN/0 ارسال/NOUN/0 کرد/VERB/0
+سفارت/NOUN/1 ایران/NOUN/0 در/PREP/0 آنکارا/NOUN/0 اطلاعیه‌ای/NOUN/0 برای/PREP/0 مسافران/NOUN/0 منتشر/ADJ/0 کرد/VERB/0
+عباس/NOUN/0 عراقچی/NOUN/0 در/PREP/0 گفت‌وگو/NOUN/0 با/PREP/0 خبرنگاران/NOUN/0 موضع/NOUN/1 تهران/NOUN/0 را/CONJ/0 تشریح/NOUN/0 کرد/VERB/0
+رئیس/NOUN/1 مجلس/NOUN/0 بر/PREP/0 نظارت/NOUN/1 دقیق/ADJ/0 بر/PREP/0 اجرای/NOUN/1 قوانین/NOUN/0 تاکید/NOUN/0 کرد/VERB/0
+انتخابات/NOUN/1 ریاست‌جمهوری/NOUN/0 با/PREP/0 حضور/NOUN/1 گسترده/ADJ/1 شهروندان/NOUN/0 برگزار/ADJ/0 شد/VERB/0
+شهرداری/NOUN/1 تهران/NOUN/0 پروژه/NOUN/1 نوسازی/NOUN/1 ناوگان/NOUN/1 اتوبوسرانی/NOUN/0 را/CONJ/0 آغاز/NOUN/0 کرد/VERB/0
+هیئت/NOUN/1 دیپلماتیک/ADJ/1 عمان/NOUN/0 پیام/NOUN/1 ویژه‌ای/ADJ/0 به/PREP/0 پایتخت/NOUN/0 آورد/VERB/0
+وزیر/NOUN/1 راه/NOUN/0 از/PREP/0 تکمیل/NOUN/1 آزادراه/NOUN/1 شمال/NOUN/0 تا/PREP/0 پایان/NOUN/1 سال/NOUN/0 خبر/NOUN/0 داد/VERB/0
+نیروهای/NOUN/1 امدادی/ADJ/0 بلافاصله/ADV/0 به/PREP/0 محل/NOUN/1 حادثه/NOUN/0 اعزام/NOUN/0 شدند/VERB/0
+مقامات/NOUN/1 محلی/ADJ/0 اعلام/NOUN/0 کردند/VERB/0 که/CONJ/0 اوضاع/NOUN/0 تحت/PREP/0 کنترل/NOUN/0 است/VERB/0
+سازمان/NOUN/1 هواپیمایی/NOUN/1 کشوری/ADJ/0 مسیر/NOUN/1 پروازهای/NOUN/1 خارجی/ADJ/0 را/CONJ/0 تغییر/NOUN/0 داد/VERB/0
+معاون/NOUN/1 اول/ADJ/1 رئیس/NOUN/1 جمهور/NOUN/0 وارد/ADJ/0 استان/NOUN/1 خوزستان/NOUN/0 شد/VERB/0
+در/PREP/0 این/DET/0 نشست/NOUN/0 نمایندگان/NOUN/1 بیست/DET/0 کشور/NOUN/0 حضور/NOUN/0 داشتند/VERB/0
+توافق‌نامه/NOUN/1 همکاری/NOUN/1 مشترک/ADJ/0 میان/PREP/0 دو/DET/0 دولت/NOUN/0 امضا/NOUN/0 شد/VERB/0
+پلیس/NOUN/1 راهور/NOUN/0 محدودیت‌های/NOUN/1 ترافیکی/ADJ/1 آخر/NOUN/1 هفته/NOUN/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
+استانداری/NOUN/1 اصفهان/NOUN/0 مدارس/NOUN/1 ابتدایی/ADJ/0 را/CONJ/0 به/PREP/0 دلیل/NOUN/1 آلودگی/NOUN/1 هوا/NOUN/0 تعطیل/ADJ/0 کرد/VERB/0
+سخنگوی/NOUN/1 قوه/NOUN/1 قضاییه/ADJ/0 جزئیات/NOUN/1 حکم/NOUN/1 دادگاه/NOUN/0 را/CONJ/0 بیان/NOUN/0 کرد/VERB/0
+کمیسیون/NOUN/1 امنیت/NOUN/1 ملی/ADJ/0 گزارش/NOUN/1 کارشناسی/ADJ/1 خود/PRON/0 را/CONJ/0 قرائت/NOUN/0 کرد/VERB/0
+دبیرکل/NOUN/1 سازمان/NOUN/1 همکاری/NOUN/1 اسلامی/ADJ/0 این/DET/0 اقدام/NOUN/0 را/CONJ/0 محکوم/ADJ/0 کرد/VERB/0
+نیروی/NOUN/1 دریایی/ADJ/0 رزمایش/NOUN/1 مشترکی/ADJ/0 در/PREP/0 آب‌های/NOUN/1 آزاد/ADJ/0 اجرا/NOUN/0 کرد/VERB/0
+وزیر/NOUN/1 ارتباطات/NOUN/0 وعده/NOUN/1 بهبود/NOUN/1 کیفیت/NOUN/1 شبکه/NOUN/1 ملی/ADJ/0 را/CONJ/0 داد/VERB/0
+مقامات/NOUN/1 عراقی/ADJ/0 خواستار/ADJ/1 گسترش/NOUN/1 مبادلات/NOUN/1 مرزی/ADJ/0 شدند/VERB/0
+رئیس/NOUN/1 سازمان/NOUN/1 برنامه/NOUN/0 گزارش/NOUN/1 عملکرد/NOUN/1 دولت/NOUN/0 را/CONJ/0 ارائه/NOUN/0 داد/VERB/0
+وزارت/NOUN/1 فرهنگ/NOUN/0 از/PREP/0 برگزاری/NOUN/1 نمایشگاه/NOUN/1 بین‌المللی/ADJ/1 کتاب/NOUN/0 حمایت/NOUN/0 کرد/VERB/0
+خبرگزاری‌های/NOUN/1 رسمی/ADJ/0 متن/NOUN/1 کامل/ADJ/1 این/DET/0 بیانیه/NOUN/0 را/CONJ/0 منتشر/ADJ/0 کردند/VERB/0
+در/PREP/0 مرزهای/NOUN/1 غربی/ADJ/1 کشور/NOUN/0 تدابیر/NOUN/1 امنیتی/ADJ/0 تشدید/NOUN/0 شد/VERB/0
+# --- Economy, Finance, Energy & Society ---
 در/PREP/0 بحران/NOUN/1 انرژی/NOUN/0 محرومیت/NOUN/0 افزایش/NOUN/0 یافت/VERB/0
 در/PREP/0 فصل/NOUN/1 زمستان/NOUN/0 مصرف/NOUN/1 گاز/NOUN/1 خانگی/ADJ/0 به/PREP/0 شدت/NOUN/0 بالا/ADV/0 می‌رود/VERB/0
 بانک/NOUN/1 مرکزی/ADJ/0 نرخ/NOUN/1 بهره/NOUN/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
@@ -42,7 +82,47 @@
 کشاورزان/NOUN/1 استان/NOUN/1 فارس/NOUN/0 از/PREP/0 کاهش/NOUN/1 بارندگی/NOUN/0 نگران/ADJ/0 هستند/VERB/0
 هزینه/NOUN/1 حمل‌ونقل/NOUN/1 عمومی/ADJ/0 در/PREP/0 کلان‌شهرها/NOUN/0 تغییر/NOUN/0 کرده/VERB/0 است/VERB/0
 صندوق/NOUN/1 توسعه/NOUN/1 ملی/ADJ/0 سرمایه‌گذاری/NOUN/1 تازه‌ای/ADJ/0 انجام/NOUN/0 داد/VERB/0
-# --- Science, Tech & Education ---
+شاخص/NOUN/1 کل/NOUN/1 بورس/NOUN/1 تهران/NOUN/0 در/PREP/0 معاملات/NOUN/1 امروز/ADV/0 صعودی/ADJ/0 بود/VERB/0
+نرخ/NOUN/1 ارز/NOUN/0 در/PREP/0 بازار/NOUN/1 آزاد/ADJ/0 با/PREP/0 نوسان/NOUN/1 شدیدی/ADJ/0 همراه/ADJ/0 شد/VERB/0
+بهای/NOUN/1 طلا/NOUN/0 در/PREP/0 بازارهای/NOUN/1 جهانی/ADJ/0 رکورد/NOUN/1 جدیدی/ADJ/0 ثبت/NOUN/0 کرد/VERB/0
+گمرک/NOUN/1 ایران/NOUN/0 آمار/NOUN/1 تجارت/NOUN/1 خارجی/ADJ/1 شش‌ماهه/ADJ/0 را/CONJ/0 منتشر/ADJ/0 کرد/VERB/0
+سازمان/NOUN/1 امور/NOUN/1 مالیاتی/ADJ/0 مهلت/NOUN/1 ارسال/NOUN/1 اظهارنامه/NOUN/0 را/CONJ/0 تمدید/NOUN/0 کرد/VERB/0
+پرداخت/NOUN/1 یارانه/NOUN/1 نقدی/ADJ/0 دهک‌های/NOUN/1 پایین/ADJ/0 به/PREP/0 حساب/NOUN/1 سرپرستان/NOUN/0 واریز/NOUN/0 شد/VERB/0
+شرکت/NOUN/1 توانیر/NOUN/0 جدول/NOUN/1 خاموشی‌های/NOUN/1 احتمالی/ADJ/0 را/CONJ/0 اطلاع‌رسانی/NOUN/0 کرد/VERB/0
+نیروگاه/NOUN/1 خورشیدی/ADJ/1 جدیدی/ADJ/0 در/PREP/0 استان/NOUN/1 یزد/NOUN/0 به/PREP/0 بهره‌برداری/NOUN/0 رسید/VERB/0
+تولیدکنندگان/NOUN/1 داخلی/ADJ/0 با/PREP/0 کمبود/NOUN/1 مواد/NOUN/1 اولیه/ADJ/0 روبه‌رو/ADJ/0 هستند/VERB/0
+قیمت/NOUN/1 کالاهای/NOUN/1 اساسی/ADJ/0 طی/PREP/0 ماه‌های/NOUN/1 اخیر/ADJ/0 افزایش/NOUN/0 یافته/VERB/0 است/VERB/0
+میانگین/NOUN/1 اجاره‌بها/NOUN/0 در/PREP/0 مناطق/NOUN/1 مرکزی/ADJ/1 شهر/NOUN/0 بسیار/ADV/0 بالا/ADJ/0 رفته/VERB/0 است/VERB/0
+بانک‌های/NOUN/1 دولتی/ADJ/0 سقف/NOUN/1 وام/NOUN/1 ازدواج/NOUN/0 را/CONJ/0 افزایش/NOUN/0 دادند/VERB/0
+سرمایه‌گذاران/NOUN/1 خارجی/ADJ/0 به/PREP/0 دنبال/NOUN/1 ثبات/NOUN/1 قوانین/NOUN/1 اقتصادی/ADJ/0 هستند/VERB/0
+بخش/NOUN/1 صنعت/NOUN/0 و/CONJ/0 معدن/NOUN/0 بیشترین/ADJ/1 سهم/NOUN/0 را/CONJ/0 در/PREP/0 اشتغال/NOUN/0 دارد/VERB/0
+اتاق/NOUN/1 بازرگانی/NOUN/1 ایران/NOUN/0 پیشنهادهای/NOUN/1 جدیدی/ADJ/0 برای/PREP/0 تسهیل/NOUN/1 صادرات/NOUN/0 ارائه/NOUN/0 داد/VERB/0
+کارآفرینان/NOUN/1 جوان/ADJ/0 به/PREP/0 حمایت/NOUN/1 واقعی/ADJ/1 نظام/NOUN/1 بانکی/ADJ/0 نیاز/NOUN/0 دارند/VERB/0
+حجم/NOUN/1 نقدینگی/NOUN/0 در/PREP/0 اقتصاد/NOUN/1 کشور/NOUN/0 همچنان/ADV/0 نگران‌کننده/ADJ/0 است/VERB/0
+فروشگاه‌های/NOUN/1 اینترنتی/ADJ/0 تخفیف‌های/NOUN/1 ویژه‌ای/ADJ/0 برای/PREP/0 عید/NOUN/1 نوروز/NOUN/0 در/PREP/0 نظر/NOUN/0 گرفتند/VERB/0
+هزینه/NOUN/1 ساخت/NOUN/1 مسکن/NOUN/0 به/PREP/0 دلیل/NOUN/1 گرانی/NOUN/1 مصالح/NOUN/0 افزایش/NOUN/0 یافت/VERB/0
+واردات/NOUN/1 خودروهای/NOUN/1 برقی/ADJ/0 با/PREP/0 تعرفه/NOUN/1 گمرکی/ADJ/1 کمتر/ADJ/0 انجام/NOUN/0 می‌شود/VERB/0
+سود/NOUN/1 سپرده‌های/NOUN/1 بانکی/ADJ/0 بر/PREP/0 اساس/NOUN/1 مصوبه/NOUN/1 جدید/ADJ/0 تغییر/NOUN/0 نکرد/VERB/0
+توزیع/NOUN/1 عادلانه/ADJ/1 منابع/NOUN/1 مالی/ADJ/0 به/PREP/0 کاهش/NOUN/1 فقر/NOUN/0 کمک/NOUN/0 می‌کند/VERB/0
+بازنشستگان/NOUN/1 تامین/NOUN/1 اجتماعی/ADJ/0 منتظر/ADJ/1 همسان‌سازی/NOUN/1 حقوق/NOUN/1 خود/PRON/0 هستند/VERB/0
+صنعت/NOUN/1 گردشگری/NOUN/0 می‌تواند/VERB/0 منبع/NOUN/1 درآمد/NOUN/1 پایداری/ADJ/0 برای/PREP/0 کشور/NOUN/0 باشد/VERB/0
+بندر/NOUN/1 شهید/NOUN/1 رجایی/NOUN/0 بخش/NOUN/1 بزرگی/ADJ/0 از/PREP/0 تخلیه/NOUN/1 کالاها/NOUN/0 را/CONJ/0 بر/PREP/0 عهده/NOUN/0 دارد/VERB/0
+تولید/NOUN/1 برق/NOUN/0 از/PREP/0 انرژی/NOUN/1 بادی/ADJ/0 در/PREP/0 منجیل/NOUN/0 توسعه/NOUN/0 یافته/VERB/0 است/VERB/0
+شرایط/NOUN/1 بازار/NOUN/1 کار/NOUN/0 برای/PREP/0 فارغ‌التحصیلان/NOUN/1 دانشگاهی/ADJ/0 دشوار/ADJ/0 شده/VERB/0 است/VERB/0
+میزان/NOUN/1 مصرف/NOUN/1 بنزین/NOUN/0 در/PREP/0 تعطیلات/NOUN/1 تابستان/NOUN/0 به/PREP/0 اوج/NOUN/0 رسید/VERB/0
+بیمه/NOUN/1 مرکزی/ADJ/0 ضوابط/NOUN/1 جدید/ADJ/1 بیمه/NOUN/1 شخص/NOUN/1 ثالث/ADJ/0 را/CONJ/0 ابلاغ/NOUN/0 کرد/VERB/0
+معاملات/NOUN/1 مسکن/NOUN/0 در/PREP/0 فصل/NOUN/1 بهار/NOUN/0 کمی/ADV/0 رونق/NOUN/0 گرفت/VERB/0
+شرکت/NOUN/1 پست/NOUN/0 تعرفه/NOUN/1 ارسال/NOUN/1 مرسولات/NOUN/1 پیشتاز/ADJ/0 را/CONJ/0 به‌روزرسانی/NOUN/0 کرد/VERB/0
+طرح/NOUN/1 کالابرگ/NOUN/1 الکترونیکی/ADJ/0 در/PREP/0 سراسر/NOUN/1 کشور/NOUN/0 اجرا/NOUN/0 می‌شود/VERB/0
+نوسانات/NOUN/1 بازار/NOUN/1 ارز/NOUN/0 برنامه‌ریزی/NOUN/1 شرکت‌های/NOUN/1 تولیدی/ADJ/0 را/CONJ/0 سخت/ADJ/0 کرده/VERB/0 است/VERB/0
+کاهش/NOUN/1 نرخ/NOUN/1 بیکاری/NOUN/0 یکی/PRON/0 از/PREP/0 اهداف/NOUN/1 اصلی/ADJ/1 برنامه/NOUN/1 هفتم/ADJ/0 است/VERB/0
+ارزش/NOUN/1 صادرات/NOUN/1 پتروشیمی/NOUN/0 نسبت/PREP/0 به/PREP/0 پارسال/ADV/0 ده/DET/0 درصد/NOUN/0 رشد/NOUN/0 داشت/VERB/0
+پالایشگاه/NOUN/1 آبادان/NOUN/0 واحد/NOUN/1 جدید/ADJ/1 تصفیه/NOUN/1 نفت/NOUN/0 را/CONJ/0 راه‌اندازی/NOUN/0 کرد/VERB/0
+خطوط/NOUN/1 ریلی/ADJ/1 کشور/NOUN/0 نیازمند/ADJ/1 سرمایه‌گذاری/NOUN/1 کلان/ADJ/0 هستند/VERB/0
+مشتریان/NOUN/1 بانک/NOUN/0 اکنون/ADV/0 بیشتر/ADJ/1 کارهای/NOUN/1 خود/PRON/0 را/CONJ/0 غیرحضوری/ADV/0 انجام/NOUN/0 می‌دهند/VERB/0
+تولید/NOUN/1 گندم/NOUN/0 در/PREP/0 استان‌های/NOUN/1 غربی/ADJ/0 امسال/ADV/0 رضایت‌بخش/ADJ/0 بود/VERB/0
+رشد/NOUN/1 اقتصادی/ADJ/1 پایدار/ADJ/0 بدون/PREP/0 مهار/NOUN/1 تورم/NOUN/0 ممکن/ADJ/0 نیست/VERB/0
+# --- Science, Tech, AI & Code-Switching ---
 دانشگاه/NOUN/1 صنعتی/ADJ/1 شریف/NOUN/0 کنفرانس/NOUN/1 بین‌المللی/ADJ/1 هوش/NOUN/1 مصنوعی/ADJ/0 برگزار/ADJ/0 کرد/VERB/0
 پژوهشگران/NOUN/1 ایرانی/ADJ/0 روش/NOUN/1 نوینی/ADJ/0 برای/PREP/0 پردازش/NOUN/1 زبان/NOUN/1 فارسی/ADJ/0 معرفی/NOUN/0 کردند/VERB/0
 این/DET/0 سیستم/NOUN/0 بدون/PREP/0 هیچ/DET/0 وابستگی/NOUN/1 خارجی/ADJ/0 اجرا/NOUN/0 می‌شود/VERB/0
@@ -63,7 +143,104 @@
 تغییرات/NOUN/1 اقلیمی/ADJ/0 باعث/NOUN/1 ذوب/NOUN/1 شدن/NOUN/1 یخچال‌های/NOUN/1 قطبی/ADJ/0 شده/VERB/0 است/VERB/0
 حفظ/NOUN/1 محیط/NOUN/1 زیست/NOUN/0 وظیفه/NOUN/1 همگانی/ADJ/0 است/VERB/0
 انرژی/NOUN/1 خورشیدی/ADJ/0 جایگزین/NOUN/1 مناسبی/ADJ/0 برای/PREP/0 سوخت‌های/NOUN/1 فسیلی/ADJ/0 است/VERB/0
-# --- Sports, Culture & Literature ---
+موتور/NOUN/1 تبدیل/NOUN/1 متن/NOUN/0 به/PREP/0 گفتار/NOUN/0 روی/PREP/0 پردازنده/NOUN/1 موبایل/NOUN/0 بسیار/ADV/0 سریع/ADV/0 اجرا/NOUN/0 می‌شود/VERB/0
+حجم/NOUN/1 کل/NOUN/1 فایل‌های/NOUN/1 باینری/ADJ/0 این/DET/0 سامانه/NOUN/0 کمتر/ADJ/0 از/PREP/0 دو/DET/0 مگابایت/NOUN/0 است/VERB/0
+برنامه‌نویسان/NOUN/1 متن‌باز/ADJ/0 کد/NOUN/1 منبع/NOUN/0 را/CONJ/0 در/PREP/0 <EN>/NOUN/0 منتشر/ADJ/0 کردند/VERB/0
+برای/PREP/0 کامپایل/NOUN/1 پروژه/NOUN/0 فقط/ADV/0 به/PREP/0 کامپایلر/NOUN/1 <EN>/NOUN/0 نیاز/NOUN/0 دارید/VERB/0
+شبکه‌های/NOUN/1 عصبی/ADJ/1 سبک/ADJ/0 می‌توانند/VERB/0 بدون/PREP/0 کارت/NOUN/1 گرافیک/NOUN/0 کار/NOUN/0 کنند/VERB/0
+مدل/NOUN/1 زبانی/ADJ/1 جدید/ADJ/0 دقت/NOUN/1 بالایی/ADJ/0 در/PREP/0 تشخیص/NOUN/1 نقش/NOUN/1 کلمات/NOUN/0 دارد/VERB/0
+حملات/NOUN/1 سایبری/ADJ/0 به/PREP/0 زیرساخت‌های/NOUN/1 بانکی/ADJ/0 با/PREP/0 موفقیت/NOUN/0 خنثی/ADJ/0 شد/VERB/0
+رمزنگاری/NOUN/1 داده‌های/NOUN/1 کاربران/NOUN/0 امنیت/NOUN/1 سامانه/NOUN/0 را/CONJ/0 تضمین/NOUN/0 می‌کند/VERB/0
+سیستم‌عامل/NOUN/1 <EN>/NOUN/0 روی/PREP/0 اغلب/DET/0 سرورهای/NOUN/1 ابری/ADJ/0 دنیا/NOUN/0 نصب/NOUN/0 شده/VERB/0 است/VERB/0
+نرم‌افزار/NOUN/1 جدید/ADJ/0 از/PREP/0 زبان/NOUN/1 فارسی/ADJ/0 و/CONJ/0 انگلیسی/ADJ/0 به/PREP/0 صورت/NOUN/1 همزمان/ADJ/0 پشتیبانی/NOUN/0 می‌کند/VERB/0
+توسعه‌دهندگان/NOUN/1 اپلیکیشن/NOUN/0 نسخه/NOUN/1 آزمایشی/ADJ/0 را/CONJ/0 برای/PREP/0 تست/NOUN/0 آماده/ADJ/0 کردند/VERB/0
+هوش/NOUN/1 مصنوعی/ADJ/0 مولد/ADJ/0 تحول/NOUN/1 بزرگی/ADJ/0 در/PREP/0 صنعت/NOUN/1 نرم‌افزار/NOUN/0 ایجاد/NOUN/0 کرده/VERB/0 است/VERB/0
+پهنای/NOUN/1 باند/NOUN/1 فیبر/NOUN/1 نوری/ADJ/0 بسیار/ADV/0 بیشتر/ADJ/0 از/PREP/0 خطوط/NOUN/1 قدیمی/ADJ/0 است/VERB/0
+ذخیره‌سازی/NOUN/1 ابری/ADJ/0 دسترسی/NOUN/0 به/PREP/0 فایل‌ها/NOUN/0 را/CONJ/0 بسیار/ADV/0 آسان/ADJ/0 کرده/VERB/0 است/VERB/0
+مرکز/NOUN/1 داده/NOUN/1 جدید/ADJ/0 با/PREP/0 فناوری/NOUN/1 خنک‌کننده/ADJ/1 پیشرفته/ADJ/0 ساخته/VERB/0 شد/VERB/0
+الگوریتم/NOUN/1 فشرده‌سازی/NOUN/1 صدا/NOUN/0 حجم/NOUN/1 فایل/NOUN/1 خروجی/ADJ/0 را/CONJ/0 نصف/NOUN/0 کرد/VERB/0
+باتری/NOUN/1 این/DET/0 گوشی/NOUN/1 هوشمند/ADJ/0 تا/PREP/0 دو/DET/0 روز/NOUN/0 شارژ/NOUN/0 نگه/NOUN/0 می‌دارد/VERB/0
+حافظه/NOUN/1 رم/NOUN/1 دستگاه/NOUN/0 برای/PREP/0 اجرای/NOUN/1 همزمان/ADJ/1 چند/DET/0 برنامه/NOUN/0 کافی/ADJ/0 است/VERB/0
+تلسکوپ/NOUN/1 فضایی/ADJ/1 جیمز/NOUN/0 وب/NOUN/0 تصاویر/NOUN/1 شگفت‌انگیزی/ADJ/0 از/PREP/0 کهکشان‌های/NOUN/1 دوردست/ADJ/0 ثبت/NOUN/0 کرد/VERB/0
+فیزیک‌دانان/NOUN/1 دانشگاه/NOUN/1 صنعتی/ADJ/1 امیرکبیر/NOUN/0 مقاله/NOUN/1 مهمی/ADJ/0 در/PREP/0 نشریه/NOUN/1 معتبر/ADJ/0 چاپ/NOUN/0 کردند/VERB/0
+ماهواره/NOUN/1 تحقیقاتی/ADJ/1 جدید/ADJ/0 با/PREP/0 موفقیت/NOUN/0 در/PREP/0 مدار/NOUN/1 زمین/NOUN/0 قرار/NOUN/0 گرفت/VERB/0
+ربات‌های/NOUN/1 صنعتی/ADJ/0 دقت/NOUN/1 خط/NOUN/1 تولید/NOUN/1 کارخانه/NOUN/0 را/CONJ/0 بالا/ADV/0 می‌برند/VERB/0
+کامپیوترهای/NOUN/1 کوانتومی/ADJ/0 می‌توانند/VERB/0 مسائل/NOUN/1 پیچیده/ADJ/1 ریاضی/NOUN/0 را/CONJ/0 سریع‌تر/ADV/0 حل/NOUN/0 کنند/VERB/0
+من/PRON/0 اسکریپت/NOUN/1 <EN>/NOUN/0 را/CONJ/0 برای/PREP/0 آموزش/NOUN/1 مدل/NOUN/0 اجرا/NOUN/0 کردم/VERB/0
+خطای/NOUN/1 حافظه/NOUN/0 در/PREP/0 کد/NOUN/1 <EN>/NOUN/0 به/PREP/0 سرعت/NOUN/0 پیدا/ADJ/0 و/CONJ/0 اصلاح/NOUN/0 شد/VERB/0
+به‌روزرسانی/NOUN/1 جدید/ADJ/1 مرورگر/NOUN/0 مصرف/NOUN/1 باتری/NOUN/1 لپ‌تاپ/NOUN/0 را/CONJ/0 کاهش/NOUN/0 داد/VERB/0
+آموزش/NOUN/1 آنلاین/ADJ/0 فرصت/NOUN/1 یادگیری/NOUN/0 را/CONJ/0 برای/PREP/0 همه/DET/0 دانش‌آموزان/NOUN/0 فراهم/ADJ/0 کرد/VERB/0
+کتاب/NOUN/1 درسی/ADJ/1 ریاضی/NOUN/1 پایه/NOUN/1 دهم/ADJ/0 امسال/ADV/0 بازنگری/NOUN/0 شده/VERB/0 است/VERB/0
+پژوهشگاه/NOUN/1 دانش‌های/NOUN/1 بنیادی/ADJ/0 کارگاه/NOUN/1 تخصصی/ADJ/1 یادگیری/NOUN/1 ماشین/NOUN/0 برگزار/ADJ/0 کرد/VERB/0
+دمای/NOUN/1 پردازنده/NOUN/0 هنگام/NOUN/1 اجرای/NOUN/1 بازی‌های/NOUN/1 سنگین/ADJ/0 بالا/ADV/0 می‌رود/VERB/0
+کاربر/NOUN/0 باید/VERB/0 پیش/PREP/0 از/PREP/0 نصب/NOUN/1 برنامه/NOUN/0 دسترسی‌ها/NOUN/0 را/CONJ/0 بررسی/NOUN/0 کند/VERB/0
+رابط/NOUN/1 کاربری/ADJ/1 نسخه/NOUN/1 تازه/ADJ/0 بسیار/ADV/0 ساده/ADJ/0 و/CONJ/0 خوانا/ADJ/0 طراحی/NOUN/0 شده/VERB/0 است/VERB/0
+پایگاه/NOUN/1 داده/NOUN/1 شرکت/NOUN/0 هر/DET/0 شب/NOUN/0 به/PREP/0 طور/NOUN/1 خودکار/ADJ/0 پشتیبان‌گیری/NOUN/0 می‌شود/VERB/0
+سرعت/NOUN/1 دانلود/NOUN/0 پس/PREP/0 از/PREP/0 تغییر/NOUN/1 مودم/NOUN/0 دو/DET/0 برابر/NOUN/0 شد/VERB/0
+تشخیص/NOUN/1 خودکار/ADJ/1 زبان/NOUN/1 متن/NOUN/0 در/PREP/0 جملات/NOUN/1 دوزبانه/ADJ/0 بسیار/ADV/0 کاربردی/ADJ/0 است/VERB/0
+# --- Medicine, Health & Environment ---
+وزارت/NOUN/1 بهداشت/NOUN/0 برنامه/NOUN/1 واکسیناسیون/NOUN/1 کودکان/NOUN/0 را/CONJ/0 در/PREP/0 سراسر/NOUN/1 کشور/NOUN/0 اجرا/NOUN/0 کرد/VERB/0
+تغذیه/NOUN/1 سالم/ADJ/0 و/CONJ/0 ورزش/NOUN/1 روزانه/ADJ/0 خطر/NOUN/1 بیماری‌های/NOUN/1 قلبی/ADJ/0 را/CONJ/0 کاهش/NOUN/0 می‌دهد/VERB/0
+پزشک/NOUN/1 معالج/ADJ/0 پس/PREP/0 از/PREP/0 بررسی/NOUN/1 آزمایش/NOUN/1 خون/NOUN/0 دارو/NOUN/0 تجویز/NOUN/0 کرد/VERB/0
+بخش/NOUN/1 اورژانس/NOUN/1 بیمارستان/NOUN/0 به/PREP/0 صورت/NOUN/1 شبانه‌روزی/ADJ/0 فعال/ADJ/0 است/VERB/0
+فشار/NOUN/1 خون/NOUN/1 بالا/ADJ/0 یکی/PRON/0 از/PREP/0 عوامل/NOUN/1 اصلی/ADJ/1 سکته/NOUN/1 مغزی/ADJ/0 است/VERB/0
+کمبود/NOUN/1 ویتامین/NOUN/0 می‌تواند/VERB/0 باعث/NOUN/1 خستگی/NOUN/1 مداوم/ADJ/0 و/CONJ/0 ضعف/NOUN/1 بدن/NOUN/0 شود/VERB/0
+پرستاران/NOUN/1 بخش/NOUN/1 مراقبت‌های/NOUN/1 ویژه/ADJ/0 با/PREP/0 دقت/NOUN/1 فراوان/ADJ/0 از/PREP/0 بیماران/NOUN/0 مراقبت/NOUN/0 می‌کنند/VERB/0
+شیوع/NOUN/1 آنفولانزا/NOUN/0 در/PREP/0 فصل/NOUN/1 پاییز/NOUN/0 معمولاً/ADV/0 بیشتر/ADJ/0 می‌شود/VERB/0
+نوشیدن/NOUN/1 آب/NOUN/1 کافی/ADJ/0 در/PREP/0 طول/NOUN/1 روز/NOUN/0 برای/PREP/0 سلامت/NOUN/1 کلیه‌ها/NOUN/0 مفید/ADJ/0 است/VERB/0
+استرس/NOUN/1 مزمن/ADJ/0 سیستم/NOUN/1 ایمنی/ADJ/1 بدن/NOUN/0 را/CONJ/0 تضعیف/NOUN/0 می‌کند/VERB/0
+داروخانه‌های/NOUN/1 شبانه‌روزی/ADJ/0 در/PREP/0 روزهای/NOUN/1 تعطیل/ADJ/0 هم/CONJ/0 خدمات/NOUN/0 ارائه/NOUN/0 می‌دهند/VERB/0
+عمل/NOUN/1 جراحی/NOUN/1 قلب/NOUN/1 باز/ADJ/0 با/PREP/0 موفقیت/NOUN/1 کامل/ADJ/0 انجام/NOUN/0 شد/VERB/0
+سازمان/NOUN/1 بهداشت/NOUN/1 جهانی/ADJ/0 گزارش/NOUN/1 جدیدی/ADJ/0 درباره/PREP/0 سلامت/NOUN/1 روان/NOUN/0 منتشر/ADJ/0 کرد/VERB/0
+کاهش/NOUN/1 مصرف/NOUN/1 نمک/NOUN/0 و/CONJ/0 شکر/NOUN/0 به/PREP/0 پیشگیری/NOUN/0 از/PREP/0 دیابت/NOUN/0 کمک/NOUN/0 می‌کند/VERB/0
+مطب/NOUN/1 دندانپزشکی/NOUN/0 امروز/ADV/0 بسیار/ADV/0 شلوغ/ADJ/0 بود/VERB/0
+آلودگی/NOUN/1 هوای/NOUN/1 کلان‌شهرها/NOUN/0 سلامت/NOUN/1 سالمندان/NOUN/0 و/CONJ/0 کودکان/NOUN/0 را/CONJ/0 تهدید/NOUN/0 می‌کند/VERB/0
+خشک‌سالی/NOUN/1 پی‌درپی/ADJ/0 سطح/NOUN/1 آب/NOUN/1 دریاچه/NOUN/1 ارومیه/NOUN/0 را/CONJ/0 به/PREP/0 شدت/NOUN/0 کاهش/NOUN/0 داده/VERB/0 است/VERB/0
+آتش‌سوزی/NOUN/1 گسترده/ADJ/0 در/PREP/0 جنگل‌های/NOUN/1 زاگرس/NOUN/0 با/PREP/0 کمک/NOUN/1 نیروهای/NOUN/1 مردمی/ADJ/0 مهار/NOUN/0 شد/VERB/0
+محیط‌بانان/NOUN/1 پارک/NOUN/1 ملی/ADJ/1 گلستان/NOUN/0 از/PREP/0 گونه‌های/NOUN/1 نادر/ADJ/1 حیات/NOUN/1 وحش/NOUN/0 محافظت/NOUN/0 می‌کنند/VERB/0
+تفکیک/NOUN/1 زباله/NOUN/0 از/PREP/0 مبدا/NOUN/0 نقش/NOUN/1 موثری/ADJ/0 در/PREP/0 بازیافت/NOUN/0 دارد/VERB/0
+پدیده/NOUN/1 گردوغبار/NOUN/0 دید/NOUN/1 افقی/ADJ/0 در/PREP/0 جاده‌های/NOUN/1 جنوب/NOUN/0 را/CONJ/0 کم/ADJ/0 کرد/VERB/0
+سازمان/NOUN/1 هواشناسی/NOUN/0 برای/PREP/0 استان‌های/NOUN/1 شمالی/ADJ/0 هشدار/NOUN/1 بارش/NOUN/1 شدید/ADJ/1 باران/NOUN/0 صادر/ADJ/0 کرد/VERB/0
+کاشت/NOUN/1 نهال/NOUN/0 در/PREP/0 حاشیه/NOUN/1 کویر/NOUN/0 مانع/NOUN/1 پیشروی/NOUN/1 بیابان/NOUN/0 می‌شود/VERB/0
+گرمایش/NOUN/1 جهانی/ADJ/0 الگوی/NOUN/1 بارش/NOUN/0 در/PREP/0 سراسر/NOUN/1 کره/NOUN/1 زمین/NOUN/0 را/CONJ/0 برهم/ADV/0 زده/VERB/0 است/VERB/0
+تالاب/NOUN/1 انزلی/NOUN/0 زیستگاه/NOUN/1 ارزشمندی/ADJ/0 برای/PREP/0 پرندگان/NOUN/1 مهاجر/ADJ/0 است/VERB/0
+استفاده/NOUN/0 از/PREP/0 کیسه‌های/NOUN/1 پلاستیکی/ADJ/0 آسیب/NOUN/1 جدی/ADJ/0 به/PREP/0 طبیعت/NOUN/0 می‌زند/VERB/0
+منابع/NOUN/1 آب‌های/NOUN/1 زیرزمینی/ADJ/0 در/PREP/0 دشت‌های/NOUN/1 مرکزی/ADJ/0 کاهش/NOUN/0 یافته/VERB/0 است/VERB/0
+یوزپلنگ/NOUN/1 ایرانی/ADJ/0 در/PREP/0 معرض/NOUN/1 خطر/NOUN/1 انقراض/NOUN/0 قرار/NOUN/0 دارد/VERB/0
+هوای/NOUN/1 کوهستان/NOUN/0 پس/PREP/0 از/PREP/0 باران/NOUN/1 بهاری/ADJ/0 بسیار/ADV/0 پاک/ADJ/0 و/CONJ/0 دلپذیر/ADJ/0 بود/VERB/0
+رودخانه/NOUN/1 کارون/NOUN/0 پرآب‌ترین/ADJ/1 رود/NOUN/1 ایران/NOUN/0 است/VERB/0
+# --- Law, Judiciary, Administration & Education ---
+دادگاه/NOUN/1 تجدیدنظر/NOUN/0 رای/NOUN/1 نهایی/ADJ/1 پرونده/NOUN/0 را/CONJ/0 صادر/ADJ/0 کرد/VERB/0
+وکیل/NOUN/1 مدافع/ADJ/1 متهم/NOUN/0 لایحه/NOUN/1 دفاعیه/NOUN/1 خود/PRON/0 را/CONJ/0 تقدیم/NOUN/1 قاضی/NOUN/0 کرد/VERB/0
+طبق/PREP/0 ماده/NOUN/1 ده/DET/1 قانون/NOUN/1 مدنی/ADJ/0 قراردادهای/NOUN/1 خصوصی/ADJ/0 معتبر/ADJ/0 هستند/VERB/0
+شاکی/NOUN/1 پرونده/NOUN/0 خواستار/ADJ/1 جبران/NOUN/1 خسارت/NOUN/1 مالی/ADJ/0 شد/VERB/0
+ثبت/NOUN/1 رسمی/ADJ/1 سند/NOUN/1 مالکیت/NOUN/0 از/PREP/0 بسیاری/DET/0 از/PREP/0 اختلافات/NOUN/1 حقوقی/ADJ/0 جلوگیری/NOUN/0 می‌کند/VERB/0
+دیوان/NOUN/1 عدالت/NOUN/1 اداری/ADJ/0 شکایت/NOUN/1 شهروندان/NOUN/0 را/CONJ/0 بررسی/NOUN/0 کرد/VERB/0
+قانون/NOUN/1 اساسی/ADJ/0 حقوق/NOUN/1 بنیادین/ADJ/1 همه/DET/0 افراد/NOUN/0 را/CONJ/0 مشخص/ADJ/0 کرده/VERB/0 است/VERB/0
+شهادت/NOUN/1 شهود/NOUN/0 در/PREP/0 جلسه/NOUN/1 علنی/ADJ/1 دادگاه/NOUN/0 ثبت/NOUN/0 شد/VERB/0
+اداره/NOUN/1 ثبت/NOUN/1 احوال/NOUN/0 کارت/NOUN/1 ملی/ADJ/1 هوشمند/ADJ/0 را/CONJ/0 صادر/ADJ/0 می‌کند/VERB/0
+بخشنامه/NOUN/1 جدید/ADJ/1 وزارت/NOUN/1 آموزش/NOUN/0 به/PREP/0 همه/DET/0 مدارس/NOUN/0 ابلاغ/NOUN/0 شد/VERB/0
+ساعت/NOUN/1 کاری/ADJ/1 ادارات/NOUN/1 دولتی/ADJ/0 در/PREP/0 تابستان/NOUN/0 تغییر/NOUN/0 کرد/VERB/0
+متقاضیان/NOUN/1 استخدام/NOUN/0 باید/VERB/0 مدارک/NOUN/1 تحصیلی/ADJ/1 خود/PRON/0 را/CONJ/0 بارگذاری/NOUN/0 کنند/VERB/0
+دفتر/NOUN/1 اسناد/NOUN/1 رسمی/ADJ/0 قرارداد/NOUN/1 اجاره/NOUN/0 را/CONJ/0 تنظیم/NOUN/0 کرد/VERB/0
+کارکنان/NOUN/1 شرکت/NOUN/0 برای/PREP/0 مرخصی/NOUN/1 سالانه/ADJ/0 درخواست/NOUN/0 ثبت/NOUN/0 کردند/VERB/0
+رئیس/NOUN/1 دانشکده/NOUN/1 حقوق/NOUN/0 از/PREP/0 پایان‌نامه/NOUN/1 دانشجویان/NOUN/1 ارشد/ADJ/0 تقدیر/NOUN/0 کرد/VERB/0
+کمیته/NOUN/1 انضباطی/ADJ/0 تصمیم/NOUN/1 خود/PRON/0 را/CONJ/0 به/PREP/0 اطلاع/NOUN/1 طرفین/NOUN/0 رساند/VERB/0
+مجازات/NOUN/1 جرایم/NOUN/1 رایانه‌ای/ADJ/0 در/PREP/0 قانون/NOUN/1 جدید/ADJ/0 سنگین‌تر/ADJ/0 شده/VERB/0 است/VERB/0
+امضای/NOUN/1 قرارداد/NOUN/1 همکاری/NOUN/0 منوط/ADJ/0 به/PREP/0 تایید/NOUN/1 هیئت/NOUN/1 مدیره/NOUN/0 است/VERB/0
+گواهی/NOUN/1 عدم/NOUN/1 سوءپیشینه/NOUN/0 به/PREP/0 صورت/NOUN/1 اینترنتی/ADJ/0 صادر/ADJ/0 می‌شود/VERB/0
+استاد/NOUN/1 راهنما/NOUN/0 فصل/NOUN/1 اول/ADJ/1 رساله/NOUN/1 دکتری/NOUN/0 را/CONJ/0 مطالعه/NOUN/0 کرد/VERB/0
+بورسیه/NOUN/1 تحصیلی/ADJ/0 به/PREP/0 دانشجویان/NOUN/1 ممتاز/ADJ/0 تعلق/NOUN/0 می‌گیرد/VERB/0
+مراسم/NOUN/1 فارغ‌التحصیلی/NOUN/1 دانشجویان/NOUN/0 در/PREP/0 تالار/NOUN/1 اصلی/ADJ/1 دانشگاه/NOUN/0 برگزار/ADJ/0 شد/VERB/0
+کلاس/NOUN/1 ادبیات/NOUN/1 فارسی/ADJ/0 ساعت/NOUN/1 هشت/DET/1 صبح/NOUN/0 شروع/NOUN/0 می‌شود/VERB/0
+مدیر/NOUN/1 مدرسه/NOUN/0 با/PREP/0 اولیای/NOUN/1 دانش‌آموزان/NOUN/0 جلسه/NOUN/0 گذاشت/VERB/0
+آزمون/NOUN/1 ورودی/ADJ/1 کارشناسی/NOUN/1 ارشد/ADJ/0 در/PREP/0 اسفند/NOUN/1 ماه/NOUN/0 برگزار/ADJ/0 می‌شود/VERB/0
+برگه/NOUN/1 امتحان/NOUN/1 پایان‌ترم/NOUN/0 بسیار/ADV/0 سخت/ADJ/0 بود/VERB/0
+کارنامه/NOUN/1 تحصیلی/ADJ/1 نیم‌سال/NOUN/1 اول/ADJ/0 روی/PREP/0 سامانه/NOUN/1 دانشگاه/NOUN/0 قرار/NOUN/0 گرفت/VERB/0
+انجمن/NOUN/1 علمی/ADJ/1 دانشجویان/NOUN/0 نشریه/NOUN/1 فصلی/ADJ/1 جدیدی/ADJ/0 چاپ/NOUN/0 کرد/VERB/0
+حراست/NOUN/1 سازمان/NOUN/0 ورود/NOUN/0 و/CONJ/0 خروج/NOUN/1 مراجعان/NOUN/0 را/CONJ/0 کنترل/NOUN/0 می‌کند/VERB/0
+کارشناس/NOUN/1 رسمی/ADJ/1 دادگستری/NOUN/0 ارزش/NOUN/1 ملک/NOUN/0 را/CONJ/0 ارزیابی/NOUN/0 کرد/VERB/0
+# --- Sports, Culture, Literature, History & Geography ---
 تیم/NOUN/1 ملی/ADJ/1 فوتبال/NOUN/1 ایران/NOUN/0 در/PREP/0 مسابقه/NOUN/1 امشب/ADV/0 پیروز/ADJ/0 شد/VERB/0
 شکست/NOUN/1 تیم/NOUN/1 ما/PRON/0 در/PREP/0 دقیقه/NOUN/1 آخر/ADJ/0 بسیار/ADV/0 تلخ/ADJ/0 بود/VERB/0
 مربی/NOUN/1 تیم/NOUN/0 از/PREP/0 عملکرد/NOUN/1 بازیکنان/NOUN/1 جوان/ADJ/0 رضایت/NOUN/0 داشت/VERB/0
@@ -84,6 +261,36 @@
 کتاب/NOUN/1 بزرگ/ADJ/1 قدیمی/ADJ/1 من/PRON/0 روی/PREP/0 میز/NOUN/1 چوبی/ADJ/0 است/VERB/0
 درب/NOUN/1 خانه/NOUN/0 ناگهان/ADV/0 باز/ADJ/0 شد/VERB/0 و/CONJ/0 نسیم/NOUN/1 خنکی/ADJ/0 وزید/VERB/0
 پره/NOUN/1 پنکه/NOUN/0 شکست/VERB/0 و/CONJ/0 مجبور/ADJ/0 شدیم/VERB/0 آن/PRON/0 را/CONJ/0 تعمیر/NOUN/0 کنیم/VERB/0
+مهدی/NOUN/0 طارمی/NOUN/0 در/PREP/0 نیمه/NOUN/1 دوم/ADJ/1 بازی/NOUN/0 دو/DET/0 گل/NOUN/0 زد/VERB/0
+سردار/NOUN/0 آزمون/NOUN/0 به/PREP/0 دلیل/NOUN/1 مصدومیت/NOUN/0 در/PREP/0 تمرین/NOUN/1 امروز/ADV/0 غایب/ADJ/0 بود/VERB/0
+تیم/NOUN/1 ملی/ADJ/1 کشتی/NOUN/1 آزاد/ADJ/0 قهرمان/NOUN/1 مسابقات/NOUN/1 آسیایی/ADJ/0 شد/VERB/0
+والیبالیست‌های/NOUN/1 ایرانی/ADJ/0 پیروزی/NOUN/1 ارزشمندی/ADJ/0 مقابل/PREP/0 حریف/NOUN/1 قدرتمند/ADJ/0 کسب/NOUN/0 کردند/VERB/0
+داور/NOUN/1 مسابقه/NOUN/0 در/PREP/0 دقایق/NOUN/1 پایانی/ADJ/0 نقطه/NOUN/1 پنالتی/NOUN/0 را/CONJ/0 نشان/NOUN/0 داد/VERB/0
+دروازه‌بان/NOUN/1 تیم/NOUN/1 میزبان/ADJ/0 ضربه/NOUN/1 محکم/ADJ/1 مهاجم/NOUN/0 را/CONJ/0 مهار/NOUN/0 کرد/VERB/0
+کاروان/NOUN/1 ورزشی/ADJ/1 ایران/NOUN/0 با/PREP/0 چندین/DET/0 مدال/NOUN/1 طلا/NOUN/0 از/PREP/0 المپیک/NOUN/0 بازگشت/VERB/0
+فدراسیون/NOUN/1 فوتبال/NOUN/0 برنامه/NOUN/1 جدید/ADJ/1 لیگ/NOUN/1 برتر/ADJ/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
+کوهنوردان/NOUN/1 حرفه‌ای/ADJ/0 قله/NOUN/1 دماوند/NOUN/0 را/CONJ/0 در/PREP/0 زمستان/NOUN/0 صعود/NOUN/0 کردند/VERB/0
+محمدرضا/NOUN/0 شجریان/NOUN/0 استاد/NOUN/1 بی‌بدیل/ADJ/1 آواز/NOUN/1 سنتی/ADJ/1 ایران/NOUN/0 بود/VERB/0
+اصغر/NOUN/0 فرهادی/NOUN/0 جایزه/NOUN/1 بهترین/ADJ/1 فیلم/NOUN/1 خارجی/ADJ/0 را/CONJ/0 دریافت/NOUN/0 کرد/VERB/0
+شاهنامه/NOUN/1 فردوسی/NOUN/0 گنجینه/NOUN/1 بی‌نظیری/ADJ/0 از/PREP/0 زبان/NOUN/0 و/CONJ/0 فرهنگ/NOUN/1 پارسی/ADJ/0 است/VERB/0
+گلستان/NOUN/1 سعدی/NOUN/0 به/PREP/0 نثر/NOUN/1 مسجع/ADJ/0 و/CONJ/0 بسیار/ADV/0 روان/ADJ/0 نوشته/VERB/0 شده/VERB/0 است/VERB/0
+دیوان/NOUN/1 شمس/NOUN/1 مولانا/NOUN/0 سرشار/ADJ/0 از/PREP/0 شور/NOUN/0 و/CONJ/0 عرفان/NOUN/0 است/VERB/0
+رباعیات/NOUN/1 خیام/NOUN/0 به/PREP/0 بسیاری/PRON/0 از/PREP/0 زبان‌های/NOUN/1 زنده/ADJ/1 دنیا/NOUN/0 ترجمه/NOUN/0 شده/VERB/0 است/VERB/0
+تخت/NOUN/1 جمشید/NOUN/0 در/PREP/0 استان/NOUN/1 فارس/NOUN/0 یادگار/NOUN/1 شکوه/NOUN/1 ایران/NOUN/1 باستان/ADJ/0 است/VERB/0
+میدان/NOUN/1 نقش/NOUN/1 جهان/NOUN/0 یکی/PRON/0 از/PREP/0 زیباترین/ADJ/1 میدان‌های/NOUN/1 تاریخی/ADJ/0 جهان/NOUN/0 است/VERB/0
+رشته‌کوه/NOUN/1 البرز/NOUN/0 مانند/PREP/0 دیواری/NOUN/0 بلند/ADJ/0 در/PREP/0 شمال/NOUN/1 ایران/NOUN/0 کشیده/VERB/0 شده/VERB/0 است/VERB/0
+خلیج/NOUN/1 فارس/NOUN/0 از/PREP/0 گذشته‌های/NOUN/1 دور/ADJ/0 شاهراه/NOUN/1 مهم/ADJ/1 تجارت/NOUN/1 دریایی/ADJ/0 بوده/VERB/0 است/VERB/0
+دریای/NOUN/1 خزر/NOUN/0 بزرگ‌ترین/ADJ/1 دریاچه/NOUN/1 جهان/NOUN/0 به/PREP/0 شمار/NOUN/0 می‌رود/VERB/0
+موزه/NOUN/1 ملی/ADJ/1 ایران/NOUN/0 آثار/NOUN/1 باستانی/ADJ/1 ارزشمندی/ADJ/0 را/CONJ/0 به/PREP/0 نمایش/NOUN/0 گذاشته/VERB/0 است/VERB/0
+کنسرت/NOUN/1 موسیقی/NOUN/1 سنتی/ADJ/0 در/PREP/0 تالار/NOUN/1 وحدت/NOUN/0 با/PREP/0 استقبال/NOUN/1 گرم/ADJ/1 مخاطبان/NOUN/0 روبه‌رو/ADJ/0 شد/VERB/0
+نمایشگاه/NOUN/1 نقاشی/NOUN/1 معاصر/ADJ/0 هفته/NOUN/1 آینده/ADJ/0 در/PREP/0 فرهنگسرای/NOUN/1 نیاوران/NOUN/0 گشایش/NOUN/0 می‌یابد/VERB/0
+فرش/NOUN/1 دست‌باف/ADJ/1 تبریز/NOUN/0 شهرت/NOUN/1 جهانی/ADJ/0 دارد/VERB/0
+شهر/NOUN/1 تاریخی/ADJ/1 یزد/NOUN/0 به/PREP/0 بادگیرهای/NOUN/1 زیبا/ADJ/0 و/CONJ/0 کوچه‌های/NOUN/1 خشتی/ADJ/0 معروف/ADJ/0 است/VERB/0
+باغ/NOUN/1 ارم/NOUN/1 شیراز/NOUN/0 در/PREP/0 فصل/NOUN/1 اردیبهشت/NOUN/0 بسیار/ADV/0 دیدنی/ADJ/0 است/VERB/0
+نوروز/NOUN/0 کهن‌ترین/ADJ/1 جشن/NOUN/1 آغاز/NOUN/1 بهار/NOUN/0 در/PREP/0 فرهنگ/NOUN/1 ایرانی/ADJ/0 است/VERB/0
+خطاطی/NOUN/1 نستعلیق/NOUN/0 یکی/PRON/0 از/PREP/0 ظریف‌ترین/ADJ/1 هنرهای/NOUN/1 سنتی/ADJ/0 است/VERB/0
+تئاتر/NOUN/1 شهر/NOUN/0 میزبان/NOUN/1 نمایش/NOUN/1 جدیدی/ADJ/0 از/PREP/0 هنرمندان/NOUN/1 جوان/ADJ/0 است/VERB/0
+کتابفروشی‌های/NOUN/1 خیابان/NOUN/1 انقلاب/NOUN/0 همیشه/ADV/0 پر/ADJ/0 از/PREP/0 دوستداران/NOUN/1 کتاب/NOUN/0 هستند/VERB/0
 # --- Everyday & Colloquial Persian ---
 من/PRON/0 نمی‌دونم/VERB/0 چرا/ADV/0 اینطوری/ADV/0 شد/VERB/0
 می‌خوام/VERB/0 فردا/ADV/0 برم/VERB/0 خونه/NOUN/1 دوستم/NOUN/0
@@ -100,8 +307,48 @@
 با/PREP/0 کمک/NOUN/1 دوستان/NOUN/0 توانستیم/VERB/0 پروژه/NOUN/0 را/CONJ/0 به/PREP/0 موقع/NOUN/0 تمام/ADJ/0 کنیم/VERB/0
 در/PREP/0 خانه/NOUN/1 دوست/NOUN/0 نشستیم/VERB/0 و/CONJ/0 چای/NOUN/1 داغ/ADJ/0 نوشیدیم/VERB/0
 این/DET/0 کتاب/NOUN/0 بزرگ/ADJ/0 است/VERB/0 و/CONJ/0 هوا/NOUN/0 سرد/ADJ/0 شد/VERB/0
-# --- Hard Ambiguities & Minimal Pairs ---
-در/PREP/0 اتاق/NOUN/0 بسته/ADJ/0 بود/VERB/0 پس/CONJ/0 در/NOUN/0 را/CONJ/0 آرام/ADV/0 باز/ADJ/0 کرد/VERB/0
+ببخشید/VERB/0 آقا/NOUN/0 مسیر/NOUN/1 ایستگاه/NOUN/1 مترو/NOUN/0 از/PREP/0 کدام/DET/0 طرف/NOUN/0 است/VERB/0
+لطفاً/ADV/0 در/NOUN/0 را/CONJ/0 ببندید/VERB/0 چون/CONJ/0 هوا/NOUN/0 خیلی/ADV/0 سرد/ADJ/0 است/VERB/0
+صبح/NOUN/0 زود/ADV/0 بیدار/ADJ/0 شدم/VERB/0 تا/CONJ/0 به/PREP/0 ترافیک/NOUN/1 صبحگاهی/ADJ/0 نخورم/VERB/0
+شارژر/NOUN/1 گوشی/NOUN/0 را/CONJ/0 هر/DET/0 چقدر/ADV/0 گشتم/VERB/0 پیدا/ADJ/0 نکردم/VERB/0
+کلید/NOUN/1 ماشین/NOUN/0 را/CONJ/0 روی/PREP/0 میز/NOUN/1 آشپزخانه/NOUN/0 گذاشته/VERB/0 بودم/VERB/0
+امشب/ADV/0 مهمان/NOUN/0 داریم/VERB/0 باید/VERB/0 زودتر/ADV/0 به/PREP/0 خانه/NOUN/0 برگردیم/VERB/0
+ساعت/NOUN/1 هفت/DET/1 عصر/NOUN/0 در/PREP/0 کافه/NOUN/1 نزدیک/ADJ/1 میدان/NOUN/0 قرار/NOUN/0 گذاشتیم/VERB/0
+این/DET/0 کفش/NOUN/0 خیلی/ADV/0 راحت/ADJ/0 است/VERB/0 ولی/CONJ/0 رنگش/NOUN/0 را/CONJ/0 دوست/NOUN/0 ندارم/VERB/0
+بیا/VERB/0 بریم/VERB/0 یه/DET/0 چای/NOUN/1 تازه/ADJ/0 بخوریم/VERB/0 بعد/ADV/0 حرف/NOUN/0 می‌زنیم/VERB/0
+راستی/ADV/0 یادت/NOUN/0 نره/VERB/0 فردا/ADV/0 مدارک/NOUN/0 رو/CONJ/0 با/PREP/0 خودت/PRON/0 بیاری/VERB/0
+هوا/NOUN/0 امروز/ADV/0 اصلاً/ADV/0 گرم/ADJ/0 نیست/VERB/0 بهتره/ADJ/0 لباس/NOUN/1 گرم/ADJ/0 بپوشی/VERB/0
+دیشب/ADV/0 تا/PREP/0 دیر/ADV/0 وقت/NOUN/0 بیدار/ADJ/0 بودم/VERB/0 و/CONJ/0 کتاب/NOUN/0 می‌خواندم/VERB/0
+نان/NOUN/1 سنگک/NOUN/1 داغ/ADJ/0 با/PREP/0 پنیر/NOUN/0 و/CONJ/0 گردو/NOUN/0 بهترین/ADJ/1 صبحانه/NOUN/0 است/VERB/0
+ترافیک/NOUN/1 خیابان/NOUN/1 ولیعصر/NOUN/0 امروز/ADV/0 واقعاً/ADV/0 وحشتناک/ADJ/0 بود/VERB/0
+از/PREP/0 نانوایی/NOUN/1 سر/NOUN/1 کوچه/NOUN/0 دوتا/DET/0 نان/NOUN/1 تازه/ADJ/0 خریدم/VERB/0
+برادرم/NOUN/0 حسین/NOUN/0 هفته/NOUN/1 آینده/ADJ/0 از/PREP/0 شیراز/NOUN/0 می‌آید/VERB/0
+خواهرم/NOUN/0 سارا/NOUN/0 در/PREP/0 یک/DET/0 شرکت/NOUN/1 مهندسی/ADJ/0 کار/NOUN/0 می‌کند/VERB/0
+گوشی‌ام/NOUN/0 از/PREP/0 دستم/NOUN/0 افتاد/VERB/0 اما/CONJ/0 خوشبختانه/ADV/0 صفحه‌اش/NOUN/0 نشکست/VERB/0
+ماشینش/NOUN/0 سفید/ADJ/0 است/VERB/0 و/CONJ/0 دیروز/ADV/0 آن/PRON/0 را/CONJ/0 شسته/VERB/0 بود/VERB/0
+خانه‌شان/NOUN/0 بزرگ/ADJ/0 و/CONJ/0 دلباز/ADJ/0 است/VERB/0 و/CONJ/0 حیاط/NOUN/1 قشنگی/ADJ/0 دارد/VERB/0
+من/PRON/0 اصلاً/ADV/0 فکر/NOUN/0 نمی‌کردم/VERB/0 کار/NOUN/0 اینقدر/ADV/0 زود/ADV/0 تمام/ADJ/0 بشه/VERB/0
+اگه/CONJ/0 وقت/NOUN/0 کردی/VERB/0 یه/DET/0 سر/NOUN/0 به/PREP/0 مغازه/NOUN/1 ما/PRON/0 هم/CONJ/0 بزن/VERB/0
+بچه/NOUN/0 گرسنه/ADJ/0 بود/VERB/0 برای/PREP/0 همین/PRON/0 زود/ADV/0 شام/NOUN/0 خوردیم/VERB/0
+آشپزخانه/NOUN/0 پر/ADJ/0 از/PREP/0 بوی/NOUN/1 قرمه‌سبزی/NOUN/0 بود/VERB/0
+صدای/NOUN/1 زنگ/NOUN/1 در/NOUN/0 آمد/VERB/0 فکر/NOUN/0 کنم/VERB/0 پستچی/NOUN/0 باشد/VERB/0
+پنجره/NOUN/1 اتاق/NOUN/0 را/CONJ/0 باز/ADJ/0 گذاشتم/VERB/0 تا/CONJ/0 هوا/NOUN/0 عوض/NOUN/0 شود/VERB/0
+روی/PREP/0 صندلی/NOUN/1 چوبی/ADJ/0 نشست/VERB/0 و/CONJ/0 لیوان/NOUN/1 آب/NOUN/1 خنک/ADJ/0 را/CONJ/0 سر/NOUN/0 کشید/VERB/0
+این/DET/0 کیف/NOUN/0 چرمی/ADJ/0 خیلی/ADV/0 سنگین/ADJ/0 شده/VERB/0 است/VERB/0
+قیمت/NOUN/1 میوه/NOUN/0 و/CONJ/0 سبزیجات/NOUN/0 در/PREP/0 بازار/NOUN/1 محلی/ADJ/0 مناسب‌تر/ADJ/0 است/VERB/0
+پسر/NOUN/1 عمویم/NOUN/0 دیروز/ADV/0 گواهینامه/NOUN/1 رانندگی/NOUN/0 گرفت/VERB/0
+مادر/NOUN/1 بزرگ/ADJ/0 داستان‌های/NOUN/1 قدیمی/ADJ/0 را/CONJ/0 خیلی/ADV/0 شیرین/ADV/0 تعریف/NOUN/0 می‌کرد/VERB/0
+لطفا/ADV/0 صدای/NOUN/1 تلویزیون/NOUN/0 را/CONJ/0 کمی/ADV/0 کم/ADJ/0 کن/VERB/0
+چراغ/NOUN/1 راهرو/NOUN/0 سوخته/VERB/0 است/VERB/0 باید/VERB/0 لامپ/NOUN/1 جدیدی/ADJ/0 بخرم/VERB/0
+قطار/NOUN/1 مشهد/NOUN/0 دقیقاً/ADV/0 سر/PREP/0 ساعت/NOUN/0 حرکت/NOUN/0 کرد/VERB/0
+پرواز/NOUN/1 تهران/NOUN/0 به/PREP/0 تبریز/NOUN/0 نیم/DET/0 ساعت/NOUN/0 تاخیر/NOUN/0 داشت/VERB/0
+چمدان/NOUN/1 بزرگ/ADJ/1 من/PRON/0 هنوز/ADV/0 روی/PREP/0 نوار/NOUN/1 نقاله/NOUN/0 نیامده/VERB/0 است/VERB/0
+راننده/NOUN/1 تاکسی/NOUN/0 مسیر/NOUN/1 خلوت‌تری/ADJ/0 را/CONJ/0 انتخاب/NOUN/0 کرد/VERB/0
+کارت/NOUN/1 بانکی/ADJ/1 خود/PRON/0 را/CONJ/0 در/PREP/0 دستگاه/NOUN/1 خودپرداز/NOUN/0 جا/NOUN/0 گذاشتم/VERB/0
+آب/NOUN/1 سماور/NOUN/0 جوش/NOUN/0 آمد/VERB/0 الان/ADV/0 چای/NOUN/0 دم/NOUN/0 می‌کنم/VERB/0
+شیر/NOUN/1 آب/NOUN/1 حمام/NOUN/0 چکه/NOUN/0 می‌کند/VERB/0 باید/VERB/0 لوله‌کش/NOUN/0 خبر/NOUN/0 کنیم/VERB/0
+# --- Hard Ambiguities, Minimal Pairs & Anti-Ezafe Traps ---
+در/NOUN/1 اتاق/NOUN/0 بسته/ADJ/0 بود/VERB/0 پس/CONJ/0 در/NOUN/0 را/CONJ/0 آرام/ADV/0 باز/ADJ/0 کرد/VERB/0
 روی/PREP/0 میز/NOUN/0 یک/DET/0 تکه/NOUN/1 فلز/NOUN/1 روی/NOUN/0 است/VERB/0
 تو/PRON/0 به/PREP/0 کجا/ADV/0 می‌روی/VERB/0 و/CONJ/0 کی/ADV/0 برمی‌گردی/VERB/0
 دور/PREP/0 خانه/NOUN/0 دوید/VERB/0 اما/CONJ/0 راه/NOUN/0 بسیار/ADV/0 دور/ADJ/0 است/VERB/0
@@ -136,4 +383,721 @@
 کاربران/NOUN/0 باید/VERB/0 رمز/NOUN/1 عبور/NOUN/1 خود/PRON/0 را/CONJ/0 تغییر/NOUN/0 دهند/VERB/0
 من/PRON/0 در/PREP/0 <EN>/NOUN/0 یک/DET/0 برنامه/NOUN/1 کاربردی/ADJ/0 نوشتم/VERB/0
 درباره/PREP/0 <EN>/NOUN/0 و/CONJ/0 کاربرد/NOUN/1 آن/PRON/0 در/PREP/0 صنعت/NOUN/0 مقاله/NOUN/0 نوشتیم/VERB/0
-#,
+شیر/NOUN/1 تازه/ADJ/0 روی/PREP/0 میز/NOUN/0 است/VERB/0 و/CONJ/0 شیر/NOUN/1 جنگل/NOUN/0 غرش/NOUN/0 کرد/VERB/0
+او/PRON/0 از/PREP/0 خوردن/NOUN/1 غذا/NOUN/0 کاملاً/ADV/0 سیر/ADJ/0 شد/VERB/0 اما/CONJ/0 یک/DET/0 حبه/NOUN/1 سیر/NOUN/0 خورد/VERB/0
+مهر/NOUN/1 مادر/NOUN/0 همیشه/ADV/0 در/PREP/0 دل/NOUN/1 فرزند/NOUN/0 می‌ماند/VERB/0
+رئیس/NOUN/1 اداره/NOUN/0 نامه/NOUN/0 را/CONJ/0 با/PREP/0 مهر/NOUN/1 رسمی/ADJ/0 تایید/NOUN/0 کرد/VERB/0
+در/PREP/0 ماه/NOUN/1 مهر/NOUN/0 مدارس/NOUN/0 دوباره/ADV/0 باز/ADJ/0 می‌شوند/VERB/0
+کشت/NOUN/1 برنج/NOUN/0 در/PREP/0 شمال/NOUN/1 ایران/NOUN/0 آب/NOUN/1 زیادی/ADJ/0 مصرف/NOUN/0 می‌کند/VERB/0
+شکارچی/NOUN/0 گرگ/NOUN/1 وحشی/ADJ/0 را/CONJ/0 کشت/VERB/0
+روی/PREP/0 شیشه/NOUN/1 ماشین/NOUN/0 لایه‌ای/NOUN/0 از/PREP/0 گرد/NOUN/0 و/CONJ/0 خاک/NOUN/0 نشسته/VERB/0 بود/VERB/0
+این/DET/0 میز/NOUN/0 کاملاً/ADV/0 گرد/ADJ/0 است/VERB/0
+پهلوان/NOUN/0 در/PREP/0 میدان/NOUN/1 نبرد/NOUN/0 مانند/PREP/0 گرد/NOUN/1 دلیر/ADJ/0 جنگید/VERB/0
+سر/NOUN/1 من/PRON/0 درد/NOUN/0 می‌کند/VERB/0 ولی/CONJ/0 سر/PREP/0 ساعت/NOUN/0 می‌رسم/VERB/0
+بر/PREP/0 اساس/NOUN/1 گزارش/NOUN/1 جدید/ADJ/0 تولید/NOUN/0 افزایش/NOUN/0 یافت/VERB/0
+در/PREP/0 این/DET/0 باغ/NOUN/0 درخت/NOUN/1 سیب/NOUN/0 بر/NOUN/1 فراوانی/ADJ/0 داد/VERB/0
+بست/NOUN/1 فلزی/ADJ/0 شل/ADJ/0 شده/VERB/0 بود/VERB/0 پس/CONJ/0 او/PRON/0 آن/PRON/0 را/CONJ/0 محکم/ADV/0 بست/VERB/0
+گشت/NOUN/1 پلیس/NOUN/0 در/PREP/0 خیابان/NOUN/0 عبور/NOUN/0 کرد/VERB/0 و/CONJ/0 دزد/NOUN/0 فرار/NOUN/0 کرد/VERB/0
+هوا/NOUN/0 ناگهان/ADV/0 تیره/ADJ/0 گشت/VERB/0 و/CONJ/0 طوفان/NOUN/0 آغاز/NOUN/0 شد/VERB/0
+خورد/NOUN/0 و/CONJ/0 خوراک/NOUN/1 سالم/ADJ/0 اهمیت/NOUN/1 زیادی/ADJ/0 دارد/VERB/0
+کودک/NOUN/0 همه/DET/0 غذای/NOUN/1 خود/PRON/0 را/CONJ/0 با/PREP/0 اشتها/NOUN/0 خورد/VERB/0
+بند/NOUN/1 کفش/NOUN/1 او/PRON/0 باز/ADJ/0 شده/VERB/0 بود/VERB/0
+او/PRON/0 به/PREP/0 خوبی/NOUN/0 می‌داند/VERB/0 که/CONJ/0 چه/DET/0 تصمیمی/NOUN/0 بگیرد/VERB/0
+در/PREP/0 شرایط/NOUN/1 فعلی/ADJ/0 اقتصاد/NOUN/0 آسیب/NOUN/0 می‌بیند/VERB/0
+با/PREP/0 آغاز/NOUN/1 فصل/NOUN/1 پاییز/NOUN/0 بارندگی/NOUN/0 شروع/NOUN/0 شد/VERB/0
+در/PREP/0 این/DET/0 جلسه/NOUN/0 تصمیم/NOUN/1 مهمی/ADJ/0 گرفته/VERB/0 شد/VERB/0
+پس/PREP/0 از/PREP/0 سال‌ها/NOUN/0 تلاش/NOUN/0 سرانجام/ADV/0 پروژه/NOUN/0 به/PREP/0 نتیجه/NOUN/0 رسید/VERB/0
+طی/PREP/0 هفته‌های/NOUN/1 اخیر/ADJ/0 تقاضا/NOUN/0 به/PREP/0 شدت/NOUN/0 بالا/ADV/0 رفته/VERB/0 است/VERB/0
+بر/PREP/0 اثر/NOUN/1 بارش/NOUN/1 برف/NOUN/0 جاده‌های/NOUN/1 کوهستانی/ADJ/0 مسدود/ADJ/0 شد/VERB/0
+به/PREP/0 دلیل/NOUN/1 نقص/NOUN/1 فنی/ADJ/0 قطار/NOUN/0 متوقف/ADJ/0 شد/VERB/0
+در/PREP/0 نبود/NOUN/1 نظارت/NOUN/1 کافی/ADJ/0 تخلفات/NOUN/0 بیشتر/ADJ/0 می‌شود/VERB/0
+در/PREP/0 پایان/NOUN/1 مراسم/NOUN/0 از/PREP/0 برگزیدگان/NOUN/0 تقدیر/NOUN/0 شد/VERB/0
+در/PREP/0 میان/NOUN/1 جمعیت/NOUN/0 کسی/PRON/0 فریاد/NOUN/0 زد/VERB/0
+به/PREP/0 گفته/NOUN/1 کارشناسان/NOUN/0 این/DET/0 طرح/NOUN/0 اجرایی/ADJ/0 نیست/VERB/0
+طبق/PREP/0 اعلام/NOUN/1 رسمی/ADJ/0 فردا/ADV/0 ادارات/NOUN/0 تعطیل/ADJ/0 هستند/VERB/0
+بر/PREP/0 پایه/NOUN/1 آمار/NOUN/1 جدید/ADJ/0 جمعیت/NOUN/1 شهرها/NOUN/0 رشد/NOUN/0 کرده/VERB/0 است/VERB/0
+از/PREP/0 سوی/NOUN/1 دیگر/ADJ/0 هزینه‌ها/NOUN/0 نیز/CONJ/0 بالا/ADV/0 رفته/VERB/0 است/VERB/0
+از/PREP/0 نظر/NOUN/1 علمی/ADJ/0 این/DET/0 فرضیه/NOUN/0 اثبات/NOUN/0 شده/VERB/0 است/VERB/0
+به/PREP/0 عنوان/NOUN/1 نمونه/NOUN/0 می‌توان/VERB/0 به/PREP/0 این/DET/0 گزارش/NOUN/0 اشاره/NOUN/0 کرد/VERB/0
+به/PREP/0 منظور/NOUN/1 کاهش/NOUN/1 ترافیک/NOUN/0 طرح/NOUN/1 زوج/NOUN/0 و/CONJ/0 فرد/NOUN/0 اجرا/NOUN/0 شد/VERB/0
+درباره/PREP/0 موضوع/NOUN/1 امروز/ADV/0 بحث/NOUN/1 مفصلی/ADJ/0 انجام/NOUN/0 شد/VERB/0
+مشتری/NOUN/0 کالا/NOUN/0 خرید/VERB/0 و/CONJ/0 فروشنده/NOUN/0 فاکتور/NOUN/0 صادر/ADJ/0 کرد/VERB/0
+دانش‌آموز/NOUN/0 درس/NOUN/0 خواند/VERB/0 و/CONJ/0 نمره/NOUN/1 خوبی/ADJ/0 گرفت/VERB/0
+کاربر/NOUN/0 پیام/NOUN/0 فرستاد/VERB/0 اما/CONJ/0 پاسخی/NOUN/0 دریافت/NOUN/0 نکرد/VERB/0
+نویسنده/NOUN/0 کتاب/NOUN/0 نوشت/VERB/0 و/CONJ/0 ناشر/NOUN/0 آن/PRON/0 را/CONJ/0 چاپ/NOUN/0 کرد/VERB/0
+پزشک/NOUN/0 بیمار/NOUN/0 را/CONJ/0 معاینه/NOUN/0 کرد/VERB/0 و/CONJ/0 نسخه/NOUN/0 نوشت/VERB/0
+مهندس/NOUN/0 نقشه/NOUN/1 ساختمان/NOUN/0 را/CONJ/0 طراحی/NOUN/0 کرد/VERB/0
+آشپز/NOUN/0 غذا/NOUN/0 پخت/VERB/0 و/CONJ/0 مهمانان/NOUN/0 از/PREP/0 طعم/NOUN/1 آن/PRON/0 تعریف/NOUN/0 کردند/VERB/0
+کشاورز/NOUN/0 گندم/NOUN/0 کاشت/VERB/0 و/CONJ/0 در/PREP/0 تابستان/NOUN/0 محصول/NOUN/0 برداشت/NOUN/0 کرد/VERB/0
+نقاش/NOUN/0 تابلوی/NOUN/1 زیبایی/ADJ/0 کشید/VERB/0
+عکاس/NOUN/0 منظره/NOUN/1 غروب/NOUN/1 خورشید/NOUN/0 را/CONJ/0 ثبت/NOUN/0 کرد/VERB/0
+معمار/NOUN/0 طرحی/NOUN/0 نوآورانه/ADJ/0 برای/PREP/0 موزه/NOUN/0 ارائه/NOUN/0 داد/VERB/0
+روزی/NOUN/0 آفتابی/ADJ/0 بود/VERB/0 و/CONJ/0 پرندگان/NOUN/0 روی/PREP/0 شاخه‌ها/NOUN/0 آواز/NOUN/0 می‌خواندند/VERB/0
+مسئله‌ای/NOUN/0 پیچیده/ADJ/0 پیش/ADV/0 آمد/VERB/0 که/CONJ/0 نیاز/NOUN/0 به/PREP/0 بررسی/NOUN/1 فوری/ADJ/0 داشت/VERB/0
+اتفاقی/NOUN/0 عجیب/ADJ/0 در/PREP/0 روستا/NOUN/0 رخ/NOUN/0 داد/VERB/0
+طرحی/NOUN/0 جامع/ADJ/0 برای/PREP/0 نوسازی/NOUN/1 بافت/NOUN/1 فرسوده/ADJ/0 تدوین/NOUN/0 شد/VERB/0
+گزارشی/NOUN/0 مفصل/ADJ/0 درباره/PREP/0 وضعیت/NOUN/1 منابع/NOUN/1 آب/NOUN/0 منتشر/ADJ/0 شد/VERB/0
+پیشنهادی/NOUN/0 سازنده/ADJ/0 در/PREP/0 جلسه/NOUN/1 امروز/ADV/0 مطرح/ADJ/0 شد/VERB/0
+تصمیمی/NOUN/0 شجاعانه/ADJ/0 مسیر/NOUN/1 زندگی/NOUN/1 او/PRON/0 را/CONJ/0 تغییر/NOUN/0 داد/VERB/0
+کتابی/NOUN/0 ارزشمند/ADJ/0 درباره/PREP/0 تاریخ/NOUN/1 معاصر/ADJ/1 ایران/NOUN/0 خواندم/VERB/0
+فیلمی/NOUN/0 جذاب/ADJ/0 درباره/PREP/0 زندگی/NOUN/1 دانشمندان/NOUN/0 تماشا/NOUN/0 کردیم/VERB/0
+شهری/NOUN/0 کهن/ADJ/0 در/PREP/0 دل/NOUN/1 کویر/NOUN/0 قرار/NOUN/0 دارد/VERB/0
+جوانی/NOUN/0 بااستعداد/ADJ/0 برنده/NOUN/1 جایزه/NOUN/1 اول/ADJ/1 جشنواره/NOUN/0 شد/VERB/0
+مدیرکل/NOUN/1 دفتر/NOUN/1 امور/NOUN/1 بین‌الملل/NOUN/1 وزارت/NOUN/1 علوم/NOUN/0 سخنرانی/NOUN/0 کرد/VERB/0
+گزارش/NOUN/1 سالانه/ADJ/1 سازمان/NOUN/1 بهداشت/NOUN/1 جهانی/ADJ/0 منتشر/ADJ/0 شد/VERB/0
+تیم/NOUN/1 ملی/ADJ/1 فوتبال/NOUN/1 جوانان/NOUN/1 ایران/NOUN/0 به/PREP/0 مرحله/NOUN/1 بعدی/ADJ/0 صعود/NOUN/0 کرد/VERB/0
+کیفیت/NOUN/1 بالای/ADJ/1 صدای/NOUN/1 خروجی/ADJ/1 این/DET/0 مدل/NOUN/0 شگفت‌انگیز/ADJ/0 است/VERB/0
+مسیر/NOUN/1 حرکت/NOUN/1 قطار/NOUN/1 سریع‌السیر/ADJ/1 تهران/NOUN/0 به/PREP/0 مشهد/NOUN/0 بررسی/NOUN/0 شد/VERB/0
+سرعت/NOUN/1 بالای/ADJ/1 پردازش/NOUN/1 متن/NOUN/1 فارسی/ADJ/0 یکی/PRON/0 از/PREP/0 مزیت‌های/NOUN/1 اصلی/ADJ/1 این/DET/0 موتور/NOUN/0 است/VERB/0
+حفظ/NOUN/1 امنیت/NOUN/1 اطلاعات/NOUN/1 شخصی/ADJ/1 کاربران/NOUN/0 در/PREP/0 فضای/NOUN/1 مجازی/ADJ/0 ضروری/ADJ/0 است/VERB/0
+نتیجه/NOUN/1 نهایی/ADJ/1 مذاکرات/NOUN/1 فشرده/ADJ/1 امروز/ADV/0 اعلام/NOUN/0 خواهد/VERB/0 شد/VERB/0
+او/PRON/0 با/PREP/0 صدای/NOUN/1 بلند/ADJ/0 شعر/NOUN/0 خواند/VERB/0 اما/CONJ/0 این/DET/0 ساختمان/NOUN/0 بسیار/ADV/0 بلند/ADJ/0 است/VERB/0
+درخت/NOUN/0 را/CONJ/0 از/PREP/0 ریشه/NOUN/0 کند/VERB/0 ولی/CONJ/0 قطار/NOUN/0 خیلی/ADV/0 کند/ADV/0 حرکت/NOUN/0 می‌کرد/VERB/0
+غذای/NOUN/1 هندی/ADJ/0 خیلی/ADV/0 تند/ADJ/0 است/VERB/0 و/CONJ/0 او/PRON/0 خیلی/ADV/0 تند/ADV/0 رانندگی/NOUN/0 می‌کند/VERB/0
+او/PRON/0 آرام/ADV/0 صحبت/NOUN/0 کرد/VERB/0 و/CONJ/0 دریا/NOUN/0 امروز/ADV/0 بسیار/ADV/0 آرام/ADJ/0 بود/VERB/0
+جواب/NOUN/1 این/DET/0 سوال/NOUN/0 کاملاً/ADV/0 درست/ADJ/0 است/VERB/0 و/CONJ/0 او/PRON/0 کارش/NOUN/0 را/CONJ/0 درست/ADV/0 انجام/NOUN/0 داد/VERB/0
+دور/NOUN/1 اول/ADJ/1 مسابقات/NOUN/0 تمام/ADJ/0 شد/VERB/0 و/CONJ/0 ورزشکاران/NOUN/0 دور/PREP/0 زمین/NOUN/0 دویدند/VERB/0
+پشت/PREP/0 ساختمان/NOUN/0 پارکینگ/NOUN/0 هست/VERB/0 اما/CONJ/0 پشت/NOUN/1 او/PRON/0 درد/NOUN/0 می‌کرد/VERB/0
+زیر/PREP/0 درخت/NOUN/0 نشستیم/VERB/0 و/CONJ/0 کتاب/NOUN/0 خواندیم/VERB/0
+جلو/PREP/0 در/NOUN/0 منتظر/ADJ/0 تو/PRON/0 ایستاده/VERB/0 بودم/VERB/0
+کنار/PREP/0 رودخانه/NOUN/0 آتش/NOUN/0 روشن/ADJ/0 کردیم/VERB/0
+میان/PREP/0 دو/DET/0 کوه/NOUN/0 دره‌ای/NOUN/0 سرسبز/ADJ/0 دیده/VERB/0 می‌شد/VERB/0
+برخی/DET/0 کتاب‌ها/NOUN/0 نایاب/ADJ/0 هستند/VERB/0 ولی/CONJ/0 برخی/PRON/0 را/CONJ/0 می‌توان/VERB/0 آنلاین/ADV/0 یافت/VERB/0
+چند/DET/0 نفر/NOUN/0 در/PREP/0 صف/NOUN/0 ایستاده/VERB/0 بودند/VERB/0
+این/PRON/0 همان/DET/0 چیزی/NOUN/0 است/VERB/0 که/CONJ/0 دنبالش/NOUN/0 می‌گشتم/VERB/0
+آن/PRON/0 برای/PREP/0 همه/PRON/0 روشن/ADJ/0 است/VERB/0
+خود/DET/0 مدیر/NOUN/0 در/PREP/0 جلسه/NOUN/0 شرکت/NOUN/0 کرد/VERB/0 و/CONJ/0 خودش/PRON/0 توضیح/NOUN/0 داد/VERB/0
+هیچ/DET/0 کس/NOUN/0 از/PREP/0 این/DET/0 ماجرا/NOUN/0 خبر/NOUN/0 نداشت/VERB/0
+کدام/DET/0 مسیر/NOUN/0 به/PREP/0 ایستگاه/NOUN/1 قطار/NOUN/0 نزدیک‌تر/ADJ/0 است/VERB/0
+کدام/PRON/0 را/CONJ/0 بیشتر/ADV/0 می‌پسندی/VERB/0
+همین/DET/0 امروز/ADV/0 کار/NOUN/0 را/CONJ/0 شروع/NOUN/0 می‌کنیم/VERB/0
+همین/PRON/0 برای/PREP/0 اثبات/NOUN/1 ادعا/NOUN/0 کافی/ADJ/0 است/VERB/0
+خواست/NOUN/1 مردم/NOUN/0 ایجاد/NOUN/1 عدالت/NOUN/0 و/CONJ/0 رفاه/NOUN/0 است/VERB/0
+او/PRON/0 از/PREP/0 دوستش/NOUN/0 کمک/NOUN/0 خواست/VERB/0
+داشت/NOUN/1 زمین‌های/NOUN/1 کشاورزی/ADJ/0 زحمت/NOUN/1 زیادی/ADJ/0 دارد/VERB/0
+او/PRON/0 علاقه/NOUN/1 زیادی/ADJ/0 به/PREP/0 موسیقی/NOUN/0 داشت/VERB/0
+مرد/NOUN/1 مسن/ADJ/0 روی/PREP/0 نیمکت/NOUN/1 پارک/NOUN/0 نشسته/VERB/0 بود/VERB/0
+بیمار/NOUN/0 متاسفانه/ADV/0 بر/PREP/0 اثر/NOUN/1 جراحت/NOUN/1 شدید/ADJ/0 مرد/VERB/0
+مردم/NOUN/1 این/DET/0 شهر/NOUN/0 بسیار/ADV/0 مهمان‌نواز/ADJ/0 هستند/VERB/0
+بار/NOUN/1 کامیون/NOUN/0 خیلی/ADV/0 سنگین/ADJ/0 بود/VERB/0
+پر/NOUN/1 پرنده/NOUN/0 روی/PREP/0 زمین/NOUN/0 افتاد/VERB/0 و/CONJ/0 لیوان/NOUN/0 پر/ADJ/0 از/PREP/0 آب/NOUN/0 بود/VERB/0
+رنگ/NOUN/1 دیوار/NOUN/0 سفید/ADJ/0 است/VERB/0 و/CONJ/0 نقاش/NOUN/0 اتاق/NOUN/0 را/CONJ/0 رنگ/NOUN/0 زد/VERB/0
+سنگ/NOUN/1 مرمر/NOUN/0 بسیار/ADV/0 گران‌قیمت/ADJ/0 است/VERB/0
+جنگ/NOUN/1 جهانی/ADJ/1 دوم/ADJ/0 خسارت‌های/NOUN/1 فراوانی/ADJ/0 به/PREP/0 بار/NOUN/0 آورد/VERB/0
+درد/NOUN/1 دندان/NOUN/0 دیشب/ADV/0 امانم/NOUN/0 را/CONJ/0 برید/VERB/0
+کودک/NOUN/0 از/PREP/0 خوشحالی/NOUN/0 بالا/ADV/0 پرید/VERB/0
+ساعت/NOUN/1 مچی/ADJ/1 من/PRON/0 دقیق/ADJ/0 کار/NOUN/0 می‌کند/VERB/0
+او/PRON/0 دقیق/ADV/0 به/PREP/0 حرف‌های/NOUN/1 استاد/NOUN/0 گوش/NOUN/0 داد/VERB/0
+لباس/NOUN/1 تازه/ADJ/0 خریدم/VERB/0 و/CONJ/0 او/PRON/0 تازه/ADV/0 از/PREP/0 سفر/NOUN/0 برگشته/VERB/0 است/VERB/0
+پاسخ/NOUN/0 کاملاً/ADV/0 روشن/ADJ/0 است/VERB/0 و/CONJ/0 چراغ/NOUN/0 روشن/ADJ/0 شد/VERB/0
+او/PRON/0 مستقیماً/ADV/0 به/PREP/0 دفتر/NOUN/1 مدیر/NOUN/0 رفت/VERB/0 و/CONJ/0 مسیر/NOUN/1 مستقیم/ADJ/0 را/CONJ/0 انتخاب/NOUN/0 کرد/VERB/0
+تنها/ADV/0 یک/DET/0 نفر/NOUN/0 پاسخ/NOUN/1 درست/ADJ/0 را/CONJ/0 می‌دانست/VERB/0
+او/PRON/0 در/PREP/0 خانه/NOUN/0 تنها/ADJ/0 بود/VERB/0
+سارا/NOUN/0 به/PREP/0 زبان/NOUN/1 انگلیسی/ADJ/0 مسلط/ADJ/0 است/VERB/0 و/CONJ/0 در/PREP/0 <EN>/NOUN/0 کار/NOUN/0 می‌کند/VERB/0
+نسخه/NOUN/1 جدید/ADJ/1 <EN>/NOUN/0 روی/PREP/0 سیستم/NOUN/1 عامل/NOUN/1 <EN>/NOUN/0 آزمایش/NOUN/0 شد/VERB/0
+این/DET/0 کتابخانه/NOUN/0 بدون/PREP/0 نیاز/NOUN/0 به/PREP/0 <EN>/NOUN/0 متن/NOUN/0 را/CONJ/0 آوانویسی/NOUN/0 می‌کند/VERB/0
+تبدیل/NOUN/1 متن/NOUN/1 فارسی/ADJ/0 به/PREP/0 فونتیک/NOUN/1 <EN>/NOUN/0 با/PREP/0 دقت/NOUN/1 بالا/ADJ/0 انجام/NOUN/0 می‌شود/VERB/0
+مدل/NOUN/1 جدید/ADJ/1 <EN>/NOUN/0 کیفیت/NOUN/1 صدای/NOUN/1 طبیعی‌تری/ADJ/0 تولید/NOUN/0 می‌کند/VERB/0
+کاربران/NOUN/1 <EN>/NOUN/0 می‌توانند/VERB/0 فایل/NOUN/1 صوتی/ADJ/0 را/CONJ/0 مستقیم/ADV/0 پخش/NOUN/0 کنند/VERB/0
+پروژه/NOUN/1 <EN>/NOUN/0 با/PREP/0 مجوز/NOUN/1 آزاد/ADJ/0 در/PREP/0 دسترس/NOUN/1 همه/PRON/0 است/VERB/0
+# --- Formal Writing, Essays, Travel & Daily Life ---
+امروزه/ADV/0 نقش/NOUN/1 فناوری/NOUN/1 اطلاعات/NOUN/0 در/PREP/0 زندگی/NOUN/1 روزمره/ADJ/0 غیرقابل‌انکار/ADJ/0 است/VERB/0
+مطالعه/NOUN/1 منظم/ADJ/1 کتاب/NOUN/0 دامنه/NOUN/1 واژگان/NOUN/1 انسان/NOUN/0 را/CONJ/0 گسترش/NOUN/0 می‌دهد/VERB/0
+مدیریت/NOUN/1 زمان/NOUN/0 کلید/NOUN/1 موفقیت/NOUN/0 در/PREP/0 کار/NOUN/0 و/CONJ/0 تحصیل/NOUN/0 است/VERB/0
+احترام/NOUN/0 به/PREP/0 حقوق/NOUN/1 دیگران/PRON/0 نشانه/NOUN/1 فرهنگ/NOUN/1 بالای/ADJ/1 جامعه/NOUN/0 است/VERB/0
+همکاری/NOUN/1 تیمی/ADJ/0 سرعت/NOUN/1 انجام/NOUN/1 پروژه‌های/NOUN/1 بزرگ/ADJ/0 را/CONJ/0 افزایش/NOUN/0 می‌دهد/VERB/0
+تفکر/NOUN/1 نقادانه/ADJ/0 به/PREP/0 ما/PRON/0 کمک/NOUN/0 می‌کند/VERB/0 که/CONJ/0 تصمیم‌های/NOUN/1 بهتری/ADJ/0 بگیریم/VERB/0
+یادگیری/NOUN/1 یک/DET/0 زبان/NOUN/1 خارجی/ADJ/0 پنجره‌ای/NOUN/0 تازه/ADJ/0 به/PREP/0 جهان/NOUN/0 می‌گشاید/VERB/0
+مسافرت/NOUN/0 با/PREP/0 قطار/NOUN/0 یکی/PRON/0 از/PREP/0 ایمن‌ترین/ADJ/1 روش‌های/NOUN/1 سفر/NOUN/0 است/VERB/0
+جاده/NOUN/1 چالوس/NOUN/0 در/PREP/0 فصل/NOUN/1 پاییز/NOUN/0 منظره‌ای/NOUN/0 بی‌نظیر/ADJ/0 دارد/VERB/0
+هتل/NOUN/1 سنتی/ADJ/1 کاشان/NOUN/0 حیاط/NOUN/1 باصفایی/ADJ/0 با/PREP/0 حوض/NOUN/1 فیروزه‌ای/ADJ/0 داشت/VERB/0
+جزیره/NOUN/1 کیش/NOUN/0 سواحل/NOUN/1 مرجانی/ADJ/1 بسیار/ADV/0 زیبایی/ADJ/0 دارد/VERB/0
+روستای/NOUN/1 ماسوله/NOUN/0 به/PREP/0 دلیل/NOUN/1 معماری/NOUN/1 پلکانی/ADJ/1 خود/PRON/0 مشهور/ADJ/0 است/VERB/0
+کویر/NOUN/1 مرنجاب/NOUN/0 شب‌های/NOUN/1 پرستاره/ADJ/0 و/CONJ/0 آرامش/NOUN/1 عجیبی/ADJ/0 دارد/VERB/0
+آبشار/NOUN/1 بیشه/NOUN/0 در/PREP/0 استان/NOUN/1 لرستان/NOUN/0 مقصد/NOUN/1 محبوب/ADJ/1 طبیعت‌گردان/NOUN/0 است/VERB/0
+بازار/NOUN/1 وکیل/NOUN/1 شیراز/NOUN/0 پر/ADJ/0 از/PREP/0 ادویه‌های/NOUN/1 معطر/ADJ/0 و/CONJ/0 صنایع/NOUN/1 دستی/ADJ/0 است/VERB/0
+حرم/NOUN/1 مطهر/ADJ/1 امام/NOUN/1 رضا/NOUN/0 هر/DET/0 سال/NOUN/0 میزبان/NOUN/1 میلیون‌ها/NOUN/0 زائر/NOUN/0 است/VERB/0
+پل/NOUN/1 خواجو/NOUN/0 هنگام/NOUN/1 غروب/NOUN/0 جلوه/NOUN/1 ویژه‌ای/ADJ/0 پیدا/ADJ/0 می‌کند/VERB/0
+غار/NOUN/1 علیصدر/NOUN/0 بزرگ‌ترین/ADJ/1 غار/NOUN/1 آبی/ADJ/1 جهان/NOUN/0 است/VERB/0
+چشمه/NOUN/1 آب/NOUN/1 گرم/ADJ/1 سرعین/NOUN/0 خواص/NOUN/1 درمانی/ADJ/1 فراوانی/ADJ/0 دارد/VERB/0
+جنگل/NOUN/1 ابر/NOUN/1 شاهرود/NOUN/0 یکی/PRON/0 از/PREP/0 قدیمی‌ترین/ADJ/1 جنگل‌های/NOUN/1 هیرکانی/ADJ/0 است/VERB/0
+دشت/NOUN/1 لاله‌های/NOUN/1 واژگون/ADJ/0 در/PREP/0 بهار/NOUN/0 بسیار/ADV/0 تماشایی/ADJ/0 است/VERB/0
+غذاهای/NOUN/1 محلی/ADJ/1 گیلان/NOUN/0 طعم/NOUN/1 بی‌نظیری/ADJ/0 دارند/VERB/0
+چلوکباب/NOUN/1 کوبیده/ADJ/0 محبوب‌ترین/ADJ/1 غذای/NOUN/1 سنتی/ADJ/1 ایرانی/ADJ/0 است/VERB/0
+زعفران/NOUN/1 قائنات/NOUN/0 در/PREP/0 سراسر/NOUN/1 دنیا/NOUN/0 شناخته/VERB/0 شده/VERB/0 است/VERB/0
+پسته/NOUN/1 رفسنجان/NOUN/0 بخش/NOUN/1 مهمی/ADJ/0 از/PREP/0 صادرات/NOUN/1 کشاورزی/ADJ/0 را/CONJ/0 تشکیل/NOUN/0 می‌دهد/VERB/0
+گز/NOUN/1 اصفهان/NOUN/0 و/CONJ/0 سوهان/NOUN/1 قم/NOUN/0 از/PREP/0 سوغاتی‌های/NOUN/1 معروف/ADJ/1 ایران/NOUN/0 هستند/VERB/0
+چای/NOUN/1 ایرانی/ADJ/1 عطر/NOUN/1 طبیعی/ADJ/0 و/CONJ/0 رنگ/NOUN/1 دلپذیری/ADJ/0 دارد/VERB/0
+درخت/NOUN/1 انار/NOUN/0 در/PREP/0 مناطق/NOUN/1 گرم/ADJ/0 و/CONJ/0 خشک/ADJ/0 به/PREP/0 خوبی/NOUN/0 رشد/NOUN/0 می‌کند/VERB/0
+باغ‌های/NOUN/1 مرکبات/NOUN/1 مازندران/NOUN/0 در/PREP/0 فصل/NOUN/1 برداشت/NOUN/0 بسیار/ADV/0 پررونق/ADJ/0 هستند/VERB/0
+بارش/NOUN/1 برف/NOUN/1 سنگین/ADJ/0 چهره/NOUN/1 شهر/NOUN/0 را/CONJ/0 یکدست/ADV/0 سفید/ADJ/0 کرد/VERB/0
+طلوع/NOUN/1 خورشید/NOUN/0 از/PREP/0 پشت/PREP/0 قله‌های/NOUN/1 برفی/ADJ/0 بسیار/ADV/0 باشکوه/ADJ/0 بود/VERB/0
+باد/NOUN/1 شدید/ADJ/1 شاخه‌های/NOUN/1 خشک/ADJ/1 درختان/NOUN/0 را/CONJ/0 شکست/VERB/0
+رنگین‌کمان/NOUN/1 زیبایی/ADJ/0 پس/PREP/0 از/PREP/0 باران/NOUN/0 در/PREP/0 آسمان/NOUN/0 پدیدار/ADJ/0 شد/VERB/0
+در/PREP/0 شب‌های/NOUN/1 تابستان/NOUN/0 صدای/NOUN/1 جیرجیرک‌ها/NOUN/0 از/PREP/0 باغ/NOUN/0 به/PREP/0 گوش/NOUN/0 می‌رسد/VERB/0
+امواج/NOUN/1 خروشان/ADJ/1 دریا/NOUN/0 به/PREP/0 صخره‌های/NOUN/1 ساحلی/ADJ/0 می‌کوبیدند/VERB/0
+کشتی/NOUN/1 باری/ADJ/0 در/PREP/0 بندر/NOUN/1 چابهار/NOUN/0 پهلو/NOUN/0 گرفت/VERB/0
+هواپیمای/NOUN/1 مسافربری/ADJ/0 با/PREP/0 سلامت/NOUN/0 در/PREP/0 فرودگاه/NOUN/1 مهرآباد/NOUN/0 به/PREP/0 زمین/NOUN/0 نشست/VERB/0
+موزه/NOUN/1 فرش/NOUN/1 ایران/NOUN/0 در/PREP/0 پارک/NOUN/1 لاله/NOUN/0 واقع/ADJ/0 شده/VERB/0 است/VERB/0
+برج/NOUN/1 آزادی/NOUN/0 نماد/NOUN/1 تاریخی/ADJ/1 شهر/NOUN/1 تهران/NOUN/0 است/VERB/0
+پل/NOUN/1 طبیعت/NOUN/0 دو/DET/0 بوستان/NOUN/1 بزرگ/ADJ/0 را/CONJ/0 به/PREP/0 یکدیگر/PRON/0 متصل/ADJ/0 می‌کند/VERB/0
+# --- Complex Clauses, Conditionals, Passives & Relative Clauses ---
+اگر/CONJ/0 به/PREP/0 موقع/NOUN/0 حرکت/NOUN/0 نکنیم/VERB/0 به/PREP/0 پرواز/NOUN/0 نمی‌رسیم/VERB/0
+چنانچه/CONJ/0 بارندگی/NOUN/0 ادامه/NOUN/0 یابد/VERB/0 احتمال/NOUN/1 طغیان/NOUN/1 رودخانه‌ها/NOUN/0 وجود/NOUN/0 دارد/VERB/0
+هرچند/CONJ/0 مسیر/NOUN/0 طولانی/ADJ/0 بود/VERB/0 اما/CONJ/0 همه/PRON/0 از/PREP/0 سفر/NOUN/0 لذت/NOUN/0 بردند/VERB/0
+گرچه/CONJ/0 بودجه/NOUN/0 محدود/ADJ/0 است/VERB/0 ولی/CONJ/0 پروژه/NOUN/0 متوقف/ADJ/0 نخواهد/VERB/0 شد/VERB/0
+وقتی/CONJ/0 به/PREP/0 خانه/NOUN/0 رسیدم/VERB/0 چراغ‌های/NOUN/1 حیاط/NOUN/0 روشن/ADJ/0 بود/VERB/0
+هنگامی/CONJ/0 که/CONJ/0 خبر/NOUN/0 منتشر/ADJ/0 شد/VERB/0 واکنش‌های/NOUN/1 زیادی/ADJ/0 به/PREP/0 همراه/NOUN/0 داشت/VERB/0
+کتابی/NOUN/0 که/CONJ/0 دیروز/ADV/0 به/PREP/0 من/PRON/0 معرفی/NOUN/0 کردی/VERB/0 بسیار/ADV/0 آموزنده/ADJ/0 بود/VERB/0
+کسی/PRON/0 که/CONJ/0 تلاش/NOUN/0 می‌کند/VERB/0 سرانجام/ADV/0 به/PREP/0 هدف/NOUN/1 خود/PRON/0 می‌رسد/VERB/0
+فیلمی/NOUN/0 که/CONJ/0 دیشب/ADV/0 دیدیم/VERB/0 بر/PREP/0 اساس/NOUN/1 یک/DET/0 داستان/NOUN/1 واقعی/ADJ/0 ساخته/VERB/0 شده/VERB/0 بود/VERB/0
+شرکتی/NOUN/0 که/CONJ/0 این/DET/0 نرم‌افزار/NOUN/0 را/CONJ/0 تولید/NOUN/0 کرده/VERB/0 است/VERB/0 پشتیبانی/NOUN/1 خوبی/ADJ/0 دارد/VERB/0
+ساختمانی/NOUN/0 که/CONJ/0 در/PREP/0 نبش/NOUN/1 خیابان/NOUN/0 قرار/NOUN/0 دارد/VERB/0 به/PREP/0 تازگی/NOUN/0 بازسازی/NOUN/0 شده/VERB/0 است/VERB/0
+دانشجویی/NOUN/0 که/CONJ/0 رتبه/NOUN/1 اول/ADJ/0 را/CONJ/0 کسب/NOUN/0 کرد/VERB/0 جایزه/NOUN/1 ویژه/ADJ/0 گرفت/VERB/0
+در/PREP/0 حالی/NOUN/0 که/CONJ/0 هوا/NOUN/0 رو/NOUN/0 به/PREP/0 تاریکی/NOUN/0 می‌رفت/VERB/0 به/PREP/0 روستا/NOUN/0 رسیدیم/VERB/0
+با/PREP/0 وجود/NOUN/1 مشکلات/NOUN/1 فراوان/ADJ/0 تیم/NOUN/1 اجرایی/ADJ/0 کار/NOUN/0 را/CONJ/0 به/PREP/0 پایان/NOUN/0 رساند/VERB/0
+به/PREP/0 جای/NOUN/1 انتقاد/NOUN/1 مداوم/ADJ/0 بهتر/ADJ/0 است/VERB/0 راه‌حل/NOUN/1 عملی/ADJ/0 پیشنهاد/NOUN/0 بدهیم/VERB/0
+علاوه/NOUN/0 بر/PREP/0 هزینه‌های/NOUN/1 جاری/ADJ/0 مالیات/NOUN/0 هم/CONJ/0 باید/VERB/0 پرداخت/NOUN/0 شود/VERB/0
+نه/CONJ/0 تنها/ADV/0 کیفیت/NOUN/0 افت/NOUN/0 نکرد/VERB/0 بلکه/CONJ/0 سرعت/NOUN/0 نیز/CONJ/0 دو/DET/0 برابر/NOUN/0 شد/VERB/0
+یا/CONJ/0 امروز/ADV/0 جلسه/NOUN/0 را/CONJ/0 برگزار/ADJ/0 می‌کنیم/VERB/0 یا/CONJ/0 آن/PRON/0 را/CONJ/0 به/PREP/0 هفته/NOUN/1 آینده/ADJ/0 موکول/ADJ/0 می‌کنیم/VERB/0
+آیا/CONJ/0 شما/PRON/0 از/PREP/0 تغییر/NOUN/1 زمان/NOUN/1 امتحان/NOUN/0 خبر/NOUN/0 دارید/VERB/0
+مگر/CONJ/0 قرار/NOUN/0 نبود/VERB/0 امروز/ADV/0 گزارش/NOUN/1 نهایی/ADJ/0 تحویل/NOUN/0 داده/VERB/0 شود/VERB/0
+گویا/CONJ/0 تصمیم/NOUN/1 جدیدی/ADJ/0 در/PREP/0 هیئت/NOUN/1 مدیره/NOUN/0 اتخاذ/NOUN/0 شده/VERB/0 است/VERB/0
+لذا/CONJ/0 از/PREP/0 کلیه/DET/0 داوطلبان/NOUN/0 دعوت/NOUN/0 می‌شود/VERB/0 در/PREP/0 زمان/NOUN/1 مقرر/ADJ/0 حضور/NOUN/0 یابند/VERB/0
+بنابراین/CONJ/0 باید/VERB/0 پیش/PREP/0 از/PREP/0 هر/DET/0 اقدامی/NOUN/0 جوانب/NOUN/1 موضوع/NOUN/0 را/CONJ/0 بسنجیم/VERB/0
+سپس/CONJ/0 اعضای/NOUN/1 کمیته/NOUN/0 درباره/PREP/0 بندهای/NOUN/1 قرارداد/NOUN/0 رای‌گیری/NOUN/0 کردند/VERB/0
+آنگاه/CONJ/0 نور/NOUN/1 صبح/NOUN/0 از/PREP/0 پنجره/NOUN/0 به/PREP/0 درون/PREP/0 اتاق/NOUN/0 تابید/VERB/0
+یعنی/CONJ/0 همه/DET/0 مراحل/NOUN/1 آزمایش/NOUN/0 با/PREP/0 موفقیت/NOUN/0 انجام/NOUN/0 شده/VERB/0 است/VERB/0
+تا/PREP/0 زمانی/NOUN/0 که/CONJ/0 زیرساخت‌ها/NOUN/0 آماده/ADJ/0 نشود/VERB/0 این/DET/0 طرح/NOUN/0 موفق/ADJ/0 نخواهد/VERB/0 بود/VERB/0
+چون/CONJ/0 جاده/NOUN/0 لغزنده/ADJ/0 بود/VERB/0 راننده/NOUN/0 با/PREP/0 احتیاط/NOUN/1 کامل/ADJ/0 حرکت/NOUN/0 کرد/VERB/0
+زیرا/CONJ/0 دسترسی/NOUN/0 به/PREP/0 منابع/NOUN/1 معتبر/ADJ/0 برای/PREP/0 پژوهشگران/NOUN/0 حیاتی/ADJ/0 است/VERB/0
+حتی/CONJ/0 در/PREP/0 شرایط/NOUN/1 سخت/ADJ/0 هم/CONJ/0 نباید/VERB/0 امید/NOUN/1 خود/PRON/0 را/CONJ/0 از/PREP/0 دست/NOUN/0 بدهیم/VERB/0
+قرارداد/NOUN/0 توسط/PREP/0 نمایندگان/NOUN/1 هر/DET/0 دو/DET/0 شرکت/NOUN/0 امضا/NOUN/0 شد/VERB/0
+مقاله/NOUN/0 پیش/PREP/0 از/PREP/0 انتشار/NOUN/0 توسط/PREP/0 داوران/NOUN/1 متخصص/ADJ/0 بازبینی/NOUN/0 می‌شود/VERB/0
+بسته/NOUN/1 پستی/ADJ/0 دیروز/ADV/0 صبح/NOUN/0 به/PREP/0 دست/NOUN/1 گیرنده/NOUN/0 رسید/VERB/0
+درخواست/NOUN/1 شما/PRON/0 در/PREP/0 سامانه/NOUN/0 ثبت/NOUN/0 شد/VERB/0 و/CONJ/0 به/PREP/0 زودی/NOUN/0 بررسی/NOUN/0 خواهد/VERB/0 شد/VERB/0
+انتظار/NOUN/0 می‌رود/VERB/0 که/CONJ/0 میزان/NOUN/1 بارش/NOUN/0 در/PREP/0 ماه/NOUN/1 آینده/ADJ/0 افزایش/NOUN/0 یابد/VERB/0
+گفته/VERB/0 می‌شود/VERB/0 که/CONJ/0 نسخه/NOUN/1 دوم/ADJ/1 این/DET/0 ابزار/NOUN/0 امکانات/NOUN/1 بیشتری/ADJ/0 خواهد/VERB/0 داشت/VERB/0
+به/PREP/0 نظر/NOUN/0 می‌رسد/VERB/0 که/CONJ/0 مشکل/NOUN/1 اصلی/ADJ/0 از/PREP/0 تنظیمات/NOUN/1 شبکه/NOUN/0 باشد/VERB/0
+لازم/ADJ/0 است/VERB/0 که/CONJ/0 همه/DET/0 مدارک/NOUN/0 پیش/PREP/0 از/PREP/0 پایان/NOUN/1 مهلت/NOUN/0 ارسال/NOUN/0 شوند/VERB/0
+ممکن/ADJ/0 است/VERB/0 جلسه/NOUN/1 فردا/ADV/0 به/PREP/0 صورت/NOUN/1 مجازی/ADJ/0 برگزار/ADJ/0 شود/VERB/0
+احتمال/NOUN/0 دارد/VERB/0 قیمت/NOUN/1 بلیت/NOUN/1 هواپیما/NOUN/0 در/PREP/0 ایام/NOUN/1 تعطیل/ADJ/0 تغییر/NOUN/0 کند/VERB/0
+# --- Numbers, Dates, Measurements & Idiomatic Phrases ---
+سه/DET/0 روز/NOUN/0 پیش/ADV/0 از/PREP/0 سفر/NOUN/1 کاری/ADJ/0 برگشتم/VERB/0
+دو/DET/0 سال/NOUN/0 است/VERB/0 که/CONJ/0 در/PREP/0 این/DET/0 شرکت/NOUN/0 مشغول/ADJ/1 به/PREP/0 کار/NOUN/0 هستم/VERB/0
+پنج/DET/0 دقیقه/NOUN/0 صبر/NOUN/0 کن/VERB/0 الان/ADV/0 آماده/ADJ/0 می‌شوم/VERB/0
+بیست/DET/0 نفر/NOUN/0 در/PREP/0 کارگاه/NOUN/1 آموزشی/ADJ/1 امروز/ADV/0 شرکت/NOUN/0 کردند/VERB/0
+صد/DET/0 درصد/NOUN/1 ظرفیت/NOUN/1 سالن/NOUN/0 تکمیل/ADJ/0 شده/VERB/0 بود/VERB/0
+نصف/DET/0 راه/NOUN/0 را/CONJ/0 با/PREP/0 موفقیت/NOUN/0 پشت/NOUN/1 سر/NOUN/0 گذاشتیم/VERB/0
+چندین/DET/0 بار/NOUN/0 با/PREP/0 دفتر/NOUN/1 مرکزی/ADJ/0 تماس/NOUN/0 گرفتم/VERB/0 اما/CONJ/0 کسی/PRON/0 پاسخ/NOUN/0 نداد/VERB/0
+اولین/ADJ/1 روز/NOUN/1 بهار/NOUN/0 همیشه/ADV/0 حال/NOUN/0 و/CONJ/0 هوای/NOUN/1 خاصی/ADJ/0 دارد/VERB/0
+آخرین/ADJ/1 نسخه/NOUN/1 برنامه/NOUN/0 بدون/PREP/0 هیچ/DET/0 خطایی/NOUN/0 اجرا/NOUN/0 شد/VERB/0
+بهترین/ADJ/1 راه/NOUN/1 حل/NOUN/1 این/DET/0 مشکل/NOUN/0 گفت‌وگوی/NOUN/1 مستقیم/ADJ/0 است/VERB/0
+بیشترین/ADJ/1 میزان/NOUN/1 بارندگی/NOUN/0 در/PREP/0 استان/NOUN/1 گیلان/NOUN/0 ثبت/NOUN/0 شد/VERB/0
+کمترین/ADJ/1 دمای/NOUN/1 هوا/NOUN/0 در/PREP/0 شهر/NOUN/1 اردبیل/NOUN/0 گزارش/NOUN/0 شد/VERB/0
+دومین/ADJ/1 همایش/NOUN/1 ملی/ADJ/1 هوش/NOUN/1 مصنوعی/ADJ/0 در/PREP/0 تهران/NOUN/0 برگزار/ADJ/0 شد/VERB/0
+سومین/ADJ/1 مرحله/NOUN/1 آزمون/NOUN/0 هفته/NOUN/1 آینده/ADJ/0 شروع/NOUN/0 می‌شود/VERB/0
+هزار/DET/0 سال/NOUN/0 پیش/ADV/0 دانشمندان/NOUN/1 ایرانی/ADJ/0 کتاب‌های/NOUN/1 ارزشمندی/ADJ/0 نوشتند/VERB/0
+ده/DET/0 کیلومتر/NOUN/0 تا/PREP/0 ورودی/NOUN/1 شهر/NOUN/0 باقی/ADJ/0 مانده/VERB/0 است/VERB/0
+وزن/NOUN/1 این/DET/0 بسته/NOUN/0 حدود/PREP/0 چهار/DET/0 کیلوگرم/NOUN/0 است/VERB/0
+مساحت/NOUN/1 این/DET/0 پارک/NOUN/0 بیش/ADV/0 از/PREP/0 پنجاه/DET/0 هکتار/NOUN/0 است/VERB/0
+ارتفاع/NOUN/1 این/DET/0 برج/NOUN/0 به/PREP/0 چهارصد/DET/0 متر/NOUN/0 می‌رسد/VERB/0
+دمای/NOUN/1 بدن/NOUN/1 بیمار/NOUN/0 به/PREP/0 حالت/NOUN/1 عادی/ADJ/0 بازگشت/VERB/0
+در/PREP/0 یک/DET/0 چشم/NOUN/0 به/PREP/0 هم/PRON/0 زدن/NOUN/0 همه/DET/0 چیز/NOUN/0 تغییر/NOUN/0 کرد/VERB/0
+دست/NOUN/0 به/PREP/0 دست/NOUN/0 هم/PRON/0 دادیم/VERB/0 تا/CONJ/0 کار/NOUN/0 را/CONJ/0 تمام/ADJ/0 کنیم/VERB/0
+از/PREP/0 دل/NOUN/0 و/CONJ/0 جان/NOUN/0 برای/PREP/0 پیشرفت/NOUN/1 کشور/NOUN/0 تلاش/NOUN/0 می‌کنیم/VERB/0
+گام/NOUN/0 به/PREP/0 گام/NOUN/0 به/PREP/0 سوی/PREP/0 هدف/NOUN/0 پیش/ADV/0 می‌رویم/VERB/0
+رو/NOUN/0 در/PREP/0 روی/NOUN/1 هم/PRON/0 نشستند/VERB/0 و/CONJ/0 صادقانه/ADV/0 صحبت/NOUN/0 کردند/VERB/0
+کم/ADJ/0 و/CONJ/0 بیش/ADV/0 همه/DET/0 مسائل/NOUN/0 در/PREP/0 جلسه/NOUN/0 حل/NOUN/0 شد/VERB/0
+شب/NOUN/0 و/CONJ/0 روز/NOUN/0 برای/PREP/0 تکمیل/NOUN/1 این/DET/0 پروژه/NOUN/0 زحمت/NOUN/0 کشیدند/VERB/0
+سر/NOUN/0 و/CONJ/0 صدای/NOUN/1 خیابان/NOUN/0 تا/PREP/0 نیمه‌شب/NOUN/0 ادامه/NOUN/0 داشت/VERB/0
+رفت/NOUN/0 و/CONJ/0 آمد/NOUN/1 خودروها/NOUN/0 در/PREP/0 جاده/NOUN/1 شمال/NOUN/0 بسیار/ADV/0 سنگین/ADJ/0 است/VERB/0
+خرید/NOUN/0 و/CONJ/0 فروش/NOUN/1 ارز/NOUN/0 در/PREP/0 صرافی‌های/NOUN/1 مجاز/ADJ/0 انجام/NOUN/0 می‌شود/VERB/0
+بحث/NOUN/0 و/CONJ/0 گفت‌وگو/NOUN/0 درباره/PREP/0 این/DET/0 لایحه/NOUN/0 ساعت‌ها/NOUN/0 طول/NOUN/0 کشید/VERB/0
+نقد/NOUN/0 و/CONJ/0 بررسی/NOUN/1 این/DET/0 فیلم/NOUN/0 در/PREP/0 مجله/NOUN/1 سینما/NOUN/0 چاپ/NOUN/0 شد/VERB/0
+تحقیق/NOUN/0 و/CONJ/0 توسعه/NOUN/0 پایه/NOUN/1 اصلی/ADJ/1 پیشرفت/NOUN/1 صنعت/NOUN/0 است/VERB/0
+کسب/NOUN/0 و/CONJ/0 کار/NOUN/1 آنلاین/ADJ/0 در/PREP/0 سال‌های/NOUN/1 اخیر/ADJ/0 رشد/NOUN/1 چشمگیری/ADJ/0 داشته/VERB/0 است/VERB/0
+سود/NOUN/0 و/CONJ/0 زیان/NOUN/1 شرکت/NOUN/0 در/PREP/0 پایان/NOUN/1 سال/NOUN/1 مالی/ADJ/0 محاسبه/NOUN/0 می‌شود/VERB/0
+عرضه/NOUN/0 و/CONJ/0 تقاضا/NOUN/0 قیمت/NOUN/1 کالا/NOUN/0 را/CONJ/0 در/PREP/0 بازار/NOUN/0 تعیین/NOUN/0 می‌کند/VERB/0
+امنیت/NOUN/0 و/CONJ/0 آرامش/NOUN/1 شهروندان/NOUN/0 اولویت/NOUN/1 اول/ADJ/1 پلیس/NOUN/0 است/VERB/0
+آب/NOUN/0 و/CONJ/0 هوای/NOUN/1 این/DET/0 منطقه/NOUN/0 در/PREP/0 تابستان/NOUN/0 بسیار/ADV/0 خنک/ADJ/0 است/VERB/0
+آداب/NOUN/0 و/CONJ/0 رسوم/NOUN/1 محلی/ADJ/0 بخشی/NOUN/0 از/PREP/0 هویت/NOUN/1 فرهنگی/ADJ/0 ما/PRON/0 است/VERB/0
+دانش/NOUN/0 و/CONJ/0 تجربه/NOUN/1 متخصصان/NOUN/0 راهگشای/NOUN/1 مشکلات/NOUN/1 فنی/ADJ/0 است/VERB/0
+# --- More News, Colloquial & Real-World Sentences ---
+بانک/NOUN/1 جهانی/ADJ/0 پیش‌بینی/NOUN/1 خود/PRON/0 از/PREP/0 رشد/NOUN/1 اقتصاد/NOUN/1 جهان/NOUN/0 را/CONJ/0 اصلاح/NOUN/0 کرد/VERB/0
+وزیر/NOUN/1 نفت/NOUN/0 از/PREP/0 کشف/NOUN/1 میدان/NOUN/1 گازی/ADJ/1 جدیدی/ADJ/0 در/PREP/0 جنوب/NOUN/1 کشور/NOUN/0 خبر/NOUN/0 داد/VERB/0
+شرکت/NOUN/1 راه‌آهن/NOUN/0 فروش/NOUN/1 بلیت/NOUN/1 قطارهای/NOUN/1 نوروزی/ADJ/0 را/CONJ/0 آغاز/NOUN/0 کرد/VERB/0
+مسافران/NOUN/1 مترو/NOUN/0 خواستار/ADJ/1 کاهش/NOUN/1 فاصله/NOUN/1 حرکت/NOUN/1 قطارها/NOUN/0 شدند/VERB/0
+شهردار/NOUN/1 شیراز/NOUN/0 از/PREP/0 افتتاح/NOUN/1 بوستان/NOUN/1 بزرگ/ADJ/1 کوهستانی/ADJ/0 خبر/NOUN/0 داد/VERB/0
+سازمان/NOUN/1 آتش‌نشانی/NOUN/0 نکات/NOUN/1 ایمنی/ADJ/1 استفاده/NOUN/0 از/PREP/0 بخاری/NOUN/1 گازی/ADJ/0 را/CONJ/0 یادآوری/NOUN/0 کرد/VERB/0
+هلال/NOUN/1 احمر/ADJ/0 چادرهای/NOUN/1 امدادی/ADJ/0 را/CONJ/0 در/PREP/0 مناطق/NOUN/1 زلزله‌زده/ADJ/0 برپا/ADJ/0 کرد/VERB/0
+دانشگاه/NOUN/1 علوم/NOUN/1 پزشکی/ADJ/1 تهران/NOUN/0 همایش/NOUN/1 سالانه/ADJ/1 پژوهشگران/NOUN/0 را/CONJ/0 میزبانی/NOUN/0 کرد/VERB/0
+وزارت/NOUN/1 ورزش/NOUN/0 از/PREP/0 مدال‌آوران/NOUN/1 بازی‌های/NOUN/1 آسیایی/ADJ/0 تجلیل/NOUN/0 کرد/VERB/0
+سرمربی/NOUN/1 تیم/NOUN/1 ملی/ADJ/0 فهرست/NOUN/1 نهایی/ADJ/1 بازیکنان/NOUN/1 دعوت‌شده/ADJ/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
+تیم/NOUN/1 استقلال/NOUN/0 و/CONJ/0 تیم/NOUN/1 پرسپولیس/NOUN/0 در/PREP/0 هفته/NOUN/1 بیستم/ADJ/0 به/PREP/0 مصاف/NOUN/1 هم/PRON/0 می‌روند/VERB/0
+تیم/NOUN/1 سپاهان/NOUN/0 اصفهان/NOUN/0 در/PREP/0 خانه/NOUN/0 به/PREP/0 پیروزی/NOUN/1 پرگلی/ADJ/0 دست/NOUN/0 یافت/VERB/0
+تیم/NOUN/1 تراکتور/NOUN/1 تبریز/NOUN/0 با/PREP/0 حمایت/NOUN/1 هوادارانش/NOUN/0 سه/DET/0 امتیاز/NOUN/1 بازی/NOUN/0 را/CONJ/0 گرفت/VERB/0
+باشگاه/NOUN/1 فرهنگی/ADJ/1 ورزشی/ADJ/0 قرارداد/NOUN/1 سرمربی/NOUN/1 خود/PRON/0 را/CONJ/0 تمدید/NOUN/0 کرد/VERB/0
+سازمان/NOUN/1 لیگ/NOUN/0 ساعت/NOUN/1 شروع/NOUN/1 مسابقات/NOUN/1 هفته/NOUN/1 آینده/ADJ/0 را/CONJ/0 تغییر/NOUN/0 داد/VERB/0
+رئیس/NOUN/1 فدراسیون/NOUN/1 کشتی/NOUN/0 از/PREP/0 حمایت/NOUN/1 دولت/NOUN/0 قدردانی/NOUN/0 کرد/VERB/0
+وزیر/NOUN/1 میراث/NOUN/1 فرهنگی/ADJ/0 بر/PREP/0 مرمت/NOUN/1 بناهای/NOUN/1 تاریخی/ADJ/0 تاکید/NOUN/0 کرد/VERB/0
+سازمان/NOUN/1 حفاظت/NOUN/1 محیط/NOUN/1 زیست/NOUN/0 کیفیت/NOUN/1 هوای/NOUN/1 پایتخت/NOUN/0 را/CONJ/0 ناسالم/ADJ/0 اعلام/NOUN/0 کرد/VERB/0
+پژوهشگران/NOUN/1 حوزه/NOUN/1 انرژی/NOUN/0 به/PREP/0 روش/NOUN/1 تازه‌ای/ADJ/0 برای/PREP/0 ذخیره/NOUN/1 برق/NOUN/0 دست/NOUN/0 یافتند/VERB/0
+استارتاپ‌های/NOUN/1 ایرانی/ADJ/0 در/PREP/0 نمایشگاه/NOUN/1 فناوری/NOUN/1 دبی/NOUN/0 حضور/NOUN/1 فعالی/ADJ/0 داشتند/VERB/0
+اپراتورهای/NOUN/1 تلفن/NOUN/1 همراه/ADJ/0 پوشش/NOUN/1 نسل/NOUN/1 پنجم/ADJ/0 را/CONJ/0 گسترش/NOUN/0 دادند/VERB/0
+کارشناسان/NOUN/1 امنیت/NOUN/1 سایبری/ADJ/0 استفاده/NOUN/0 از/PREP/0 گذرواژه‌های/NOUN/1 قوی/ADJ/0 را/CONJ/0 توصیه/NOUN/0 می‌کنند/VERB/0
+فروشگاه/NOUN/1 کتاب/NOUN/0 تخفیف/NOUN/1 ویژه‌ای/ADJ/0 برای/PREP/0 دانشجویان/NOUN/0 در/PREP/0 نظر/NOUN/0 گرفته/VERB/0 است/VERB/0
+ناشران/NOUN/1 داخلی/ADJ/0 از/PREP/0 گرانی/NOUN/1 کاغذ/NOUN/0 و/CONJ/0 هزینه/NOUN/1 چاپ/NOUN/0 گلایه/NOUN/0 دارند/VERB/0
+مترجم/NOUN/1 توانمند/ADJ/0 این/DET/0 رمان/NOUN/1 مشهور/ADJ/0 را/CONJ/0 به/PREP/0 فارسی/NOUN/0 برگرداند/VERB/0
+جشنواره/NOUN/1 فیلم/NOUN/1 فجر/NOUN/0 هر/DET/0 سال/NOUN/0 در/PREP/0 بهمن/NOUN/1 ماه/NOUN/0 برگزار/ADJ/0 می‌شود/VERB/0
+مستند/NOUN/1 حیات/NOUN/1 وحش/NOUN/1 ایران/NOUN/0 برنده/NOUN/1 جایزه/NOUN/1 بین‌المللی/ADJ/0 شد/VERB/0
+انیمیشن/NOUN/1 جدید/ADJ/1 ایرانی/ADJ/0 در/PREP/0 سینماهای/NOUN/1 سراسر/NOUN/1 کشور/NOUN/0 اکران/NOUN/0 شد/VERB/0
+نوازنده/NOUN/1 تار/NOUN/0 قطعه/NOUN/1 بسیار/ADV/0 دلنشینی/ADJ/0 در/PREP/0 دستگاه/NOUN/1 همایون/NOUN/0 اجرا/NOUN/0 کرد/VERB/0
+گروه/NOUN/1 موسیقی/NOUN/1 محلی/ADJ/1 خراسان/NOUN/0 مورد/PREP/0 تشویق/NOUN/1 حاضران/NOUN/0 قرار/NOUN/0 گرفت/VERB/0
+صنایع/NOUN/1 دستی/ADJ/1 کرمان/NOUN/0 از/PREP/0 ظرافت/NOUN/0 و/CONJ/0 زیبایی/NOUN/1 خاصی/ADJ/0 برخوردار/ADJ/0 است/VERB/0
+قالی/NOUN/1 کاشان/NOUN/0 با/PREP/0 نقش/NOUN/0 و/CONJ/0 نگار/NOUN/1 اصیل/ADJ/0 شهرت/NOUN/1 فراوانی/ADJ/0 دارد/VERB/0
+سفالگری/NOUN/1 لالجین/NOUN/0 یکی/PRON/0 از/PREP/0 هنرهای/NOUN/1 دیرینه/ADJ/1 استان/NOUN/1 همدان/NOUN/0 است/VERB/0
+میناکاری/NOUN/1 اصفهان/NOUN/0 با/PREP/0 رنگ/NOUN/1 لاجوردی/ADJ/1 چشم/NOUN/1 هر/DET/0 بیننده‌ای/NOUN/0 را/CONJ/0 خیره/ADJ/0 می‌کند/VERB/0
+چشمان/NOUN/1 خسته/ADJ/1 او/PRON/0 پس/PREP/0 از/PREP/0 ساعت‌ها/NOUN/0 مطالعه/NOUN/0 بسته/ADJ/0 شد/VERB/0
+دست‌های/NOUN/1 گرم/ADJ/1 مادر/NOUN/0 آرامش/NOUN/1 عمیقی/ADJ/0 به/PREP/0 کودک/NOUN/0 می‌داد/VERB/0
+صدای/NOUN/1 خنده/NOUN/1 بچه‌ها/NOUN/0 در/PREP/0 کوچه/NOUN/0 می‌پیچید/VERB/0
+بوی/NOUN/1 نان/NOUN/1 تازه/ADJ/0 کل/DET/0 خیابان/NOUN/0 را/CONJ/0 پر/ADJ/0 کرده/VERB/0 بود/VERB/0
+طعم/NOUN/1 شیرین/ADJ/1 هندوانه/NOUN/1 خنک/ADJ/0 در/PREP/0 گرمای/NOUN/1 تابستان/NOUN/0 می‌چسبد/VERB/0
+نور/NOUN/1 ملایم/ADJ/1 آفتاب/NOUN/1 پاییزی/ADJ/0 روی/PREP/0 برگ‌های/NOUN/1 زرد/ADJ/0 می‌تابید/VERB/0
+باد/NOUN/1 خنک/ADJ/1 شامگاهی/ADJ/0 گرمای/NOUN/1 روز/NOUN/0 را/CONJ/0 از/PREP/0 بین/NOUN/0 برد/VERB/0
+سایه/NOUN/1 بلند/ADJ/1 درخت/NOUN/1 چنار/NOUN/0 روی/PREP/0 حیاط/NOUN/0 افتاده/VERB/0 بود/VERB/0
+کلید/NOUN/1 موفقیت/NOUN/0 در/PREP/0 پشتکار/NOUN/0 و/CONJ/0 صبوری/NOUN/0 نهفته/ADJ/0 است/VERB/0
+پاسخ/NOUN/1 این/DET/0 معما/NOUN/0 ساده‌تر/ADJ/0 از/PREP/0 آن/PRON/0 بود/VERB/0 که/CONJ/0 تصور/NOUN/0 می‌کردیم/VERB/0
+اگر/CONJ/0 سوالی/NOUN/0 دارید/VERB/0 می‌توانید/VERB/0 در/PREP/0 پایان/NOUN/1 جلسه/NOUN/0 مطرح/ADJ/0 کنید/VERB/0
+خیلی/ADV/0 ممنون/ADJ/0 که/CONJ/0 وقت/NOUN/1 ارزشمند/ADJ/1 خود/PRON/0 را/CONJ/0 در/PREP/0 اختیار/NOUN/1 ما/PRON/0 گذاشتید/VERB/0
+امیدوارم/ADJ/0 به/PREP/0 زودی/NOUN/0 دوباره/ADV/0 یکدیگر/PRON/0 را/CONJ/0 ببینیم/VERB/0
+خوشحالم/ADJ/0 که/CONJ/0 همه/DET/0 کارها/NOUN/0 طبق/PREP/0 برنامه/NOUN/0 پیش/ADV/0 رفت/VERB/0
+فکر/NOUN/0 می‌کنم/VERB/0 این/DET/0 بهترین/ADJ/1 تصمیمی/NOUN/0 است/VERB/0 که/CONJ/0 می‌توانستیم/VERB/0 بگیریم/VERB/0
+به/PREP/0 نظرم/NOUN/0 کیفیت/NOUN/1 صدای/NOUN/1 این/DET/0 مدل/NOUN/0 خیلی/ADV/0 طبیعی‌تر/ADJ/0 شده/VERB/0 است/VERB/0
+این/DET/0 جمله/NOUN/0 را/CONJ/0 با/PREP/0 لحن/NOUN/1 طبیعی/ADJ/0 و/CONJ/0 تلفظ/NOUN/1 دقیق/ADJ/0 بخوان/VERB/0
+تلفظ/NOUN/1 درست/ADJ/1 کسره/NOUN/1 اضافه/NOUN/0 مهم‌ترین/ADJ/1 چالش/NOUN/1 گفتار/NOUN/1 فارسی/ADJ/0 است/VERB/0
+تشخیص/NOUN/1 هم‌نگاره‌ها/NOUN/0 بدون/PREP/0 درک/NOUN/1 بافت/NOUN/1 جمله/NOUN/0 امکان‌پذیر/ADJ/0 نیست/VERB/0
+داده‌های/NOUN/1 آموزشی/ADJ/1 متنوع/ADJ/0 دقت/NOUN/1 مدل/NOUN/0 را/CONJ/0 به/PREP/0 شکل/NOUN/1 محسوسی/ADJ/0 بالا/ADV/0 می‌برد/VERB/0
+این/DET/0 ابزار/NOUN/1 سبک/ADJ/0 حتی/CONJ/0 روی/PREP/0 گوشی‌های/NOUN/1 قدیمی/ADJ/0 هم/CONJ/0 روان/ADV/0 کار/NOUN/0 می‌کند/VERB/0
+ممنون/ADJ/0 از/PREP/0 زحمات/NOUN/1 همه/DET/0 دوستانی/NOUN/0 که/CONJ/0 در/PREP/0 این/DET/0 مسیر/NOUN/0 همراهی/NOUN/0 کردند/VERB/0
+تست/NOUN/1 نهایی/ADJ/1 سامانه/NOUN/0 با/PREP/0 موفقیت/NOUN/1 صددرصدی/ADJ/0 انجام/NOUN/0 شد/VERB/0
+موفقیت/NOUN/1 این/DET/0 پروژه/NOUN/0 نتیجه/NOUN/1 ماه‌ها/NOUN/0 تلاش/NOUN/1 مداوم/ADJ/0 است/VERB/0
+آینده/NOUN/1 پردازش/NOUN/1 زبان/NOUN/1 فارسی/ADJ/0 بسیار/ADV/0 روشن/ADJ/0 به/PREP/0 نظر/NOUN/0 می‌رسد/VERB/0
+# --- Institutions, News Chains & Global Affairs ---
+دادستان/NOUN/1 کل/NOUN/1 کشور/NOUN/0 بر/PREP/0 برخورد/NOUN/1 قاطع/ADJ/0 با/PREP/0 مفسدان/NOUN/1 اقتصادی/ADJ/0 تاکید/NOUN/0 کرد/VERB/0
+مرکز/NOUN/1 آمار/NOUN/1 ایران/NOUN/0 نرخ/NOUN/1 تورم/NOUN/1 سالانه/ADJ/0 را/CONJ/0 منتشر/ADJ/0 کرد/VERB/0
+سازمان/NOUN/1 نظام/NOUN/1 پزشکی/ADJ/0 دستورالعمل/NOUN/1 تازه‌ای/ADJ/0 برای/PREP/0 کلینیک‌ها/NOUN/0 ابلاغ/NOUN/0 کرد/VERB/0
+کمیته/NOUN/1 ملی/ADJ/1 المپیک/NOUN/0 بودجه/NOUN/1 تیم‌های/NOUN/1 اعزامی/ADJ/0 را/CONJ/0 تصویب/NOUN/0 کرد/VERB/0
+سخنگوی/NOUN/1 وزارت/NOUN/1 امور/NOUN/1 خارجه/ADJ/1 آمریکا/NOUN/0 به/PREP/0 پرسش‌های/NOUN/1 خبرنگاران/NOUN/0 پاسخ/NOUN/0 داد/VERB/0
+معاون/NOUN/1 وزیر/NOUN/1 امور/NOUN/1 خارجه/ADJ/0 برای/PREP/0 رایزنی/NOUN/1 سیاسی/ADJ/0 عازم/ADJ/1 پکن/NOUN/0 شد/VERB/0
+رئیس/NOUN/1 سازمان/NOUN/1 هواشناسی/NOUN/1 کشور/NOUN/0 درباره/PREP/0 موج/NOUN/1 سرمای/NOUN/1 جدید/ADJ/0 هشدار/NOUN/0 داد/VERB/0
+پلیس/NOUN/1 فتا/NOUN/0 از/PREP/0 شهروندان/NOUN/0 خواست/VERB/0 لینک‌های/NOUN/1 ناشناس/ADJ/0 را/CONJ/0 باز/ADJ/0 نکنند/VERB/0
+انجمن/NOUN/1 صنفی/ADJ/1 کارگران/NOUN/0 خواستار/ADJ/1 افزایش/NOUN/1 حداقل/NOUN/1 دستمزد/NOUN/0 شد/VERB/0
+شورای/NOUN/1 عالی/ADJ/1 امنیت/NOUN/1 ملی/ADJ/0 تحولات/NOUN/1 اخیر/ADJ/1 منطقه/NOUN/0 را/CONJ/0 بررسی/NOUN/0 کرد/VERB/0
+وزارت/NOUN/1 صمت/NOUN/0 فهرست/NOUN/1 جدید/ADJ/1 خودروهای/NOUN/1 وارداتی/ADJ/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
+سازمان/NOUN/1 ثبت/NOUN/1 اسناد/NOUN/0 سامانه/NOUN/1 جدید/ADJ/1 استعلام/NOUN/1 آنلاین/ADJ/0 را/CONJ/0 راه‌اندازی/NOUN/0 کرد/VERB/0
+بانک/NOUN/1 توسعه/NOUN/1 صادرات/NOUN/0 تسهیلات/NOUN/1 ارزی/ADJ/0 به/PREP/0 صادرکنندگان/NOUN/1 نمونه/NOUN/0 اعطا/NOUN/0 کرد/VERB/0
+رئیس/NOUN/1 دیوان/NOUN/1 عالی/ADJ/1 کشور/NOUN/0 از/PREP/0 مجتمع/NOUN/1 قضایی/ADJ/1 تهران/NOUN/0 بازدید/NOUN/0 کرد/VERB/0
+وزارت/NOUN/1 جهاد/NOUN/1 کشاورزی/ADJ/0 قیمت/NOUN/1 خرید/NOUN/1 تضمینی/ADJ/1 گندم/NOUN/0 را/CONJ/0 تعیین/NOUN/0 کرد/VERB/0
+سازمان/NOUN/1 حمایت/NOUN/0 از/PREP/0 مصرف‌کنندگان/NOUN/0 بر/PREP/0 قیمت/NOUN/1 کالاها/NOUN/0 نظارت/NOUN/0 می‌کند/VERB/0
+رئیس/NOUN/1 کل/NOUN/1 بانک/NOUN/1 مرکزی/ADJ/0 از/PREP/0 ثبات/NOUN/1 نسبی/ADJ/1 بازار/NOUN/1 ارز/NOUN/0 خبر/NOUN/0 داد/VERB/0
+کمیسیون/NOUN/1 اقتصادی/ADJ/1 مجلس/NOUN/0 طرح/NOUN/1 مالیات/NOUN/0 بر/PREP/0 عایدی/NOUN/1 سرمایه/NOUN/0 را/CONJ/0 بررسی/NOUN/0 کرد/VERB/0
+وزارت/NOUN/1 علوم/NOUN/0 تقویم/NOUN/1 آموزشی/ADJ/1 سال/NOUN/1 تحصیلی/ADJ/1 جدید/ADJ/0 را/CONJ/0 منتشر/ADJ/0 کرد/VERB/0
+سازمان/NOUN/1 سنجش/NOUN/0 زمان/NOUN/1 دریافت/NOUN/1 کارت/NOUN/1 ورود/NOUN/0 به/PREP/0 جلسه/NOUN/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
+شورای/NOUN/1 شهر/NOUN/1 تهران/NOUN/0 لایحه/NOUN/1 عوارض/NOUN/1 شهری/ADJ/0 را/CONJ/0 تصویب/NOUN/0 کرد/VERB/0
+ستاد/NOUN/1 مدیریت/NOUN/1 بحران/NOUN/1 استان/NOUN/0 در/PREP/0 حالت/NOUN/1 آماده‌باش/NOUN/1 کامل/ADJ/0 قرار/NOUN/0 گرفت/VERB/0
+سازمان/NOUN/1 راهداری/NOUN/0 از/PREP/0 بازگشایی/NOUN/1 محورهای/NOUN/1 برف‌گیر/ADJ/1 شمال/NOUN/0 خبر/NOUN/0 داد/VERB/0
+اداره/NOUN/1 کل/NOUN/1 محیط/NOUN/1 زیست/NOUN/0 میزان/NOUN/1 ذرات/NOUN/1 معلق/ADJ/1 هوا/NOUN/0 را/CONJ/0 اندازه‌گیری/NOUN/0 کرد/VERB/0
+وزیر/NOUN/1 آموزش/NOUN/0 بر/PREP/0 هوشمندسازی/NOUN/1 کلاس‌های/NOUN/1 درس/NOUN/0 تاکید/NOUN/0 کرد/VERB/0
+سخنگوی/NOUN/1 کمیسیون/NOUN/1 انرژی/NOUN/0 جزئیات/NOUN/1 نشست/NOUN/1 امروز/ADV/0 را/CONJ/0 تشریح/NOUN/0 کرد/VERB/0
+رئیس/NOUN/1 اتاق/NOUN/1 اصناف/NOUN/0 از/PREP/0 ساماندهی/NOUN/1 واحدهای/NOUN/1 صنفی/ADJ/0 خبر/NOUN/0 داد/VERB/0
+نماینده/NOUN/1 ویژه/ADJ/1 سازمان/NOUN/1 ملل/NOUN/0 با/PREP/0 مقامات/NOUN/1 ارشد/ADJ/1 کشور/NOUN/0 گفت‌وگو/NOUN/0 کرد/VERB/0
+صندوق/NOUN/1 بین‌المللی/ADJ/1 پول/NOUN/0 گزارش/NOUN/1 فصلی/ADJ/1 خود/PRON/0 را/CONJ/0 درباره/PREP/0 تورم/NOUN/1 جهانی/ADJ/0 منتشر/ADJ/0 کرد/VERB/0
+آژانس/NOUN/1 بین‌المللی/ADJ/1 انرژی/NOUN/1 اتمی/ADJ/0 بیانیه/NOUN/1 کوتاهی/ADJ/0 صادر/ADJ/0 کرد/VERB/0
+دادگاه/NOUN/1 بین‌المللی/ADJ/1 لاهه/NOUN/0 جلسه/NOUN/1 رسیدگی/NOUN/0 به/PREP/0 این/DET/0 شکایت/NOUN/0 را/CONJ/0 آغاز/NOUN/0 کرد/VERB/0
+مجمع/NOUN/1 عمومی/ADJ/1 سازمان/NOUN/1 ملل/NOUN/0 قطعنامه/NOUN/1 جدیدی/ADJ/0 تصویب/NOUN/0 کرد/VERB/0
+رجب/NOUN/0 اردوغان/NOUN/0 در/PREP/0 آنکارا/NOUN/0 میزبان/NOUN/1 هیئت/NOUN/1 تجاری/ADJ/1 ایران/NOUN/0 بود/VERB/0
+جو/NOUN/0 بایدن/NOUN/0 لایحه/NOUN/1 جدید/ADJ/1 زیرساخت‌ها/NOUN/0 را/CONJ/0 امضا/NOUN/0 کرد/VERB/0
+آنگلا/NOUN/0 مرکل/NOUN/0 سال‌ها/NOUN/0 صدراعظم/NOUN/1 آلمان/NOUN/0 بود/VERB/0
+نارندرا/NOUN/0 مودی/NOUN/0 بر/PREP/0 گسترش/NOUN/1 روابط/NOUN/1 تجاری/ADJ/0 با/PREP/0 کشورهای/NOUN/1 منطقه/NOUN/0 تاکید/NOUN/0 کرد/VERB/0
+بنیامین/NOUN/0 نتانیاهو/NOUN/0 با/PREP/0 انتقاد/NOUN/1 گسترده/ADJ/1 رسانه‌ها/NOUN/0 روبه‌رو/ADJ/0 شد/VERB/0
+دولت/NOUN/1 فرانسه/NOUN/0 طرح/NOUN/1 اصلاح/NOUN/1 نظام/NOUN/1 بازنشستگی/NOUN/0 را/CONJ/0 اجرا/NOUN/0 کرد/VERB/0
+پارلمان/NOUN/1 اروپا/NOUN/0 قانون/NOUN/1 جامع/ADJ/1 نظارت/NOUN/0 بر/PREP/0 هوش/NOUN/1 مصنوعی/ADJ/0 را/CONJ/0 تصویب/NOUN/0 کرد/VERB/0
+وزیر/NOUN/1 دفاع/NOUN/1 بریتانیا/NOUN/0 در/PREP/0 کنفرانس/NOUN/1 امنیتی/ADJ/1 مونیخ/NOUN/0 شرکت/NOUN/0 کرد/VERB/0
+# --- Famous Names, Arts, Cinema & Science (Anti-Ezafe Proper Names) ---
+جلال/NOUN/0 آل‌احمد/NOUN/0 نویسنده/NOUN/1 تاثیرگذار/ADJ/1 ادبیات/NOUN/1 معاصر/ADJ/1 ایران/NOUN/0 بود/VERB/0
+صادق/NOUN/0 هدایت/NOUN/0 داستان‌های/NOUN/1 کوتاه/ADJ/1 متعددی/ADJ/0 نوشت/VERB/0
+فروغ/NOUN/0 فرخزاد/NOUN/0 یکی/PRON/0 از/PREP/0 مهم‌ترین/ADJ/1 شاعران/NOUN/1 شعر/NOUN/1 نو/ADJ/0 به/PREP/0 شمار/NOUN/0 می‌رود/VERB/0
+سهراب/NOUN/0 سپهری/NOUN/0 هم/CONJ/0 شاعر/NOUN/0 بود/VERB/0 و/CONJ/0 هم/CONJ/0 نقاش/NOUN/1 برجسته‌ای/ADJ/0 بود/VERB/0
+احمد/NOUN/0 شاملو/NOUN/0 آثار/NOUN/1 ماندگاری/ADJ/0 در/PREP/0 شعر/NOUN/0 و/CONJ/0 ترجمه/NOUN/0 بر/PREP/0 جا/NOUN/0 گذاشت/VERB/0
+نیما/NOUN/0 یوشیج/NOUN/0 بنیان‌گذار/NOUN/1 شعر/NOUN/1 نو/ADJ/1 فارسی/ADJ/0 شناخته/VERB/0 می‌شود/VERB/0
+پروین/NOUN/0 اعتصامی/NOUN/0 اشعار/NOUN/1 پندآموز/ADJ/1 فراوانی/ADJ/0 سرود/VERB/0
+سیمین/NOUN/0 دانشور/NOUN/0 رمان/NOUN/1 مشهور/ADJ/1 سووشون/NOUN/0 را/CONJ/0 نوشت/VERB/0
+عباس/NOUN/0 کیارستمی/NOUN/0 جایزه/NOUN/1 نخل/NOUN/1 طلای/NOUN/1 جشنواره/NOUN/1 کن/NOUN/0 را/CONJ/0 برد/VERB/0
+بهرام/NOUN/0 بیضایی/NOUN/0 پژوهشگر/NOUN/0 و/CONJ/0 نمایشنامه‌نویس/NOUN/1 بزرگ/ADJ/1 ایران/NOUN/0 است/VERB/0
+داریوش/NOUN/0 مهرجویی/NOUN/0 فیلم‌های/NOUN/1 ماندگاری/ADJ/0 در/PREP/0 سینمای/NOUN/1 ایران/NOUN/0 ساخت/VERB/0
+مجید/NOUN/0 مجیدی/NOUN/0 فیلم/NOUN/1 بچه‌های/NOUN/1 آسمان/NOUN/0 را/CONJ/0 کارگردانی/NOUN/0 کرد/VERB/0
+پرویز/NOUN/0 پرستویی/NOUN/0 بازی/NOUN/1 درخشانی/ADJ/0 در/PREP/0 آن/DET/0 فیلم/NOUN/0 ارائه/NOUN/0 داد/VERB/0
+لیلا/NOUN/0 حاتمی/NOUN/0 عضو/NOUN/1 هیئت/NOUN/1 داوران/NOUN/1 جشنواره/NOUN/0 شد/VERB/0
+شهاب/NOUN/0 حسینی/NOUN/0 جایزه/NOUN/1 بهترین/ADJ/1 بازیگر/NOUN/1 مرد/NOUN/0 را/CONJ/0 کسب/NOUN/0 کرد/VERB/0
+همایون/NOUN/0 شجریان/NOUN/0 کنسرت/NOUN/1 بزرگی/ADJ/0 در/PREP/0 فضای/NOUN/1 باز/ADJ/0 اجرا/NOUN/0 کرد/VERB/0
+کیهان/NOUN/0 کلهر/NOUN/0 نوازنده/NOUN/1 چیره‌دست/ADJ/1 کمانچه/NOUN/0 در/PREP/0 سطح/NOUN/1 جهانی/ADJ/0 است/VERB/0
+حسین/NOUN/0 علیزاده/NOUN/0 قطعات/NOUN/1 ارزشمندی/ADJ/0 برای/PREP/0 تار/NOUN/0 و/CONJ/0 سه‌تار/NOUN/0 ساخته/VERB/0 است/VERB/0
+مریم/NOUN/0 میرزاخانی/NOUN/0 نخستین/ADJ/1 زن/NOUN/1 برنده/NOUN/1 مدال/NOUN/1 فیلدز/NOUN/0 در/PREP/0 ریاضیات/NOUN/0 بود/VERB/0
+محمود/NOUN/0 حسابی/NOUN/0 نقش/NOUN/1 مهمی/ADJ/0 در/PREP/0 تاسیس/NOUN/1 دانشگاه/NOUN/1 تهران/NOUN/0 داشت/VERB/0
+فیروز/NOUN/0 نادری/NOUN/0 سال‌ها/NOUN/0 در/PREP/0 سازمان/NOUN/1 فضایی/ADJ/1 <EN>/NOUN/0 مدیریت/NOUN/0 کرد/VERB/0
+علی/NOUN/0 دایی/NOUN/0 رکورد/NOUN/1 گل‌های/NOUN/1 ملی/ADJ/0 را/CONJ/0 سال‌ها/NOUN/0 در/PREP/0 اختیار/NOUN/0 داشت/VERB/0
+حسن/NOUN/0 یزدانی/NOUN/0 مدال/NOUN/1 طلای/NOUN/1 مسابقات/NOUN/1 جهانی/ADJ/1 کشتی/NOUN/0 را/CONJ/0 به/PREP/0 دست/NOUN/0 آورد/VERB/0
+غلامرضا/NOUN/0 تختی/NOUN/0 نماد/NOUN/1 پهلوانی/NOUN/0 و/CONJ/0 جوانمردی/NOUN/0 در/PREP/0 ورزش/NOUN/1 ایران/NOUN/0 است/VERB/0
+کریم/NOUN/0 باقری/NOUN/0 در/PREP/0 نشست/NOUN/1 خبری/ADJ/1 پیش/PREP/0 از/PREP/0 بازی/NOUN/0 شرکت/NOUN/0 کرد/VERB/0
+امیر/NOUN/0 قلعه‌نویی/NOUN/0 ترکیب/NOUN/1 اصلی/ADJ/1 تیم/NOUN/1 ملی/ADJ/0 را/CONJ/0 اعلام/NOUN/0 کرد/VERB/0
+تیم/NOUN/0 کوک/NOUN/0 از/PREP/0 نسل/NOUN/1 جدید/ADJ/1 گوشی‌های/NOUN/1 هوشمند/ADJ/0 رونمایی/NOUN/0 کرد/VERB/0
+ساتیا/NOUN/0 نادلا/NOUN/0 بر/PREP/0 توسعه/NOUN/1 زیرساخت‌های/NOUN/1 ابری/ADJ/0 تاکید/NOUN/0 کرد/VERB/0
+سم/NOUN/0 آلتمن/NOUN/0 درباره/PREP/0 آینده/NOUN/1 مدل‌های/NOUN/1 زبانی/ADJ/0 صحبت/NOUN/0 کرد/VERB/0
+جنسن/NOUN/0 هوانگ/NOUN/0 تراشه/NOUN/1 جدید/ADJ/1 هوش/NOUN/1 مصنوعی/ADJ/0 را/CONJ/0 معرفی/NOUN/0 کرد/VERB/0
+ابن/NOUN/1 سینا/NOUN/0 کتاب/NOUN/1 قانون/NOUN/0 در/PREP/0 طب/NOUN/0 را/CONJ/0 تالیف/NOUN/0 کرد/VERB/0
+ابوریحان/NOUN/0 بیرونی/NOUN/0 اندازه‌گیری/NOUN/1 دقیقی/ADJ/0 از/PREP/0 شعاع/NOUN/1 زمین/NOUN/0 انجام/NOUN/0 داد/VERB/0
+محمد/NOUN/0 خوارزمی/NOUN/0 پایه/NOUN/1 علم/NOUN/1 جبر/NOUN/0 و/CONJ/0 الگوریتم/NOUN/0 را/CONJ/0 بنا/NOUN/0 نهاد/VERB/0
+زکریای/NOUN/1 رازی/NOUN/0 کاشف/NOUN/1 الکل/NOUN/0 و/CONJ/0 اسید/NOUN/1 سولفوریک/NOUN/0 بود/VERB/0
+خواجه/NOUN/0 نصیرالدین/NOUN/0 طوسی/NOUN/0 رصدخانه/NOUN/1 مراغه/NOUN/0 را/CONJ/0 بنا/NOUN/0 کرد/VERB/0
+# --- Tech, Software Engineering & Bilingual <EN> ---
+تیم/NOUN/1 توسعه/NOUN/0 کد/NOUN/1 پروژه/NOUN/0 را/CONJ/0 روی/PREP/0 <EN>/NOUN/0 بررسی/NOUN/0 کرد/VERB/0
+برنامه‌نویس/NOUN/0 باگ/NOUN/1 اصلی/ADJ/1 فایل/NOUN/1 <EN>/NOUN/0 را/CONJ/0 در/PREP/0 چند/DET/0 دقیقه/NOUN/0 برطرف/ADJ/0 کرد/VERB/0
+اجرای/NOUN/1 مدل/NOUN/1 صوتی/ADJ/0 روی/PREP/0 پردازنده/NOUN/1 <EN>/NOUN/0 بسیار/ADV/0 روان/ADJ/0 است/VERB/0
+مستندات/NOUN/1 فنی/ADJ/1 کتابخانه/NOUN/1 <EN>/NOUN/0 به/PREP/0 دو/DET/0 زبان/NOUN/1 فارسی/ADJ/0 و/CONJ/0 انگلیسی/ADJ/0 نوشته/VERB/0 شده/VERB/0 است/VERB/0
+حجم/NOUN/1 حافظه/NOUN/1 مصرفی/ADJ/1 برنامه/NOUN/0 هنگام/NOUN/1 اجرا/NOUN/0 کمتر/ADJ/0 از/PREP/0 پنجاه/DET/0 مگابایت/NOUN/0 است/VERB/0
+تست‌های/NOUN/1 خودکار/ADJ/1 <EN>/NOUN/0 پس/PREP/0 از/PREP/0 هر/DET/0 تغییر/NOUN/0 در/PREP/0 کد/NOUN/0 اجرا/NOUN/0 می‌شوند/VERB/0
+پروتکل/NOUN/1 امنیتی/ADJ/1 <EN>/NOUN/0 از/PREP/0 شنود/NOUN/1 اطلاعات/NOUN/1 شبکه/NOUN/0 جلوگیری/NOUN/0 می‌کند/VERB/0
+برای/PREP/0 نصب/NOUN/1 این/DET/0 ابزار/NOUN/0 روی/PREP/0 <EN>/NOUN/0 فقط/ADV/0 یک/DET/0 دستور/NOUN/0 کافی/ADJ/0 است/VERB/0
+سرور/NOUN/1 اصلی/ADJ/0 به/PREP/0 دلیل/NOUN/1 ترافیک/NOUN/1 زیاد/ADJ/0 برای/PREP/0 چند/DET/0 دقیقه/NOUN/0 از/PREP/0 دسترس/NOUN/0 خارج/ADJ/0 شد/VERB/0
+مهندسان/NOUN/1 نرم‌افزار/NOUN/0 معماری/NOUN/1 سیستم/NOUN/0 را/CONJ/0 بهینه‌سازی/NOUN/0 کردند/VERB/0
+الگوریتم/NOUN/1 جست‌وجوی/NOUN/1 دودویی/ADJ/0 زمان/NOUN/1 یافتن/NOUN/1 واژه‌ها/NOUN/0 را/CONJ/0 به/PREP/0 حداقل/NOUN/0 می‌رساند/VERB/0
+فشرده‌سازی/NOUN/1 وزن‌های/NOUN/1 مدل/NOUN/0 به/PREP/0 قالب/NOUN/1 هشت‌بیتی/ADJ/0 سرعت/NOUN/1 پردازش/NOUN/0 را/CONJ/0 چند/DET/0 برابر/NOUN/0 می‌کند/VERB/0
+تبدیل/NOUN/1 حروف/NOUN/0 به/PREP/0 واج/NOUN/0 اولین/ADJ/1 مرحله/NOUN/1 در/PREP/0 سنتز/NOUN/1 گفتار/NOUN/1 طبیعی/ADJ/0 است/VERB/0
+این/DET/0 موتور/NOUN/1 مستقل/ADJ/0 هیچ/DET/0 نیازی/NOUN/0 به/PREP/0 <EN>/NOUN/0 یا/CONJ/0 کتابخانه‌های/NOUN/1 سنگین/ADJ/0 ندارد/VERB/0
+فایل/NOUN/1 صوتی/ADJ/1 خروجی/ADJ/0 با/PREP/0 فرمت/NOUN/1 <EN>/NOUN/0 و/CONJ/0 کیفیت/NOUN/1 بالا/ADJ/0 ذخیره/NOUN/0 می‌شود/VERB/0
+کاربر/NOUN/0 می‌تواند/VERB/0 متن/NOUN/1 طولانی/ADJ/0 را/CONJ/0 از/PREP/0 طریق/NOUN/1 ورودی/NOUN/1 استاندارد/ADJ/0 به/PREP/0 برنامه/NOUN/0 بدهد/VERB/0
+پشتیبانی/NOUN/0 از/PREP/0 <EN>/NOUN/0 باعث/NOUN/1 سهولت/NOUN/1 ادغام/NOUN/0 در/PREP/0 پروژه‌های/NOUN/1 موبایل/NOUN/0 می‌شود/VERB/0
+سرعت/NOUN/1 پاسخ‌دهی/NOUN/1 سامانه/NOUN/0 در/PREP/0 آزمایش‌های/NOUN/1 میدانی/ADJ/0 عالی/ADJ/0 بود/VERB/0
+کد/NOUN/1 تمیز/ADJ/0 و/CONJ/0 خوانا/ADJ/0 نگهداری/NOUN/1 بلندمدت/ADJ/1 نرم‌افزار/NOUN/0 را/CONJ/0 آسان‌تر/ADJ/0 می‌کند/VERB/0
+نسخه/NOUN/1 سبک/ADJ/1 این/DET/0 مدل/NOUN/0 حتی/CONJ/0 روی/PREP/0 سخت‌افزارهای/NOUN/1 ضعیف/ADJ/0 هم/CONJ/0 سریع/ADV/0 کار/NOUN/0 می‌کند/VERB/0
+خطای/NOUN/1 شبکه/NOUN/0 باعث/NOUN/1 قطع/NOUN/1 موقت/ADJ/1 ارتباط/NOUN/0 با/PREP/0 سرور/NOUN/0 شد/VERB/0
+طراحی/NOUN/1 ماژولار/ADJ/0 امکان/NOUN/1 جایگزینی/NOUN/1 آسان/ADJ/1 هر/DET/0 بخش/NOUN/0 را/CONJ/0 فراهم/ADJ/0 می‌کند/VERB/0
+بانک/NOUN/1 اطلاعاتی/ADJ/1 واژگان/NOUN/0 بیش/ADV/0 از/PREP/0 چهل/DET/0 هزار/DET/0 مدخل/NOUN/1 معتبر/ADJ/0 دارد/VERB/0
+پردازش/NOUN/1 موازی/ADJ/0 روی/PREP/0 چند/DET/0 هسته/NOUN/1 پردازنده/NOUN/0 زمان/NOUN/1 آموزش/NOUN/0 را/CONJ/0 کاهش/NOUN/0 داد/VERB/0
+توزیع/NOUN/1 جدید/ADJ/1 <EN>/NOUN/0 با/PREP/0 هسته/NOUN/1 به‌روزشده/ADJ/0 منتشر/ADJ/0 شد/VERB/0
+توسعه‌دهنده/NOUN/0 تغییرات/NOUN/1 جدید/ADJ/0 را/CONJ/0 در/PREP/0 شاخه/NOUN/1 اصلی/ADJ/1 مخزن/NOUN/0 ثبت/NOUN/0 کرد/VERB/0
+امنیت/NOUN/1 حساب/NOUN/1 کاربری/ADJ/0 با/PREP/0 تایید/NOUN/1 دومرحله‌ای/ADJ/0 بسیار/ADV/0 بالاتر/ADJ/0 می‌رود/VERB/0
+حافظه/NOUN/1 پنهان/ADJ/1 مرورگر/NOUN/0 را/CONJ/0 پاک/ADJ/0 کردم/VERB/0 تا/CONJ/0 صفحه/NOUN/0 درست/ADV/0 بارگذاری/NOUN/0 شود/VERB/0
+رزولوشن/NOUN/1 صفحه/NOUN/1 نمایش/NOUN/1 این/DET/0 تبلت/NOUN/0 واقعاً/ADV/0 چشم‌نواز/ADJ/0 است/VERB/0
+کابل/NOUN/1 شارژ/NOUN/0 خراب/ADJ/0 شده/VERB/0 بود/VERB/0 پس/CONJ/0 یک/DET/0 کابل/NOUN/1 اصلی/ADJ/0 خریدم/VERB/0
+فیلتر/NOUN/1 هرزنامه/NOUN/0 ایمیل‌های/NOUN/1 تبلیغاتی/ADJ/0 را/CONJ/0 به/PREP/0 طور/NOUN/1 خودکار/ADJ/0 جدا/ADJ/0 می‌کند/VERB/0
+نسخه/NOUN/1 جدید/ADJ/1 مترجم/NOUN/1 ماشینی/ADJ/0 اصطلاحات/NOUN/1 تخصصی/ADJ/0 را/CONJ/0 بهتر/ADV/0 ترجمه/NOUN/0 می‌کند/VERB/0
+هوش/NOUN/1 مصنوعی/ADJ/0 در/PREP/0 تشخیص/NOUN/1 زودهنگام/ADJ/1 برخی/DET/0 بیماری‌ها/NOUN/0 به/PREP/0 پزشکان/NOUN/0 کمک/NOUN/0 می‌کند/VERB/0
+دوربین/NOUN/1 مداربسته/ADJ/1 پلاک/NOUN/1 خودروهای/NOUN/1 متخلف/ADJ/0 را/CONJ/0 ثبت/NOUN/0 می‌کند/VERB/0
+فناوری/NOUN/1 نانو/NOUN/0 کاربردهای/NOUN/1 گسترده‌ای/ADJ/0 در/PREP/0 پزشکی/NOUN/0 و/CONJ/0 صنعت/NOUN/0 دارد/VERB/0
+# --- Tense, Aspect, Mood & Imperative Variety ---
+الان/ADV/0 دارم/VERB/0 گزارش/NOUN/1 نهایی/ADJ/0 را/CONJ/0 آماده/ADJ/0 می‌کنم/VERB/0
+او/PRON/0 داشت/VERB/0 با/PREP/0 دقت/NOUN/1 زیاد/ADJ/0 به/PREP/0 موسیقی/NOUN/0 گوش/NOUN/0 می‌داد/VERB/0
+بچه‌ها/NOUN/0 دارند/VERB/0 در/PREP/0 حیاط/NOUN/1 مدرسه/NOUN/0 فوتبال/NOUN/0 بازی/NOUN/0 می‌کنند/VERB/0
+ما/PRON/0 داشتیم/VERB/0 درباره/PREP/0 برنامه/NOUN/1 سفر/NOUN/1 تابستان/NOUN/0 صحبت/NOUN/0 می‌کردیم/VERB/0
+فردا/ADV/0 صبح/NOUN/0 با/PREP/0 مدیر/NOUN/1 پروژه/NOUN/0 تماس/NOUN/0 خواهم/VERB/0 گرفت/VERB/0
+آنها/PRON/0 هرگز/ADV/0 این/DET/0 پیشنهاد/NOUN/1 ناعادلانه/ADJ/0 را/CONJ/0 نخواهند/VERB/0 پذیرفت/VERB/0
+شما/PRON/0 به/PREP/0 زودی/NOUN/0 نتیجه/NOUN/1 زحمات/NOUN/1 خود/PRON/0 را/CONJ/0 خواهید/VERB/0 دید/VERB/0
+ما/PRON/0 تمام/DET/0 تلاش/NOUN/1 خود/PRON/0 را/CONJ/0 برای/PREP/0 حل/NOUN/1 مشکل/NOUN/0 خواهیم/VERB/0 کرد/VERB/0
+تا/PREP/0 پایان/NOUN/1 هفته/NOUN/0 همه/DET/0 آزمایش‌ها/NOUN/0 کامل/ADJ/0 خواهند/VERB/0 شد/VERB/0
+وقتی/CONJ/0 کوچک/ADJ/0 بودم/VERB/0 هر/DET/0 تابستان/NOUN/0 به/PREP/0 روستای/NOUN/1 پدربزرگم/NOUN/0 می‌رفتیم/VERB/0
+او/PRON/0 هر/DET/0 روز/NOUN/0 صبح/NOUN/0 پیش/PREP/0 از/PREP/0 طلوع/NOUN/1 آفتاب/NOUN/0 پیاده‌روی/NOUN/0 می‌کرد/VERB/0
+دانشجویان/NOUN/0 با/PREP/0 اشتیاق/NOUN/1 فراوان/ADJ/0 یادداشت/NOUN/0 برمی‌داشتند/VERB/0
+ای/CONJ/0 کاش/ADV/0 زودتر/ADV/0 از/PREP/0 این/DET/0 فرصت/NOUN/1 خوب/ADJ/0 باخبر/ADJ/0 شده/VERB/0 بودم/VERB/0
+قبل/PREP/0 از/PREP/0 اینکه/CONJ/0 برسی/VERB/0 من/PRON/0 کارهای/NOUN/1 اداری/ADJ/0 را/CONJ/0 تمام/ADJ/0 کرده/VERB/0 بودم/VERB/0
+باید/VERB/0 پیش/PREP/0 از/PREP/0 امضای/NOUN/1 قرارداد/NOUN/0 همه/DET/0 بندها/NOUN/0 را/CONJ/0 دقیق/ADV/0 بخوانی/VERB/0
+بهتر/ADJ/0 است/VERB/0 همین/DET/0 حالا/ADV/0 حقیقت/NOUN/0 را/CONJ/0 به/PREP/0 او/PRON/0 بگوییم/VERB/0
+نباید/VERB/0 بدون/PREP/0 تحقیق/NOUN/1 کافی/ADJ/0 درباره/PREP/0 دیگران/PRON/0 قضاوت/NOUN/0 کنیم/VERB/0
+می‌خواستم/VERB/0 کتاب/NOUN/1 جدیدی/ADJ/0 بخرم/VERB/0 اما/CONJ/0 کتابفروشی/NOUN/0 بسته/ADJ/0 بود/VERB/0
+می‌توانید/VERB/0 فایل/NOUN/1 راهنما/NOUN/0 را/CONJ/0 از/PREP/0 صفحه/NOUN/1 اصلی/ADJ/0 دریافت/NOUN/0 کنید/VERB/0
+نمی‌توانیم/VERB/0 این/DET/0 نکته/NOUN/1 مهم/ADJ/0 را/CONJ/0 نادیده/ADJ/0 بگیریم/VERB/0
+لطفاً/ADV/0 روی/PREP/0 صندلی/NOUN/0 بنشینید/VERB/0 و/CONJ/0 کمی/ADV/0 استراحت/NOUN/0 کنید/VERB/0
+متن/NOUN/1 نامه/NOUN/0 را/CONJ/0 یک/DET/0 بار/NOUN/0 دیگر/ADJ/0 با/PREP/0 صدای/NOUN/1 بلند/ADJ/0 بخوان/VERB/0
+کلیدها/NOUN/0 را/CONJ/0 روی/PREP/0 میز/NOUN/0 بگذار/VERB/0 و/CONJ/0 در/NOUN/0 را/CONJ/0 قفل/NOUN/0 کن/VERB/0
+عجله/NOUN/0 نکن/VERB/0 هنوز/ADV/0 وقت/NOUN/1 زیادی/ADJ/0 تا/PREP/0 شروع/NOUN/1 فیلم/NOUN/0 باقی/ADJ/0 است/VERB/0
+نگران/ADJ/0 نباش/VERB/0 همه/DET/0 چیز/NOUN/0 به/PREP/0 خوبی/NOUN/0 پیش/ADV/0 خواهد/VERB/0 رفت/VERB/0
+به/PREP/0 حرف/NOUN/1 دل/NOUN/1 خودت/PRON/0 گوش/NOUN/0 بده/VERB/0 و/CONJ/0 نترس/VERB/0
+این/DET/0 خبر/NOUN/0 را/CONJ/0 فعلاً/ADV/0 به/PREP/0 کسی/PRON/0 نگو/VERB/0
+امروز/ADV/0 بیرون/ADV/0 نرو/VERB/0 چون/CONJ/0 هوا/NOUN/0 به/PREP/0 شدت/NOUN/0 آلوده/ADJ/0 است/VERB/0
+درخت‌ها/NOUN/0 در/PREP/0 فصل/NOUN/1 بهار/NOUN/0 شکوفه/NOUN/0 می‌دهند/VERB/0
+برگ‌های/NOUN/1 زرد/ADJ/0 در/PREP/0 پاییز/NOUN/0 روی/PREP/0 زمین/NOUN/0 می‌ریزند/VERB/0
+بسیاری/PRON/0 از/PREP/0 پل‌های/NOUN/1 تاریخی/ADJ/0 در/PREP/0 قرن/NOUN/1 گذشته/ADJ/0 ساخته/VERB/0 شده‌اند/VERB/0
+این/DET/0 بنای/NOUN/1 باشکوه/ADJ/0 توسط/PREP/0 معماران/NOUN/1 ماهر/ADJ/0 مرمت/NOUN/0 شده/VERB/0 است/VERB/0
+همه/DET/0 سفارش‌ها/NOUN/0 ظرف/PREP/0 بیست/DET/0 و/CONJ/0 چهار/DET/0 ساعت/NOUN/0 ارسال/NOUN/0 می‌شوند/VERB/0
+پرونده/NOUN/0 به/PREP/0 شعبه/NOUN/1 دوم/ADJ/1 دادگاه/NOUN/0 ارجاع/NOUN/0 داده/VERB/0 شد/VERB/0
+نام/NOUN/1 برندگان/NOUN/1 مسابقه/NOUN/0 فردا/ADV/0 عصر/NOUN/0 از/PREP/0 تلویزیون/NOUN/0 پخش/NOUN/0 می‌شود/VERB/0
+# --- Colloquial, Spoken & Natural Conversation ---
+سلام/NOUN/0 چطوری/ADV/0 چه/DET/0 خبر/NOUN/0 از/PREP/0 کار/NOUN/0 و/CONJ/0 بار/NOUN/0
+مرسی/NOUN/0 بد/ADJ/0 نیستم/VERB/0 شکر/NOUN/1 خدا/NOUN/0 همه‌چی/PRON/0 خوبه/ADJ/0
+کجایی/ADV/0 الان/ADV/0 ده/DET/0 دقیقه‌ست/NOUN/0 منتظرت/ADJ/0 وایستادم/VERB/0
+تو/PREP/0 راهم/NOUN/0 الان/ADV/0 پنج/DET/0 دقیقه/NOUN/0 دیگه/ADV/0 می‌رسم/VERB/0
+می‌شه/VERB/0 لطفا/ADV/0 آدرس/NOUN/1 دقیق/ADJ/1 مغازه/NOUN/0 رو/CONJ/0 برام/PRON/0 بفرستی/VERB/0
+اصلا/ADV/0 یادم/NOUN/0 نبود/VERB/0 که/CONJ/0 امروز/ADV/0 قرار/NOUN/1 ناهار/NOUN/0 داشتیم/VERB/0
+بی‌زحمت/ADV/0 یه/DET/0 لیوان/NOUN/1 آب/NOUN/1 خنک/ADJ/0 برام/PRON/0 بیار/VERB/0
+فکر/NOUN/0 نمی‌کنم/VERB/0 امشب/ADV/0 بارون/NOUN/0 بیاد/VERB/0 آسمون/NOUN/0 کاملاً/ADV/0 صافه/ADJ/0
+راستی/ADV/0 فیلم/NOUN/1 دیشب/ADV/0 چطور/ADV/0 بود/VERB/0 خوشت/NOUN/0 اومد/VERB/0
+آره/ADV/0 خیلی/ADV/0 باحال/ADJ/0 بود/VERB/0 آخرش/NOUN/0 اصلاً/ADV/0 قابل/ADJ/1 پیش‌بینی/NOUN/0 نبود/VERB/0
+دلم/NOUN/0 برای/PREP/0 شمال/NOUN/0 و/CONJ/0 بوی/NOUN/1 دریا/NOUN/0 خیلی/ADV/0 تنگ/ADJ/0 شده/VERB/0
+اگه/CONJ/0 جمعه/NOUN/0 هوا/NOUN/0 آفتابی/ADJ/0 باشه/VERB/0 می‌ریم/VERB/0 کوه/NOUN/0
+بیا/VERB/0 بریم/VERB/0 بازار/NOUN/0 یه/DET/0 کم/ADJ/0 میوه/NOUN/0 و/CONJ/0 سبزی/NOUN/0 تازه/ADJ/0 بخریم/VERB/0
+این/DET/0 مغازه/NOUN/0 قیمتاش/NOUN/0 خیلی/ADV/0 منصفانه‌تر/ADJ/0 از/PREP/0 بقیه/DET/0 جاهاست/NOUN/0
+گوشیم/NOUN/0 شارژ/NOUN/0 نداره/VERB/0 الان/ADV/0 خاموش/ADJ/0 می‌شه/VERB/0 بعدا/ADV/0 بهت/PRON/0 زنگ/NOUN/0 می‌زنم/VERB/0
+نمی‌دونم/VERB/0 کلید/NOUN/1 خونه/NOUN/0 رو/CONJ/0 کجا/ADV/0 گذاشتم/VERB/0 همه‌جا/NOUN/0 رو/CONJ/0 گشتم/VERB/0
+وای/CONJ/0 چقدر/ADV/0 هوا/NOUN/0 سرد/ADJ/0 شده/VERB/0 کاپشنمو/NOUN/0 نیاوردم/VERB/0
+بذار/VERB/0 یه/DET/0 لحظه/NOUN/0 ببینم/VERB/0 تقویمم/NOUN/0 چی/PRON/0 می‌گه/VERB/0
+شرمنده/ADJ/0 امروز/ADV/0 سرم/NOUN/0 خیلی/ADV/0 شلوغه/ADJ/0 فردا/ADV/0 حتما/ADV/0 انجامش/NOUN/0 می‌دم/VERB/0
+هیچکس/PRON/0 تو/PREP/0 دفتر/NOUN/0 نیست/VERB/0 انگار/ADV/0 همه/PRON/0 زود/ADV/0 رفتن/VERB/0 خونه/NOUN/0
+این/DET/0 غذا/NOUN/0 دستپخت/NOUN/1 مادرمه/NOUN/0 واقعاً/ADV/0 بی‌نظیره/ADJ/0
+چای/NOUN/0 تازه/ADV/0 دم/NOUN/0 کشیده/VERB/0 بیا/VERB/0 تا/CONJ/0 داغه/ADJ/0 بخوریم/VERB/0
+یه/DET/0 سوال/NOUN/1 کوچیک/ADJ/0 داشتم/VERB/0 وقتت/NOUN/0 آزاده/ADJ/0 الان/ADV/0
+خیلی/ADV/0 لطف/NOUN/0 کردی/VERB/0 دستت/NOUN/0 درد/NOUN/0 نکنه/VERB/0
+خواهش/NOUN/0 می‌کنم/VERB/0 کاری/NOUN/0 نکردم/VERB/0 قابل/ADJ/0 نداشت/VERB/0
+ماشینم/NOUN/0 امروز/ADV/0 روشن/ADJ/0 نشد/VERB/0 مجبور/ADJ/0 شدم/VERB/0 با/PREP/0 مترو/NOUN/0 بیام/VERB/0
+توی/PREP/0 ایستگاه/NOUN/1 مترو/NOUN/0 اونقدر/ADV/0 شلوغ/ADJ/0 بود/VERB/0 که/CONJ/0 جا/NOUN/0 نبود/VERB/0
+دوستم/NOUN/0 مهدی/NOUN/0 می‌گفت/VERB/0 قیمت/NOUN/1 لپ‌تاپ/NOUN/0 دوباره/ADV/0 رفته/VERB/0 بالا/ADV/0
+عموم/NOUN/0 رضا/NOUN/0 قراره/NOUN/0 هفته/NOUN/1 دیگه/ADJ/0 از/PREP/0 کانادا/NOUN/0 بیاد/VERB/0
+خالم/NOUN/0 مریم/NOUN/0 یه/DET/0 کیک/NOUN/1 شکلاتی/ADJ/1 عالی/ADJ/0 پخته/VERB/0 بود/VERB/0
+پسرخالم/NOUN/0 امیر/NOUN/0 تازه/ADV/0 دانشگاه/NOUN/0 قبول/NOUN/0 شده/VERB/0
+بچه‌مون/NOUN/0 دیشب/ADV/0 تا/PREP/0 صبح/NOUN/0 نخوابید/VERB/0 خیلی/ADV/0 خسته‌ایم/ADJ/0
+همسایه‌مون/NOUN/0 صدای/NOUN/1 ضبطشو/NOUN/0 خیلی/ADV/0 زیاد/ADJ/0 کرده/VERB/0 بود/VERB/0
+این/DET/0 کفش/NOUN/1 جدیدم/ADJ/0 پامو/NOUN/0 می‌زنه/VERB/0 باید/VERB/0 عوضش/NOUN/0 کنم/VERB/0
+وایسا/VERB/0 منم/PRON/0 الان/ADV/0 میام/VERB/0 باهم/ADV/0 بریم/VERB/0 پایین/ADV/0
+اصلاً/ADV/0 حوصله/NOUN/1 دعوا/NOUN/0 و/CONJ/0 بحث/NOUN/0 ندارم/VERB/0 ولش/NOUN/0 کن/VERB/0
+بگو/VERB/0 ببینم/VERB/0 نتیجه‌ش/NOUN/0 چی/PRON/0 شد/VERB/0 قبول/NOUN/0 کردن/VERB/0
+آخه/CONJ/0 چرا/ADV/0 زودتر/ADV/0 بهم/PRON/0 نگفتی/VERB/0 که/CONJ/0 برنامه/NOUN/0 عوض/NOUN/0 شده/VERB/0
+فکر/NOUN/0 کنم/VERB/0 اشتباه/ADV/0 اومدیم/VERB/0 این/DET/0 کوچه/NOUN/0 بن‌بسته/ADJ/0
+خوب/ADJ/0 شد/VERB/0 چتر/NOUN/0 برداشتیم/VERB/0 ببین/VERB/0 چه/DET/0 بارونی/NOUN/0 گرفت/VERB/0
+# --- Anti-Ezafe Traps, Subject-Object & Minimal Pairs ---
+مردم/NOUN/0 خبر/NOUN/0 را/CONJ/0 شنیدند/VERB/0 و/CONJ/0 به/PREP/0 خیابان/NOUN/0 آمدند/VERB/0
+پیروزی/NOUN/1 تیم/NOUN/1 ما/PRON/0 مردم/NOUN/0 را/CONJ/0 بسیار/ADV/0 شاد/ADJ/0 کرد/VERB/0
+دولت/NOUN/0 یارانه/NOUN/0 را/CONJ/0 به/PREP/0 حساب/NOUN/1 مردم/NOUN/0 واریز/NOUN/0 کرد/VERB/0
+پلیس/NOUN/0 سارق/NOUN/0 را/CONJ/0 در/PREP/0 کمتر/ADJ/0 از/PREP/0 یک/DET/0 روز/NOUN/0 بازداشت/NOUN/0 کرد/VERB/0
+شرکت/NOUN/0 محصول/NOUN/1 جدیدی/ADJ/0 به/PREP/0 بازار/NOUN/0 عرضه/NOUN/0 کرد/VERB/0
+بانک/NOUN/0 وام/NOUN/1 مسکن/NOUN/0 را/CONJ/0 با/PREP/0 سود/NOUN/1 کمتر/ADJ/0 پرداخت/NOUN/0 کرد/VERB/0
+مردم/NOUN/0 از/PREP/0 افزایش/NOUN/1 قیمت‌ها/NOUN/0 گلایه/NOUN/0 دارند/VERB/0
+از/PREP/0 مردم/NOUN/0 انتظار/NOUN/0 می‌رود/VERB/0 که/CONJ/0 در/PREP/0 مصرف/NOUN/1 برق/NOUN/0 صرفه‌جویی/NOUN/0 کنند/VERB/0
+برای/PREP/0 مردم/NOUN/0 اشتغال/NOUN/0 و/CONJ/0 معیشت/NOUN/0 مهم‌ترین/ADJ/1 موضوع/NOUN/0 است/VERB/0
+در/PREP/0 میان/NOUN/1 مردم/NOUN/0 امید/NOUN/0 به/PREP/0 آینده/NOUN/0 همچنان/ADV/0 زنده/ADJ/0 است/VERB/0
+این/DET/0 تصمیم/NOUN/0 مردم/NOUN/0 را/CONJ/0 غافلگیر/ADJ/0 کرد/VERB/0
+شهرداری/NOUN/0 خیابان‌های/NOUN/1 اصلی/ADJ/0 را/CONJ/0 آسفالت/NOUN/0 کرد/VERB/0
+معلم/NOUN/0 تکلیف/NOUN/1 جدیدی/ADJ/0 برای/PREP/0 دانش‌آموزان/NOUN/0 تعیین/NOUN/0 کرد/VERB/0
+کارخانه/NOUN/0 تولید/NOUN/1 روزانه/ADJ/1 خود/PRON/0 را/CONJ/0 دو/DET/0 برابر/NOUN/0 کرد/VERB/0
+دانشگاه/NOUN/0 بودجه/NOUN/1 پژوهشی/ADJ/0 را/CONJ/0 افزایش/NOUN/0 داد/VERB/0
+دادگاه/NOUN/0 متهم/NOUN/0 را/CONJ/0 به/PREP/0 پرداخت/NOUN/1 جریمه/NOUN/0 محکوم/ADJ/0 کرد/VERB/0
+مجلس/NOUN/0 طرح/NOUN/1 پیشنهادی/ADJ/0 را/CONJ/0 با/PREP/0 اکثریت/NOUN/1 آرا/NOUN/0 تصویب/NOUN/0 کرد/VERB/0
+رئیس/NOUN/1 جمهور/NOUN/0 فرمان/NOUN/1 اجرایی/ADJ/1 جدیدی/ADJ/0 امضا/NOUN/0 کرد/VERB/0
+وزیر/NOUN/0 دستور/NOUN/1 بررسی/NOUN/1 فوری/ADJ/1 این/DET/0 حادثه/NOUN/0 را/CONJ/0 صادر/ADJ/0 کرد/VERB/0
+کارمندان/NOUN/0 گزارش/NOUN/1 ماهانه/ADJ/0 را/CONJ/0 تحویل/NOUN/0 دادند/VERB/0
+داوران/NOUN/0 امتیاز/NOUN/1 هر/DET/0 شرکت‌کننده/NOUN/0 را/CONJ/0 ثبت/NOUN/0 کردند/VERB/0
+پژوهشگران/NOUN/0 نتایج/NOUN/1 آزمایش/NOUN/0 را/CONJ/0 منتشر/ADJ/0 کردند/VERB/0
+خبرنگاران/NOUN/0 سوالات/NOUN/1 چالشی/ADJ/0 از/PREP/0 سخنگو/NOUN/0 پرسیدند/VERB/0
+تماشاگران/NOUN/0 تیم/NOUN/1 محبوب/ADJ/1 خود/PRON/0 را/CONJ/0 تشویق/NOUN/0 کردند/VERB/0
+سربازان/NOUN/0 از/PREP/0 مرزهای/NOUN/1 کشور/NOUN/0 دفاع/NOUN/0 می‌کنند/VERB/0
+آتش‌نشانان/NOUN/0 حریق/NOUN/0 را/CONJ/0 پیش/PREP/0 از/PREP/0 گسترش/NOUN/0 خاموش/ADJ/0 کردند/VERB/0
+باغبان/NOUN/0 درختان/NOUN/1 میوه/NOUN/0 را/CONJ/0 هرس/NOUN/0 کرد/VERB/0
+نجار/NOUN/0 میز/NOUN/1 چوبی/ADJ/1 زیبایی/ADJ/0 ساخت/VERB/0
+خیاط/NOUN/0 کت/NOUN/0 و/CONJ/0 شلوار/NOUN/1 رسمی/ADJ/0 را/CONJ/0 دوخت/VERB/0
+نانوا/NOUN/0 خمیر/NOUN/0 را/CONJ/0 در/PREP/0 تنور/NOUN/1 داغ/ADJ/0 پخت/VERB/0
+قصاب/NOUN/0 گوشت/NOUN/1 تازه/ADJ/0 را/CONJ/0 وزن/NOUN/0 کرد/VERB/0
+راننده/NOUN/0 سرعت/NOUN/1 خودرو/NOUN/0 را/CONJ/0 در/PREP/0 پیچ/NOUN/1 جاده/NOUN/0 کم/ADJ/0 کرد/VERB/0
+خلبان/NOUN/0 هواپیما/NOUN/0 را/CONJ/0 با/PREP/0 مهارت/NOUN/0 روی/PREP/0 باند/NOUN/0 نشاند/VERB/0
+ناخدا/NOUN/0 مسیر/NOUN/1 کشتی/NOUN/0 را/CONJ/0 در/PREP/0 میان/NOUN/1 طوفان/NOUN/0 تغییر/NOUN/0 داد/VERB/0
+مترجم/NOUN/0 کتاب/NOUN/0 را/CONJ/0 با/PREP/0 دقت/NOUN/1 بسیار/ADV/0 ترجمه/NOUN/0 کرد/VERB/0
+ویراستار/NOUN/0 غلط‌های/NOUN/1 املایی/ADJ/1 متن/NOUN/0 را/CONJ/0 اصلاح/NOUN/0 کرد/VERB/0
+طراح/NOUN/0 پوستر/NOUN/1 جشنواره/NOUN/0 را/CONJ/0 آماده/ADJ/0 کرد/VERB/0
+موسیقی‌دان/NOUN/0 قطعه/NOUN/1 جدیدی/ADJ/0 برای/PREP/0 ارکستر/NOUN/0 ساخت/VERB/0
+کارگردان/NOUN/0 بازیگران/NOUN/1 اصلی/ADJ/1 فیلم/NOUN/0 را/CONJ/0 انتخاب/NOUN/0 کرد/VERB/0
+تهیه‌کننده/NOUN/0 هزینه/NOUN/1 تولید/NOUN/1 سریال/NOUN/0 را/CONJ/0 تامین/NOUN/0 کرد/VERB/0
+در/PREP/0 این/DET/0 گزارش/NOUN/0 آمار/NOUN/1 دقیقی/ADJ/0 ارائه/NOUN/0 شده/VERB/0 است/VERB/0
+در/PREP/0 آن/DET/0 دوره/NOUN/0 اقتصاد/NOUN/1 کشور/NOUN/0 رشد/NOUN/1 سریعی/ADJ/0 داشت/VERB/0
+در/PREP/0 همین/DET/0 راستا/NOUN/0 نشست‌های/NOUN/1 تخصصی/ADJ/0 برگزار/ADJ/0 شد/VERB/0
+در/PREP/0 پی/NOUN/1 زلزله/NOUN/1 شدید/ADJ/0 تیم‌های/NOUN/1 ارزیاب/ADJ/0 به/PREP/0 منطقه/NOUN/0 رفتند/VERB/0
+در/PREP/0 حاشیه/NOUN/1 نمایشگاه/NOUN/0 کارگاه‌های/NOUN/1 آموزشی/ADJ/0 برگزار/ADJ/0 شد/VERB/0
+در/PREP/0 طول/NOUN/1 سفر/NOUN/0 خاطرات/NOUN/1 فراموش‌نشدنی/ADJ/0 ثبت/NOUN/0 کردیم/VERB/0
+در/PREP/0 ابتدای/NOUN/1 جلسه/NOUN/0 رئیس/NOUN/1 هیئت/NOUN/1 مدیره/NOUN/0 سخنرانی/NOUN/0 کرد/VERB/0
+در/PREP/0 انتهای/NOUN/1 کوچه/NOUN/0 درخت/NOUN/1 کهنسالی/ADJ/0 وجود/NOUN/0 دارد/VERB/0
+با/PREP/0 توجه/NOUN/0 به/PREP/0 شرایط/NOUN/1 جوی/ADJ/0 مدارس/NOUN/0 غیرحضوری/ADJ/0 شدند/VERB/0
+با/PREP/0 گذشت/NOUN/1 زمان/NOUN/0 بسیاری/PRON/0 از/PREP/0 زخم‌ها/NOUN/0 التیام/NOUN/0 می‌یابند/VERB/0
+با/PREP/0 همکاری/NOUN/1 مردم/NOUN/0 این/DET/0 طرح/NOUN/1 ملی/ADJ/0 موفق/ADJ/0 شد/VERB/0
+از/PREP/0 طریق/NOUN/1 این/DET/0 سامانه/NOUN/0 می‌توان/VERB/0 نوبت/NOUN/1 پزشک/NOUN/0 گرفت/VERB/0
+از/PREP/0 لحاظ/NOUN/1 فنی/ADJ/0 هیچ/DET/0 مانعی/NOUN/0 برای/PREP/0 اجرا/NOUN/0 وجود/NOUN/0 ندارد/VERB/0
+از/PREP/0 دیدگاه/NOUN/1 جامعه‌شناسان/NOUN/0 آموزش/NOUN/0 پایه/NOUN/1 توسعه/NOUN/0 است/VERB/0
+به/PREP/0 دستور/NOUN/1 قاضی/NOUN/0 پرونده/NOUN/0 دوباره/ADV/0 به/PREP/0 جریان/NOUN/0 افتاد/VERB/0
+به/PREP/0 درخواست/NOUN/1 کاربران/NOUN/0 حالت/NOUN/1 تاریک/ADJ/0 به/PREP/0 برنامه/NOUN/0 اضافه/ADJ/0 شد/VERB/0
+به/PREP/0 پیشنهاد/NOUN/1 کارشناسان/NOUN/0 مسیر/NOUN/1 جاده/NOUN/0 ایمن‌سازی/NOUN/0 شد/VERB/0
+به/PREP/0 گزارش/NOUN/1 خبرگزاری‌ها/NOUN/0 دمای/NOUN/1 هوا/NOUN/0 فردا/ADV/0 کاهش/NOUN/0 می‌یابد/VERB/0
+به/PREP/0 نقل/NOUN/0 از/PREP/0 منابع/NOUN/1 آگاه/ADJ/0 مذاکرات/NOUN/0 ادامه/NOUN/0 دارد/VERB/0
+به/PREP/0 عقیده/NOUN/1 بسیاری/PRON/0 از/PREP/0 تحلیلگران/NOUN/0 بازار/NOUN/0 به/PREP/0 تعادل/NOUN/0 می‌رسد/VERB/0
+# --- Homograph Contexts & Deep Syntactic Ambiguities ---
+او/PRON/0 در/PREP/0 کشتی/NOUN/1 آزاد/ADJ/0 مدال/NOUN/0 گرفت/VERB/0 و/CONJ/0 با/PREP/0 کشتی/NOUN/1 بزرگ/ADJ/0 سفر/NOUN/0 کرد/VERB/0
+عقاب/NOUN/0 خرگوش/NOUN/0 را/CONJ/0 شکار/NOUN/0 کرد/VERB/0 و/CONJ/0 آن/PRON/0 را/CONJ/0 کشت/VERB/0
+کشت/NOUN/1 زعفران/NOUN/0 در/PREP/0 خراسان/NOUN/0 بسیار/ADV/0 رایج/ADJ/0 است/VERB/0
+او/PRON/0 تن/NOUN/0 به/PREP/0 شکست/NOUN/0 نداد/VERB/0 و/CONJ/0 طلسم/NOUN/1 ناکامی/NOUN/0 را/CONJ/0 شکست/VERB/0
+ساخت/NOUN/1 سد/NOUN/1 جدید/ADJ/0 پنج/DET/0 سال/NOUN/0 زمان/NOUN/0 برد/VERB/0
+معمار/NOUN/0 بنای/NOUN/1 زیبایی/ADJ/0 در/PREP/0 مرکز/NOUN/1 شهر/NOUN/0 ساخت/VERB/0
+برد/NOUN/1 ارزشمند/ADJ/1 تیم/NOUN/0 باعث/NOUN/1 صعود/NOUN/0 به/PREP/0 فینال/NOUN/0 شد/VERB/0
+او/PRON/0 جایزه/NOUN/1 اول/ADJ/1 مسابقه/NOUN/0 را/CONJ/0 با/PREP/0 اقتدار/NOUN/0 برد/VERB/0
+برد/NOUN/1 موشک‌های/NOUN/1 جدید/ADJ/0 بسیار/ADV/0 افزایش/NOUN/0 یافته/VERB/0 است/VERB/0
+پرداخت/NOUN/1 اقساط/NOUN/1 وام/NOUN/0 از/PREP/0 ماه/NOUN/1 آینده/ADJ/0 شروع/NOUN/0 می‌شود/VERB/0
+او/PRON/0 هزینه/NOUN/1 شام/NOUN/0 را/CONJ/0 با/PREP/0 کارت/NOUN/1 بانکی/ADJ/0 پرداخت/VERB/0
+نشست/NOUN/1 سران/NOUN/1 کشورها/NOUN/0 در/PREP/0 تهران/NOUN/0 برگزار/ADJ/0 شد/VERB/0
+پیرمرد/NOUN/0 روی/PREP/0 صندلی/NOUN/0 نشست/VERB/0 و/CONJ/0 نفسی/NOUN/0 تازه/ADJ/0 کرد/VERB/0
+برداشت/NOUN/1 محصول/NOUN/1 پسته/NOUN/0 در/PREP/0 شهریور/NOUN/0 آغاز/NOUN/0 می‌شود/VERB/0
+او/PRON/0 کتاب/NOUN/0 را/CONJ/0 از/PREP/0 روی/PREP/0 میز/NOUN/0 برداشت/VERB/0
+بافت/NOUN/1 تاریخی/ADJ/1 شهر/NOUN/1 یزد/NOUN/0 در/PREP/0 فهرست/NOUN/1 میراث/NOUN/1 جهانی/ADJ/0 ثبت/NOUN/0 شده/VERB/0 است/VERB/0
+مادربزرگ/NOUN/0 شال‌گردن/NOUN/1 گرمی/ADJ/0 برای/PREP/0 نوه‌اش/NOUN/0 بافت/VERB/0
+بازگشت/NOUN/1 پرندگان/NOUN/1 مهاجر/ADJ/0 نشانه/NOUN/1 آمدن/NOUN/1 بهار/NOUN/0 است/VERB/0
+مسافر/NOUN/0 پس/PREP/0 از/PREP/0 سال‌ها/NOUN/0 دوری/NOUN/0 به/PREP/0 وطن/NOUN/0 بازگشت/VERB/0
+دید/NOUN/1 راننده/NOUN/0 در/PREP/0 مه/NOUN/1 غلیظ/ADJ/0 بسیار/ADV/0 کم/ADJ/0 بود/VERB/0
+او/PRON/0 دوست/NOUN/1 قدیمی/ADJ/1 خود/PRON/0 را/CONJ/0 در/PREP/0 خیابان/NOUN/0 دید/VERB/0
+رود/NOUN/1 خروشان/ADJ/0 از/PREP/0 دل/NOUN/1 کوهستان/NOUN/0 می‌گذشت/VERB/0
+زیست/NOUN/1 مسالمت‌آمیز/ADJ/0 میان/PREP/0 ملت‌ها/NOUN/0 آرزوی/NOUN/1 همه/DET/0 انسان‌ها/NOUN/0 است/VERB/0
+شاعر/NOUN/0 سال‌ها/NOUN/0 در/PREP/0 آن/DET/0 شهر/NOUN/1 زیبا/ADJ/0 زیست/VERB/0
+بسته/NOUN/1 آموزشی/ADJ/0 برای/PREP/0 داوطلبان/NOUN/0 ارسال/NOUN/0 شد/VERB/0
+در/NOUN/1 مغازه/NOUN/0 امروز/ADV/0 بسته/ADJ/0 است/VERB/0
+داده/NOUN/1 خام/ADJ/0 باید/VERB/0 پیش/PREP/0 از/PREP/0 تحلیل/NOUN/0 پاک‌سازی/NOUN/0 شود/VERB/0
+او/PRON/0 قول/NOUN/0 داده/VERB/0 است/VERB/0 که/CONJ/0 فردا/ADV/0 بیاید/VERB/0
+گفته/NOUN/1 شاهدان/NOUN/1 عینی/ADJ/0 توسط/PREP/0 پلیس/NOUN/0 بررسی/NOUN/0 شد/VERB/0
+پدرم/NOUN/0 همیشه/ADV/0 گفته/VERB/0 است/VERB/0 که/CONJ/0 راستگویی/NOUN/0 بهترین/ADJ/1 روش/NOUN/0 است/VERB/0
+پدیده/NOUN/1 خشکسالی/NOUN/0 بخش‌های/NOUN/1 وسیعی/ADJ/0 از/PREP/0 آسیا/NOUN/0 را/CONJ/0 درگیر/ADJ/0 کرده/VERB/0 است/VERB/0
+سوخت/NOUN/1 هواپیما/NOUN/0 پیش/PREP/0 از/PREP/0 پرواز/NOUN/0 کنترل/NOUN/0 شد/VERB/0
+غذا/NOUN/0 روی/PREP/0 اجاق/NOUN/0 ماند/VERB/0 و/CONJ/0 کاملاً/ADV/0 سوخت/VERB/0
+دوخت/NOUN/1 این/DET/0 پیراهن/NOUN/0 بسیار/ADV/0 تمیز/ADJ/0 و/CONJ/0 ظریف/ADJ/0 است/VERB/0
+خیاط/NOUN/0 لباس/NOUN/1 عید/NOUN/0 را/CONJ/0 به/PREP/0 موقع/NOUN/0 دوخت/VERB/0
+پخت/NOUN/1 نان/NOUN/1 سنتی/ADJ/0 در/PREP/0 روستا/NOUN/0 هنوز/ADV/0 رواج/NOUN/0 دارد/VERB/0
+مادر/NOUN/0 آش/NOUN/1 رشته/NOUN/1 خوشمزه‌ای/ADJ/0 پخت/VERB/0
+باخت/NOUN/1 غیرمنتظره/ADJ/1 تیم/NOUN/0 هواداران/NOUN/0 را/CONJ/0 ناراحت/ADJ/0 کرد/VERB/0
+شطرنج‌باز/NOUN/0 بازی/NOUN/1 حساس/ADJ/0 را/CONJ/0 در/PREP/0 حرکت/NOUN/1 آخر/ADJ/0 باخت/VERB/0
+ریخت/NOUN/0 و/CONJ/0 پاش/NOUN/1 اتاق/NOUN/0 را/CONJ/0 مرتب/ADJ/0 کردم/VERB/0
+باران/NOUN/1 تندی/ADJ/0 بر/PREP/0 شیشه/NOUN/1 پنجره/NOUN/0 ریخت/VERB/0
+سرما/NOUN/0 شدت/NOUN/0 گرفت/VERB/0 و/CONJ/0 آب/NOUN/1 حوض/NOUN/0 یخ/NOUN/0 بست/VERB/0
+مهر/NOUN/0 و/CONJ/0 محبت/NOUN/0 خانواده/NOUN/0 را/CONJ/0 گرم/ADJ/0 نگه/NOUN/0 می‌دارد/VERB/0
+سیر/NOUN/1 صعودی/ADJ/1 قیمت‌ها/NOUN/0 متوقف/ADJ/0 شد/VERB/0
+شیر/NOUN/1 مادر/NOUN/0 بهترین/ADJ/1 غذا/NOUN/0 برای/PREP/0 نوزاد/NOUN/0 است/VERB/0
+شیر/NOUN/1 گاز/NOUN/0 را/CONJ/0 پیش/PREP/0 از/PREP/0 خروج/NOUN/0 از/PREP/0 خانه/NOUN/0 ببندید/VERB/0
+تیر/NOUN/1 چراغ/NOUN/1 برق/NOUN/0 در/PREP/0 طوفان/NOUN/1 دیشب/ADV/0 آسیب/NOUN/0 دید/VERB/0
+در/PREP/0 ماه/NOUN/1 تیر/NOUN/0 هوای/NOUN/1 جنوب/NOUN/0 بسیار/ADV/0 گرم/ADJ/0 است/VERB/0
+آبان/NOUN/1 ماه/NOUN/0 فصل/NOUN/1 باران‌های/NOUN/1 پاییزی/ADJ/0 است/VERB/0
+فروردین/NOUN/0 نخستین/ADJ/1 ماه/NOUN/1 سال/NOUN/1 خورشیدی/ADJ/0 است/VERB/0
+اسفند/NOUN/0 ماه/NOUN/1 خانه‌تکانی/NOUN/0 و/CONJ/0 آماده/ADJ/0 شدن/NOUN/0 برای/PREP/0 نوروز/NOUN/0 است/VERB/0
+# --- Philosophy, Psychology, Agriculture, Architecture & Science ---
+آرامش/NOUN/1 ذهن/NOUN/0 از/PREP/0 پذیرش/NOUN/1 واقعیت‌های/NOUN/1 زندگی/NOUN/0 آغاز/NOUN/0 می‌شود/VERB/0
+اعتماد/NOUN/0 به/PREP/0 نفس/NOUN/0 سالم/ADJ/0 در/PREP/0 دوران/NOUN/1 کودکی/NOUN/0 شکل/NOUN/0 می‌گیرد/VERB/0
+همدلی/NOUN/0 با/PREP/0 دیگران/PRON/0 روابط/NOUN/1 انسانی/ADJ/0 را/CONJ/0 عمیق‌تر/ADJ/0 می‌کند/VERB/0
+مطالعه/NOUN/1 فلسفه/NOUN/0 پرسشگری/NOUN/0 و/CONJ/0 تحلیل/NOUN/1 منطقی/ADJ/0 را/CONJ/0 تقویت/NOUN/0 می‌کند/VERB/0
+خلاقیت/NOUN/1 هنری/ADJ/0 نیازمند/ADJ/1 آزادی/NOUN/1 اندیشه/NOUN/0 و/CONJ/0 تمرین/NOUN/1 مداوم/ADJ/0 است/VERB/0
+یادگیری/NOUN/1 مداوم/ADJ/0 مغز/NOUN/1 انسان/NOUN/0 را/CONJ/0 در/PREP/0 سنین/NOUN/1 بالا/ADJ/0 فعال/ADJ/0 نگه/NOUN/0 می‌دارد/VERB/0
+هوش/NOUN/1 هیجانی/ADJ/0 نقش/NOUN/1 تعیین‌کننده‌ای/ADJ/0 در/PREP/0 موفقیت/NOUN/1 شغلی/ADJ/0 دارد/VERB/0
+عادت‌های/NOUN/1 کوچک/ADJ/1 روزانه/ADJ/0 در/PREP/0 بلندمدت/NOUN/0 نتایج/NOUN/1 بزرگی/ADJ/0 رقم/NOUN/0 می‌زنند/VERB/0
+گوش/NOUN/0 دادن/NOUN/1 فعال/ADJ/0 مهم‌ترین/ADJ/1 مهارت/NOUN/0 در/PREP/0 ارتباط/NOUN/1 موثر/ADJ/0 است/VERB/0
+خواب/NOUN/1 ناکافی/ADJ/0 تمرکز/NOUN/0 و/CONJ/0 حافظه/NOUN/1 کوتاه‌مدت/ADJ/0 را/CONJ/0 کاهش/NOUN/0 می‌دهد/VERB/0
+آبیاری/NOUN/1 قطره‌ای/ADJ/0 مصرف/NOUN/1 آب/NOUN/0 در/PREP/0 کشاورزی/NOUN/0 را/CONJ/0 به/PREP/0 شدت/NOUN/0 کم/ADJ/0 می‌کند/VERB/0
+خاک/NOUN/1 حاصلخیز/ADJ/1 دشت/NOUN/1 مغان/NOUN/0 برای/PREP/0 کشت/NOUN/1 انواع/NOUN/1 غلات/NOUN/0 مناسب/ADJ/0 است/VERB/0
+گلخانه‌های/NOUN/1 مدرن/ADJ/0 تولید/NOUN/1 محصولات/NOUN/1 صیفی/ADJ/0 را/CONJ/0 در/PREP/0 زمستان/NOUN/0 ممکن/ADJ/0 کرده‌اند/VERB/0
+زنبورهای/NOUN/1 عسل/NOUN/0 نقش/NOUN/1 حیاتی/ADJ/0 در/PREP/0 گرده‌افشانی/NOUN/1 گیاهان/NOUN/0 دارند/VERB/0
+دامداری/NOUN/1 صنعتی/ADJ/0 بخش/NOUN/1 بزرگی/ADJ/0 از/PREP/0 نیاز/NOUN/1 لبنیات/NOUN/1 کشور/NOUN/0 را/CONJ/0 تامین/NOUN/0 می‌کند/VERB/0
+استفاده/NOUN/0 از/PREP/0 کودهای/NOUN/1 طبیعی/ADJ/0 کیفیت/NOUN/1 خاک/NOUN/1 مزرعه/NOUN/0 را/CONJ/0 حفظ/NOUN/0 می‌کند/VERB/0
+باغداران/NOUN/1 آذربایجان/NOUN/0 برداشت/NOUN/1 سیب/NOUN/1 درختی/ADJ/0 را/CONJ/0 آغاز/NOUN/0 کردند/VERB/0
+معماری/NOUN/1 پایدار/ADJ/0 به/PREP/0 کاهش/NOUN/1 مصرف/NOUN/1 انرژی/NOUN/0 در/PREP/0 ساختمان‌ها/NOUN/0 کمک/NOUN/0 می‌کند/VERB/0
+عایق‌بندی/NOUN/1 حرارتی/ADJ/1 دیوارها/NOUN/0 از/PREP/0 هدررفت/NOUN/1 گرما/NOUN/0 در/PREP/0 زمستان/NOUN/0 جلوگیری/NOUN/0 می‌کند/VERB/0
+نورگیری/NOUN/1 طبیعی/ADJ/1 فضای/NOUN/1 داخلی/ADJ/1 خانه/NOUN/0 را/CONJ/0 دلپذیرتر/ADJ/0 می‌کند/VERB/0
+گنبد/NOUN/1 فیروزه‌ای/ADJ/1 مسجد/NOUN/1 شیخ/NOUN/1 لطف‌الله/NOUN/0 شاهکار/NOUN/1 معماری/NOUN/1 صفوی/ADJ/0 است/VERB/0
+کاروانسراهای/NOUN/1 تاریخی/ADJ/1 ایران/NOUN/0 در/PREP/0 مسیر/NOUN/1 جاده/NOUN/1 ابریشم/NOUN/0 ساخته/VERB/0 شده/VERB/0 بودند/VERB/0
+قنات‌های/NOUN/1 کهن/ADJ/1 ایرانی/ADJ/0 شاهکار/NOUN/1 مهندسی/NOUN/1 آب/NOUN/0 در/PREP/0 مناطق/NOUN/1 کویری/ADJ/0 هستند/VERB/0
+سیاره/NOUN/1 مریخ/NOUN/0 به/PREP/0 دلیل/NOUN/1 اکسید/NOUN/1 آهن/NOUN/0 به/PREP/0 سیاره/NOUN/1 سرخ/ADJ/0 معروف/ADJ/0 است/VERB/0
+سرعت/NOUN/1 نور/NOUN/0 در/PREP/0 خلأ/NOUN/0 حدود/PREP/0 سیصد/DET/0 هزار/DET/0 کیلومتر/NOUN/0 بر/PREP/0 ثانیه/NOUN/0 است/VERB/0
+نیروی/NOUN/1 جاذبه/NOUN/1 خورشید/NOUN/0 سیاره‌ها/NOUN/0 را/CONJ/0 در/PREP/0 مدار/NOUN/1 خود/PRON/0 نگه/NOUN/0 می‌دارد/VERB/0
+ساختار/NOUN/1 اتم/NOUN/0 از/PREP/0 هسته/NOUN/1 مرکزی/ADJ/0 و/CONJ/0 الکترون‌های/NOUN/1 گردان/ADJ/0 تشکیل/NOUN/0 شده/VERB/0 است/VERB/0
+فتوسنتز/NOUN/0 فرآیندی/NOUN/0 است/VERB/0 که/CONJ/0 گیاهان/NOUN/0 با/PREP/0 آن/PRON/0 نور/NOUN/1 خورشید/NOUN/0 را/CONJ/0 به/PREP/0 انرژی/NOUN/0 تبدیل/NOUN/0 می‌کنند/VERB/0
+مولکول/NOUN/1 آب/NOUN/0 از/PREP/0 دو/DET/0 اتم/NOUN/1 هیدروژن/NOUN/0 و/CONJ/0 یک/DET/0 اتم/NOUN/1 اکسیژن/NOUN/0 تشکیل/NOUN/0 می‌شود/VERB/0
+سلول‌های/NOUN/1 بنیادی/ADJ/0 امید/NOUN/1 تازه‌ای/ADJ/0 برای/PREP/0 درمان/NOUN/1 بیماری‌های/NOUN/1 صعب‌العلاج/ADJ/0 ایجاد/NOUN/0 کرده‌اند/VERB/0
+قلب/NOUN/1 انسان/NOUN/0 در/PREP/0 هر/DET/0 دقیقه/NOUN/0 حدود/PREP/0 هفتاد/DET/0 بار/NOUN/0 می‌تپد/VERB/0
+مغز/NOUN/1 انسان/NOUN/0 پیچیده‌ترین/ADJ/1 شبکه/NOUN/1 عصبی/ADJ/1 شناخته‌شده/ADJ/0 در/PREP/0 طبیعت/NOUN/0 است/VERB/0
+گوش/NOUN/1 داخلی/ADJ/0 علاوه/NOUN/0 بر/PREP/0 شنوایی/NOUN/0 مسئول/ADJ/1 حفظ/NOUN/1 تعادل/NOUN/1 بدن/NOUN/0 است/VERB/0
+چشم/NOUN/1 انسان/NOUN/0 می‌تواند/VERB/0 میلیون‌ها/NOUN/0 طیف/NOUN/1 رنگی/ADJ/1 متفاوت/ADJ/0 را/CONJ/0 تشخیص/NOUN/0 دهد/VERB/0
+رنگ/NOUN/1 آبی/ADJ/1 آسمان/NOUN/0 ناشی/ADJ/0 از/PREP/0 پراکندگی/NOUN/1 نور/NOUN/1 خورشید/NOUN/0 در/PREP/0 جو/NOUN/1 زمین/NOUN/0 است/VERB/0
+# --- More Real-World Persian Sentences (Misc & Edge Cases) ---
+قطار/NOUN/1 سریع‌السیر/ADJ/0 فاصله/NOUN/1 میان/PREP/0 دو/DET/0 کلان‌شهر/NOUN/0 را/CONJ/0 در/PREP/0 دو/DET/0 ساعت/NOUN/0 طی/NOUN/0 می‌کند/VERB/0
+اتوبوس‌های/NOUN/1 برقی/ADJ/0 آلودگی/NOUN/1 صوتی/ADJ/0 و/CONJ/0 هوا/NOUN/0 را/CONJ/0 در/PREP/0 مرکز/NOUN/1 شهر/NOUN/0 کم/ADJ/0 می‌کنند/VERB/0
+مسیر/NOUN/1 دوچرخه‌سواری/NOUN/1 جدیدی/ADJ/0 در/PREP/0 حاشیه/NOUN/1 رودخانه/NOUN/0 احداث/NOUN/0 شده/VERB/0 است/VERB/0
+پارکینگ/NOUN/1 طبقاتی/ADJ/1 بازار/NOUN/0 ظرفیت/NOUN/1 پانصد/DET/0 خودرو/NOUN/0 را/CONJ/0 دارد/VERB/0
+تابلوهای/NOUN/1 راهنمایی/NOUN/0 در/PREP/0 بزرگراه/NOUN/1 جدید/ADJ/0 نصب/NOUN/0 شدند/VERB/0
+چراغ/NOUN/1 راهنمایی/NOUN/1 چهارراه/NOUN/0 به/PREP/0 دلیل/NOUN/1 قطع/NOUN/1 برق/NOUN/0 خاموش/ADJ/0 شد/VERB/0
+عابران/NOUN/1 پیاده/ADJ/0 باید/VERB/0 از/PREP/0 پل/NOUN/1 هوایی/ADJ/0 یا/CONJ/0 خط‌کشی/NOUN/0 عبور/NOUN/0 کنند/VERB/0
+تعمیرگاه/NOUN/1 مجاز/ADJ/0 قطعات/NOUN/1 اصلی/ADJ/1 خودرو/NOUN/0 را/CONJ/0 با/PREP/0 ضمانت/NOUN/0 نصب/NOUN/0 می‌کند/VERB/0
+معاینه/NOUN/1 فنی/ADJ/1 خودروها/NOUN/0 تاثیر/NOUN/1 زیادی/ADJ/0 بر/PREP/0 کاهش/NOUN/1 آلایندگی/NOUN/0 دارد/VERB/0
+بلیت/NOUN/1 قطار/NOUN/1 تهران/NOUN/0 به/PREP/0 شیراز/NOUN/0 به/PREP/0 سرعت/NOUN/0 تکمیل/ADJ/0 شد/VERB/0
+سالن/NOUN/1 انتظار/NOUN/1 فرودگاه/NOUN/0 پر/ADJ/0 از/PREP/0 مسافران/NOUN/1 خسته/ADJ/0 بود/VERB/0
+مهماندار/NOUN/1 هواپیما/NOUN/0 نکات/NOUN/1 ایمنی/ADJ/1 پرواز/NOUN/0 را/CONJ/0 توضیح/NOUN/0 داد/VERB/0
+پاسپورت/NOUN/1 من/PRON/0 تا/PREP/0 پایان/NOUN/1 سال/NOUN/1 میلادی/ADJ/0 اعتبار/NOUN/0 دارد/VERB/0
+رزرو/NOUN/1 آنلاین/ADJ/1 هتل/NOUN/0 برنامه‌ریزی/NOUN/1 سفر/NOUN/0 را/CONJ/0 بسیار/ADV/0 ساده/ADJ/0 کرده/VERB/0 است/VERB/0
+راهنمای/NOUN/1 تور/NOUN/0 تاریخچه/NOUN/1 بنای/NOUN/1 قدیمی/ADJ/0 را/CONJ/0 برای/PREP/0 گردشگران/NOUN/0 شرح/NOUN/0 داد/VERB/0
+مسافرخانه/NOUN/1 کوچک/ADJ/1 روستا/NOUN/0 صبحانه/NOUN/1 محلی/ADJ/1 بسیار/ADV/0 خوشمزه‌ای/ADJ/0 سرو/NOUN/0 می‌کرد/VERB/0
+فروشنده/NOUN/1 کتابفروشی/NOUN/0 رمان/NOUN/1 تازه‌ای/ADJ/0 به/PREP/0 من/PRON/0 پیشنهاد/NOUN/0 داد/VERB/0
+قیمت/NOUN/1 چاپ/NOUN/1 جدید/ADJ/1 این/DET/0 کتاب/NOUN/0 نسبت/PREP/0 به/PREP/0 سال/NOUN/1 قبل/ADJ/0 بالاتر/ADJ/0 رفته/VERB/0 است/VERB/0
+جلد/NOUN/1 گالینگور/ADJ/1 کتاب/NOUN/0 طراحی/NOUN/1 بسیار/ADV/0 شیکی/ADJ/0 دارد/VERB/0
+فهرست/NOUN/1 مطالب/NOUN/0 در/PREP/0 صفحات/NOUN/1 آغازین/ADJ/1 کتاب/NOUN/0 قرار/NOUN/0 گرفته/VERB/0 است/VERB/0
+فصل/NOUN/1 چهارم/ADJ/1 این/DET/0 کتاب/NOUN/0 به/PREP/0 تحلیل/NOUN/1 داده‌های/NOUN/1 واقعی/ADJ/0 اختصاص/NOUN/0 دارد/VERB/0
+نتیجه‌گیری/NOUN/1 پژوهش/NOUN/0 نشان/NOUN/0 داد/VERB/0 که/CONJ/0 روش/NOUN/1 پیشنهادی/ADJ/0 کارآمدتر/ADJ/0 است/VERB/0
+در/PREP/0 پیوست/NOUN/1 گزارش/NOUN/0 جدول‌های/NOUN/1 کامل/ADJ/1 آمار/NOUN/0 آورده/VERB/0 شده/VERB/0 است/VERB/0
+سخنران/NOUN/1 کلیدی/ADJ/1 همایش/NOUN/0 درباره/PREP/0 آینده/NOUN/1 انرژی‌های/NOUN/1 پاک/ADJ/0 صحبت/NOUN/0 کرد/VERB/0
+شرکت‌کنندگان/NOUN/0 در/PREP/0 پایان/NOUN/1 نشست/NOUN/0 پرسش‌های/NOUN/1 خود/PRON/0 را/CONJ/0 مطرح/ADJ/0 کردند/VERB/0
+گواهینامه/NOUN/1 شرکت/NOUN/0 در/PREP/0 دوره/NOUN/0 به/PREP/0 صورت/NOUN/1 دیجیتال/ADJ/0 صادر/ADJ/0 می‌شود/VERB/0
+استاد/NOUN/1 موسیقی/NOUN/0 ریتم/NOUN/1 قطعه/NOUN/0 را/CONJ/0 برای/PREP/0 هنرجویان/NOUN/0 تکرار/NOUN/0 کرد/VERB/0
+گالری/NOUN/1 هنر/NOUN/1 معاصر/ADJ/0 آثار/NOUN/1 عکاسان/NOUN/1 جوان/ADJ/0 را/CONJ/0 به/PREP/0 نمایش/NOUN/0 گذاشت/VERB/0
+علاقه‌مندان/NOUN/1 نجوم/NOUN/0 شب/NOUN/0 گذشته/ADJ/0 پدیده/NOUN/1 ماه‌گرفتگی/NOUN/0 را/CONJ/0 رصد/NOUN/0 کردند/VERB/0
+آسمان/NOUN/1 کویر/NOUN/0 بدون/PREP/0 آلودگی/NOUN/1 نوری/ADJ/0 پر/ADJ/0 از/PREP/0 ستارگان/NOUN/1 درخشان/ADJ/0 است/VERB/0
+سگ/NOUN/1 نگهبان/ADJ/0 با/PREP/0 شنیدن/NOUN/1 صدای/NOUN/1 پا/NOUN/0 بیدار/ADJ/0 شد/VERB/0
+گربه/NOUN/1 سفید/ADJ/0 روی/PREP/0 دیوار/NOUN/1 حیاط/NOUN/0 زیر/PREP/0 آفتاب/NOUN/0 خوابیده/VERB/0 بود/VERB/0
+کبوترها/NOUN/0 در/PREP/0 میدان/NOUN/1 اصلی/ADJ/1 شهر/NOUN/0 دانه/NOUN/0 می‌خوردند/VERB/0
+ماهی‌های/NOUN/1 قرمز/ADJ/0 در/PREP/0 حوض/NOUN/1 وسط/NOUN/1 حیاط/NOUN/0 شنا/NOUN/0 می‌کردند/VERB/0
+گلدان/NOUN/1 شمعدانی/NOUN/0 روی/PREP/0 لبه/NOUN/1 پنجره/NOUN/0 گل‌های/NOUN/1 سرخی/ADJ/0 داده/VERB/0 بود/VERB/0
+درخت/NOUN/1 گردوی/NOUN/1 کهنسال/ADJ/0 سایه/NOUN/1 خنکی/ADJ/0 روی/PREP/0 باغچه/NOUN/0 می‌انداخت/VERB/0
+باران/NOUN/1 پاییزی/ADJ/0 خاک/NOUN/1 خشک/ADJ/1 باغ/NOUN/0 را/CONJ/0 سیراب/ADJ/0 کرد/VERB/0
+برف/NOUN/1 سنگین/ADJ/0 ارتفاعات/NOUN/1 البرز/NOUN/0 را/CONJ/0 سفیدپوش/ADJ/0 کرده/VERB/0 است/VERB/0
+تگرگ/NOUN/1 ناگهانی/ADJ/0 به/PREP/0 شکوفه‌های/NOUN/1 درختان/NOUN/1 میوه/NOUN/0 خسارت/NOUN/0 زد/VERB/0
+مه/NOUN/1 صبحگاهی/ADJ/0 جاده/NOUN/1 جنگلی/ADJ/0 را/CONJ/0 پوشانده/VERB/0 بود/VERB/0
+آفتاب/NOUN/1 گرم/ADJ/1 بهاری/ADJ/0 حس/NOUN/1 تازگی/NOUN/0 و/CONJ/0 سرزندگی/NOUN/0 می‌آورد/VERB/0
+کوهستان/NOUN/1 سبلان/NOUN/0 دریاچه/NOUN/1 زیبایی/ADJ/0 در/PREP/0 قله/NOUN/1 خود/PRON/0 دارد/VERB/0
+بیابان/NOUN/1 لوت/NOUN/0 یکی/PRON/0 از/PREP/0 گرم‌ترین/ADJ/1 نقاط/NOUN/1 کره/NOUN/1 زمین/NOUN/0 است/VERB/0
+جزیره/NOUN/1 قشم/NOUN/0 جاذبه‌های/NOUN/1 زمین‌شناسی/ADJ/1 کم‌نظیری/ADJ/0 دارد/VERB/0
+جنگل‌های/NOUN/1 حرا/NOUN/0 هنگام/NOUN/1 مد/NOUN/1 دریا/NOUN/0 زیر/PREP/0 آب/NOUN/0 می‌روند/VERB/0
+بندر/NOUN/1 انزلی/NOUN/0 یکی/PRON/0 از/PREP/0 پرباران‌ترین/ADJ/1 شهرهای/NOUN/1 ایران/NOUN/0 است/VERB/0
+شهر/NOUN/1 همدان/NOUN/0 پیشینه/NOUN/1 تاریخی/ADJ/1 بسیار/ADV/0 کهنی/ADJ/0 دارد/VERB/0
+آرامگاه/NOUN/1 بوعلی/NOUN/0 سینا/NOUN/0 در/PREP/0 مرکز/NOUN/1 شهر/NOUN/1 همدان/NOUN/0 قرار/NOUN/0 دارد/VERB/0
+آرامگاه/NOUN/1 حافظ/NOUN/0 هر/DET/0 روز/NOUN/0 پذیرای/ADJ/1 دوستداران/NOUN/1 شعر/NOUN/0 است/VERB/0
+آرامگاه/NOUN/1 سعدی/NOUN/0 با/PREP/0 باغ/NOUN/1 باصفایش/NOUN/0 آرامش/NOUN/1 خاصی/ADJ/0 دارد/VERB/0
+آرامگاه/NOUN/1 فردوسی/NOUN/0 در/PREP/0 شهر/NOUN/1 توس/NOUN/0 واقع/ADJ/0 شده/VERB/0 است/VERB/0
+آرامگاه/NOUN/1 خیام/NOUN/0 در/PREP/0 نیشابور/NOUN/0 طراحی/NOUN/1 هندسی/ADJ/1 منحصربه‌فردی/ADJ/0 دارد/VERB/0
+مقبرةالشعرا/NOUN/0 در/PREP/0 تبریز/NOUN/0 مدفن/NOUN/1 شاعران/NOUN/1 نامدار/ADJ/0 از/PREP/0 جمله/NOUN/1 شهریار/NOUN/0 است/VERB/0
+پل/NOUN/1 سی‌وسه‌پل/NOUN/0 روی/PREP/0 زاینده‌رود/NOUN/0 در/PREP/0 دوره/NOUN/1 صفویه/NOUN/0 ساخته/VERB/0 شد/VERB/0
+ارگ/NOUN/1 بم/NOUN/0 بزرگ‌ترین/ADJ/1 سازه/NOUN/1 خشتی/ADJ/1 جهان/NOUN/0 است/VERB/0
+پاسارگاد/NOUN/0 آرامگاه/NOUN/1 کوروش/NOUN/1 بزرگ/ADJ/0 را/CONJ/0 در/PREP/0 خود/PRON/0 جای/NOUN/0 داده/VERB/0 است/VERB/0
+کلیساهای/NOUN/1 تاریخی/ADJ/1 جلفا/NOUN/0 نشانه‌ای/NOUN/0 از/PREP/0 همزیستی/NOUN/1 فرهنگی/ADJ/0 هستند/VERB/0
+قلعه/NOUN/1 رودخان/NOUN/0 در/PREP/0 دل/NOUN/1 جنگل‌های/NOUN/1 فومن/NOUN/0 قرار/NOUN/0 دارد/VERB/0
+چهل‌ستون/NOUN/1 اصفهان/NOUN/0 نقاشی‌های/NOUN/1 دیواری/ADJ/1 بسیار/ADV/0 ارزشمندی/ADJ/0 دارد/VERB/0
+حمام/NOUN/1 فین/NOUN/1 کاشان/NOUN/0 یکی/PRON/0 از/PREP/0 مهم‌ترین/ADJ/1 مکان‌های/NOUN/1 تاریخی/ADJ/1 ایران/NOUN/0 است/VERB/0
+بازار/NOUN/1 بزرگ/ADJ/1 تبریز/NOUN/0 بزرگ‌ترین/ADJ/1 بازار/NOUN/1 سرپوشیده/ADJ/1 جهان/NOUN/0 محسوب/ADJ/0 می‌شود/VERB/0
+باغ/NOUN/1 شازده/NOUN/1 ماهان/NOUN/0 مانند/PREP/0 نگینی/NOUN/0 سبز/ADJ/0 در/PREP/0 دل/NOUN/1 کویر/NOUN/1 کرمان/NOUN/0 است/VERB/0
+سد/NOUN/1 کرخه/NOUN/0 نقش/NOUN/1 مهمی/ADJ/0 در/PREP/0 تامین/NOUN/1 آب/NOUN/0 و/CONJ/0 برق/NOUN/1 منطقه/NOUN/0 دارد/VERB/0
+دانشگاه/NOUN/1 فردوسی/NOUN/1 مشهد/NOUN/0 یکی/PRON/0 از/PREP/0 قطب‌های/NOUN/1 علمی/ADJ/1 شرق/NOUN/1 کشور/NOUN/0 است/VERB/0
+دانشگاه/NOUN/1 شیراز/NOUN/0 در/PREP/0 رشته‌های/NOUN/1 مهندسی/NOUN/0 و/CONJ/0 علوم/NOUN/1 پایه/NOUN/0 اعتبار/NOUN/1 بالایی/ADJ/0 دارد/VERB/0
+دانشگاه/NOUN/1 تبریز/NOUN/0 دومین/ADJ/1 دانشگاه/NOUN/1 قدیمی/ADJ/1 ایران/NOUN/0 است/VERB/0
+پژوهشگاه/NOUN/1 صنعت/NOUN/1 نفت/NOUN/0 فناوری‌های/NOUN/1 بومی/ADJ/1 پالایش/NOUN/0 را/CONJ/0 توسعه/NOUN/0 می‌دهد/VERB/0
+شرکت‌های/NOUN/1 حمل‌ونقل/NOUN/1 ریلی/ADJ/0 واگن‌های/NOUN/1 مسافری/ADJ/1 جدیدی/ADJ/0 وارد/ADJ/0 ناوگان/NOUN/0 کردند/VERB/0
+ایستگاه/NOUN/1 راه‌آهن/NOUN/1 تهران/NOUN/0 روزانه/ADV/0 میزبان/NOUN/1 هزاران/DET/0 مسافر/NOUN/0 است/VERB/0
+کتابخانه/NOUN/1 ملی/ADJ/1 ایران/NOUN/0 آرشیو/NOUN/1 بزرگی/ADJ/0 از/PREP/0 نشریات/NOUN/1 قدیمی/ADJ/0 دارد/VERB/0
+فرهنگستان/NOUN/1 زبان/NOUN/0 و/CONJ/0 ادب/NOUN/1 فارسی/ADJ/0 واژه‌های/NOUN/1 مصوب/ADJ/1 جدید/ADJ/0 را/CONJ/0 منتشر/ADJ/0 کرد/VERB/0
+این/DET/0 فرهنگ/NOUN/1 لغت/NOUN/0 تلفظ/NOUN/1 استاندارد/ADJ/1 کلمات/NOUN/1 دشوار/ADJ/0 را/CONJ/0 مشخص/ADJ/0 کرده/VERB/0 است/VERB/0
+تولید/NOUN/1 گفتار/NOUN/1 فارسی/ADJ/0 بدون/PREP/0 خطای/NOUN/1 تلفظی/ADJ/0 تجربه/NOUN/1 شنیداری/ADJ/1 بسیار/ADV/0 بهتری/ADJ/0 می‌سازد/VERB/0
+کاربران/NOUN/0 انتظار/NOUN/0 دارند/VERB/0 که/CONJ/0 سامانه/NOUN/1 گفتار/NOUN/0 اعداد/NOUN/0 و/CONJ/0 تاریخ‌ها/NOUN/0 را/CONJ/0 طبیعی/ADV/0 بخواند/VERB/0
+خواندن/NOUN/1 دقیق/ADJ/1 کلمات/NOUN/1 انگلیسی/ADJ/0 در/PREP/0 میان/NOUN/1 جملات/NOUN/1 فارسی/ADJ/0 مزیت/NOUN/1 بزرگی/ADJ/0 است/VERB/0
+سبک/ADJ/0 بودن/NOUN/1 موتور/NOUN/0 اجازه/NOUN/0 می‌دهد/VERB/0 روی/PREP/0 دستگاه‌های/NOUN/1 آفلاین/ADJ/0 هم/CONJ/0 بدون/PREP/0 اینترنت/NOUN/0 اجرا/NOUN/0 شود/VERB/0
+هرچه/CONJ/0 پیکره/NOUN/1 آموزشی/ADJ/0 غنی‌تر/ADJ/0 و/CONJ/0 دقیق‌تر/ADJ/0 باشد/VERB/0 خطای/NOUN/1 مدل/NOUN/0 کمتر/ADJ/0 خواهد/VERB/0 شد/VERB/0
+توسعه/NOUN/1 ابزارهای/NOUN/1 آزاد/ADJ/0 به/PREP/0 پیشرفت/NOUN/1 جامعه/NOUN/1 برنامه‌نویسان/NOUN/1 فارسی‌زبان/ADJ/0 کمک/NOUN/0 می‌کند/VERB/0
