@@ -46,7 +46,7 @@ Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sha
 
 | Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
-| **English Dictionary (Delta)** | `data/en_dic.json` | `dbmo/en_dic.bin` (`LDIC v1`) | 188.1 KB | **6,866** base entries (**26** A–Z letter names, **672** exact acronyms/brands/tech tokens like `C++`, `C#`, `F#`, `.NET`, `ChatGPT`, **6,168** lowercase delta/irregulars/contractions) + **197** bigrams (distilled from **51,853**-word `data/en_dic-full.json`) |
+| **English Dictionary (Delta)** | `data/en_dic.json` | `dbmo/en_dic.bin` (`LDIC v1`) | 188.1 KB | **6,866** base entries (**26** A–Z letter names, **672** exact acronyms/brands/tech tokens like `C++`, `C#`, `F#`, `.NET`, `ChatGPT`, **6,168** lowercase delta/irregulars/contractions) + **197** bigrams (distilled from a 51,853-word lexicon) |
 | **English Homographs** | `data/en_homograph_bundle.json` | `dbmo/en_homograph.bin` (`EHOM v2`) | 36.8 KB | **425** heteronyms, **92** cue sets, PoS tags + directional SVO rules + capitalization preference + clause/duplicate windowing |
 | **English LTS Rules (CART)** | `data/en_rules.json` | `dbmo/en_rules.bin` (`ERUL v2`) | 120.7 KB | **26** letter-to-sound CART decision trees (**20,338** nodes, **176** phoneme symbols) + phonological inflection/derivation stemming (`-ing`, `-ed`, `-s/-es`, prefixes/suffixes, `'s` possessives, CamelCase splitting) |
 
@@ -291,7 +291,6 @@ python3 tests/run_tests.py
 │   ├── homograph_bundle.json   # 594 Persian homographs, 811 cues (prev/next/strong), 3,020 bigrams
 │   ├── fa_rules.json           # 734 Persian clitics, numbers, dates, symbols, normalization rules
 │   ├── en_dic.json             # 6,866 English runtime delta entries (abb + exact + lower)
-│   ├── en_dic-full.json        # 51,853-entry full English reference lexicon
 │   ├── en_homograph_bundle.json# 425 English heteronyms, 92 cues, 197 bigrams
 │   └── en_rules.json           # 26 English CART LTS trees (20,338 nodes)
 ├── dbmo/                       # Shared runtime G2P binaries (~2.18 MB) + both TTS neural models

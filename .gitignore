@@ -5,8 +5,9 @@
 /extra/fa2ipa
 /extra/fa_lf_formant
 
-# Legacy unused binary (replaced by dbmo/en_dic.bin)
+# Legacy / local-only reference data (not required to build or run)
 /dbmo/latin_dic.bin
+/data/en_dic-full.json
 
 # Build artifacts & audio outputs
 *.o
