@@ -87,7 +87,7 @@ static void usage(const char *prog) {
         "  -E <file>   override en_homograph.bin path (default: <dir>/en_homograph.bin)\n"
         "  -R <file>   override en_rules.bin path (default: <dir>/en_rules.bin)\n"
         "  -H <file>   override homograph.bin path (default: <dir>/homograph.bin)\n"
-        "  -r <file>   override g2p_rules.bin path (default: <dir>/g2p_rules.bin)\n"
+        "  -r <file>   override fa_rules.bin path (default: <dir>/fa_rules.bin)\n"
         "  -P <file>   override pos_model.bin path (default: <dir>/pos_model.bin)\n"
         "  -Z <file>   override ezafe_model.bin path (default: <dir>/ezafe_model.bin)\n"
         "  -o <file>   output file (default: stdout)\n"
@@ -156,14 +156,27 @@ int main(int argc, char **argv) {
     const char *use_en_homo = pick_path(en_homo_arg, model_dir, "en_homograph.bin", en_homo_buf_path, sizeof(en_homo_buf_path));
     const char *use_en_rule = pick_path(en_rule_arg, model_dir, "en_rules.bin",     en_rule_buf_path, sizeof(en_rule_buf_path));
     const char *use_homo    = pick_path(homo_arg,    model_dir, "homograph.bin",    homo_path_buf,    sizeof(homo_path_buf));
-    const char *use_rules   = pick_path(rules_arg,   model_dir, "g2p_rules.bin",    rules_path_buf,   sizeof(rules_path_buf));
+    const char *use_rules   = pick_path(rules_arg,   model_dir, "fa_rules.bin",     rules_path_buf,   sizeof(rules_path_buf));
     const char *use_pos     = pick_path(pos_arg,     model_dir, "pos_model.bin",    pos_path_buf,     sizeof(pos_path_buf));
     const char *use_ez      = pick_path(ez_arg,      model_dir, "ezafe_model.bin",  ez_path_buf,      sizeof(ez_path_buf));
 
     size_t dict_sz = 0, ldic_sz = 0, en_homo_sz = 0, en_rule_sz = 0, homo_sz = 0, rules_sz = 0, pos_sz = 0, ez_sz = 0;
     unsigned char *dict_buf    = load_file(use_dic,   &dict_sz);
     unsigned char *homo_buf    = load_file(use_homo,  &homo_sz);
-    unsigned char *rules_buf   = load_file(use_rules, &rules_sz);
+    unsigned char *rules_buf   = NULL;
+    if (rules_arg && *rules_arg) {
+        rules_buf = load_file(use_rules, &rules_sz);
+    } else {
+        FILE *probe = fopen(use_rules, "rb");
+        if (probe) {
+            fclose(probe);
+            rules_buf = load_file(use_rules, &rules_sz);
+        } else {
+            char legacy_r[512];
+            join_dir_file(legacy_r, sizeof(legacy_r), model_dir, "g2p_rules.bin");
+            rules_buf = load_file(legacy_r, &rules_sz);
+        }
+    }
     if (!dict_buf || !homo_buf || !rules_buf) {
         free(dict_buf); free(homo_buf); free(rules_buf); free(stdin_text);
         return 1;

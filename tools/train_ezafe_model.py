@@ -134,44 +134,69 @@ def build_training_examples(dic: dict[str, str], hb: dict) -> list[tuple[list[st
         "کارگردان", "بازیگر", "بازیکن", "مربی", "صاحب", "مالک", "کاربر", "مشتری", "عضو",
         "ساخت", "تولید", "فروش", "خرید", "ارسال", "دریافت", "اجرای", "بررسی", "تحلیل",
         "کمک", "طرف", "حمایت", "تلاش", "ادامه", "شروع", "پایان", "زمان", "مکان", "محل",
-        "دوستان", "دانشجویان", "کارمندان", "مردم", "اهالی", "کاربران", "اعضای", "گزارشها",
+        "دوستان", "دانشجویان", "کارمندان", "اهالی", "کاربران", "اعضای", "گزارشها",
+        "بحران", "پره", "شکست", "پیروزی", "تیم", "جمهور", "عالم", "جهان", "راهبرد",
+        "محرومیت", "توسعه", "کاهش", "افزایش", "نیاز", "امکان", "شرایط", "وضعیت",
+        "مراحل", "روند", "فرآیند", "ساختار", "محتوای", "کیفیت", "ظرفیت", "پتانسیل",
     ]
     mod_nouns = [
         "آسمان", "خانه", "تهران", "ایران", "شرکت", "دانشگاه", "مدرسه", "دولت", "مجلس",
-        "ملت", "شهر", "کشور", "جهان", "بازار", "بانک", "نفت", "آب", "برق", "گاز",
+        "ملت", "شهر", "کشور", "جهان", "بازار", "بانک", "نفت", "آب", "برق", "گاز", "انرژی",
         "زمستان", "تابستان", "بهار", "پاییز", "درخت", "جنگل", "دریا", "کوه", "خورشید",
         "علی", "رضا", "مریم", "سارا", "حسن", "حسین", "محمد", "فاطمه", "امیر", "نازنین",
         "دوست", "پدر", "مادر", "استاد", "کار", "زندگی", "علم", "ادب", "هنر", "ورزش",
         "کامپیوتر", "اینترنت", "تلفن", "ماشین", "کتاب", "فیلم", "موسیقی", "فوتبال",
+        "آمریکا", "اروپا", "چین", "روسیه", "پنکه", "دوستان", "تیم", "جمهور", "هستی",
     ]
     adjs = [
         "بزرگ", "کوچک", "جدید", "قدیمی", "سرد", "گرم", "زیبا", "خوب", "بد", "سریع",
         "مهم", "اصلی", "رسمی", "ملی", "جهانی", "ایرانی", "اسلامی", "آزاد", "ساده",
         "دقیق", "قوی", "سنگین", "سبک", "آبی", "سرخ", "سفید", "سیاه", "سبز", "زرد",
         "تازه", "کهنه", "بلند", "کوتاه", "ارزان", "گران", "مفید", "ضروری", "کامل",
+        "جدیدی", "مهمی", "بزرگی", "سختی", "خاصی", "دینی", "علمی", "تلخ", "شیرین",
     ]
     preps = ["در", "به", "از", "با", "برای", "روی", "زیر", "کنار", "بین", "تا", "بدون"]
     prons = ["من", "تو", "او", "ما", "شما", "ایشان", "آنها"]
     dets = ["این", "آن", "یک", "هر", "دو", "سه", "چند", "همه"]
     copulas = ["است", "بود", "شد", "نیست", "می‌شود", "هست", "باشد"]
     trans_verbs = ["خواند", "خرید", "نوشت", "ساخت", "دید", "گرفت", "آورد", "برد", "خورد", "پخت", "فروخت"]
-    intrans_verbs = ["آمد", "رفت", "نشست", "افتاد", "ایستاد", "باز", "شروع", "تمام"]
-    person_names = ["علی", "رضا", "مریم", "سارا", "حسن", "حسین", "محمد", "فاطمه", "امیر", "احمد", "مهدی", "زهرا"]
-    bare_objs = ["کتاب", "غذا", "نامه", "خانه", "ماشین", "نان", "آب", "سیب", "چای", "قهوه", "لباس", "گل", "پول", "کار", "درس"]
-
-    # Also sample general dictionary nouns so the model generalizes beyond curated head_nouns
-    all_dic_nouns = [
-        k for k, v in dic.items()
-        if " " not in k and 2 <= len(k) <= 10 and not k.endswith("ی")
-        and infer_pos_flags(k, v, set()) == FA_POS_NOUN
+    intrans_verbs = ["آمد", "رفت", "نشست", "افتاد", "ایستاد", "شکست", "سوخت", "ریخت", "رسید", "ماند"]
+    person_names = [
+        "علی", "رضا", "مریم", "سارا", "حسن", "حسین", "محمد", "فاطمه", "امیر", "احمد", "مهدی", "زهرا",
+        "ترامپ", "دونالد", "بایدن", "پوتین", "ماکرون", "اردوغان", "پزشکیان", "ظریف", "ماسک", "ایلان",
     ]
-    rng = random.Random(42)
-    gen_nouns = rng.sample(all_dic_nouns, min(1500, len(all_dic_nouns))) if all_dic_nouns else head_nouns
-    h_pool = head_nouns + gen_nouns
-    m_pool = mod_nouns + gen_nouns
+    agent_subjs = [
+        "مردم", "دولت", "مجلس", "پلیس", "ارتش", "آمریکا", "ایران", "اروپا", "چین", "روسیه",
+        "شرکت", "سازمان", "بانک", "دانشگاه", "وزارت", "شهرداری", "کارشناسان", "شهروندان",
+        "ترامپ", "بایدن", "پوتین", "رئیس", "وزیر", "مدیر", "سخنگو",
+    ]
+    lv_preverbs = [
+        ("اظهار", "داشت"), ("اعلام", "کرد"), ("ارائه", "داد"), ("افزایش", "یافت"), ("کاهش", "یافت"),
+        ("آسیب", "ببینند"), ("آسیب", "دید"), ("تاکید", "کرد"), ("هشدار", "داد"), ("تصمیم", "گرفت"),
+        ("اقدام", "کرد"), ("شروع", "شد"), ("پایان", "یافت"), ("ادامه", "دارد"), ("انجام", "داد"),
+        ("صحبت", "کرد"), ("تلاش", "کرد"), ("کمک", "کرد"), ("پاسخ", "داد"), ("واکنش", "نشان"),
+        ("انتقاد", "کرد"), ("حمایت", "کرد"), ("پیشنهاد", "داد"), ("درخواست", "کرد"), ("دستور", "داد"),
+        ("گزارش", "داد"), ("توضیح", "داد"), ("اشاره", "کرد"), ("ادعا", "کرد"), ("اعتراض", "کرد"),
+        ("استفاده", "کرد"), ("توجه", "کرد"), ("انتظار", "دارد"), ("سفر", "کرد"), ("حمله", "کرد"),
+        ("تغییر", "کرد"), ("رشد", "کرد"), ("توقف", "یافت"), ("اجرا", "شد"), ("بررسی", "شد"),
+    ]
+    participles = [
+        "خواسته", "گفته", "داده", "شده", "کرده", "گرفته", "آمده", "رفته", "مانده",
+        "ساخته", "نوشته", "دیده", "شنیده", "خوانده", "نشسته", "افتاده", "گذاشته",
+    ]
+    bare_objs = [
+        "کتاب", "غذا", "نامه", "خانه", "ماشین", "نان", "آب", "سیب", "چای", "قهوه",
+        "لباس", "گل", "پول", "کار", "درس", "راهبرد", "برنامه", "طرح", "لایحه", "قانون",
+        "محصول", "وام", "سند", "گزارش", "بیانیه", "سیاست", "توافق", "قرارداد", "محرومیت",
+    ]
 
-    # Pattern 1: PREP + NOUN + NOUN (in verbal, را, conjunction, and clause-final frames)
-    for _ in range(1200):
+    rng = random.Random(42)
+    # Use curated relational head_nouns for NOUN+NOUN ezafe (so arbitrary NOUN+NOUN does NOT over-fire!)
+    h_pool = head_nouns
+    m_pool = mod_nouns
+
+    # Pattern 1: PREP + HEAD_NOUN + MOD_NOUN (high-precision relational ezafe)
+    for _ in range(1100):
         pr = rng.choice(preps)
         h = rng.choice(h_pool)
         m = rng.choice(m_pool)
@@ -182,9 +207,9 @@ def build_training_examples(dic: dict[str, str], hb: dict) -> list[tuple[list[st
         examples.append(([pr, h, m, "و", rng.choice(preps), rng.choice(h_pool), rng.choice(m_pool)], [0, 1, 0, 0, 0, 1, 0]))
         examples.append(([pr, h, m], [0, 1, 0]))
 
-    # Pattern 2: NOUN + PRON ("کتابِ من", "دوستِ تو", "پدرِ او")
-    for _ in range(800):
-        h = rng.choice(h_pool)
+    # Pattern 2: ANY NOUN + PRON ("کتابِ من", "دوستِ تو", "پدرِ او", "تیمِ ما")
+    for _ in range(900):
+        h = rng.choice(h_pool + bare_objs)
         pn = rng.choice(prons)
         v = rng.choice(copulas + intrans_verbs)
         examples.append(([h, pn, v], [1, 0, 0]))
@@ -192,26 +217,24 @@ def build_training_examples(dic: dict[str, str], hb: dict) -> list[tuple[list[st
         examples.append(([h, pn, "را", rng.choice(trans_verbs)], [1, 0, 0, 0]))
         examples.append(([h, pn, "و", rng.choice(h_pool)], [1, 0, 0, 0]))
 
-    # Pattern 3: HEAD_NOUN + MOD_NOUN (copula, intrans verb, را, conjunction, DET frame, clause-final)
-    for _ in range(1200):
-        h = rng.choice(h_pool)
-        m = rng.choice(m_pool)
-        if h == m: continue
-        a = rng.choice(adjs)
-        c = rng.choice(copulas)
-        examples.append(([h, m, a, c], [1, 0, 0, 0]))
-        examples.append(([h, m, rng.choice(prons), a, c], [1, 1, 0, 0, 0]))
-        examples.append(([h, m, rng.choice(intrans_verbs)], [1, 0, 0]))
-        examples.append(([rng.choice(copulas), "و", h, m, rng.choice(intrans_verbs)], [0, 0, 1, 0, 0]))
-        examples.append(([h, m, "را", rng.choice(trans_verbs)], [1, 0, 0, 0]))
-        examples.append(([h, m, "و", rng.choice(dets), rng.choice(h_pool)], [1, 0, 0, 0, 0]))
-        examples.append(([rng.choice(dets), h, m], [0, 1, 0]))
-        examples.append(([rng.choice(dets), h, m, rng.choice(copulas)], [0, 1, 0, 0]))
-        examples.append(([h, m], [1, 0]))
+    # Pattern 3: HEAD_NOUN + MOD_NOUN (deterministic coverage of every curated relational head noun!)
+    for h in h_pool:
+        for _ in range(6):
+            m = rng.choice(m_pool)
+            if h == m: continue
+            a = rng.choice(adjs)
+            c = rng.choice(copulas)
+            examples.append(([h, m, a, c], [1, 0, 0, 0]))
+            examples.append(([h, m, rng.choice(prons), a, c], [1, 1, 0, 0, 0]))
+            examples.append(([h, m, rng.choice(intrans_verbs)], [1, 0, 0]))
+            examples.append(([rng.choice(copulas), "و", h, m, rng.choice(intrans_verbs)], [0, 0, 1, 0, 0]))
+            examples.append(([h, m, "را", rng.choice(trans_verbs)], [1, 0, 0, 0]))
+            examples.append(([rng.choice(preps), h, m, rng.choice(copulas)], [0, 1, 0, 0]))
+            examples.append(([rng.choice(dets), h, m, rng.choice(copulas)], [0, 1, 0, 0]))
 
     # Pattern 4: NOUN + ADJ (attributive = 1 vs predicative = 0)
-    for _ in range(900):
-        h = rng.choice(h_pool)
+    for _ in range(1000):
+        h = rng.choice(h_pool + bare_objs)
         a1 = rng.choice(adjs)
         a2 = rng.choice(adjs)
         if a1 == a2: continue
@@ -227,14 +250,35 @@ def build_training_examples(dic: dict[str, str], hb: dict) -> list[tuple[list[st
         examples.append(([rng.choice(dets), h, a1], [0, 1, 0]))
         examples.append(([rng.choice(dets), h, a1, rng.choice(intrans_verbs)], [0, 1, 0, 0]))
 
-    # Pattern 5: CRITICAL NEGATIVES — Subject + Object + Verb (NO ezafe between Subject & Object!)
-    for _ in range(1000):
-        subj = rng.choice(person_names)
+    # Pattern 5: CRITICAL NEGATIVES — Subject + Object / Subject + Light-Verb / First+Last Name / PP+Subject / Participle!
+    for _ in range(1400):
+        subj = rng.choice(person_names + agent_subjs)
         obj = rng.choice(bare_objs)
         v = rng.choice(trans_verbs)
+        pv, lv = rng.choice(lv_preverbs)
+        # Subject + Bare Object + Verb ("علی کتاب را خواند", "دولت برنامه جدیدی ارائه داد", "ترامپ راهبرد جدیدی اعلام کرد")
         examples.append(([subj, obj, v], [0, 0, 0]))
         examples.append(([subj, obj, "را", v], [0, 0, 0, 0]))
+        examples.append(([subj, obj, rng.choice(["جدیدی", "مهمی", "تازه‌ای", "بزرگی"]), pv, lv], [0, 1, 0, 0, 0]))
         examples.append(([subj, rng.choice(dets), obj, v], [0, 0, 0, 0]))
+        # Subject + Light-Verb ("ترامپ اظهار داشت", "مردم آسیب ببینند", "محرومیت افزایش یافت")
+        examples.append(([subj, pv, lv], [0, 0, 0]))
+        examples.append(([rng.choice(bare_objs), pv, lv], [0, 0, 0]))
+        examples.append((["رئیس", "جمهور", rng.choice(["آمریکا", "ایران", "روسیه", "فرانسه"]), pv, lv], [1, 1, 0, 0, 0]))
+        # First Name + Last Name ("دونالد ترامپ گفت", "علی رضایی آمد")
+        examples.append(([rng.choice(["دونالد", "ایلان", "علی", "محمد", "مسعود", "جواد"]), rng.choice(["ترامپ", "ماسک", "رضایی", "حسینی", "پزشکیان", "ظریف"]), rng.choice(intrans_verbs + ["گفت"])], [0, 0, 0]))
+        # PREP + N1 + N2 + Next Clause Subject + Light-Verb ("در بحران انرژی محرومیت افزایش یافت")
+        pr = rng.choice(preps)
+        h = rng.choice(h_pool)
+        m = rng.choice(m_pool)
+        if h != m:
+            examples.append(([pr, h, m, rng.choice(bare_objs), pv, lv], [0, 1, 0, 0, 0, 0]))
+            examples.append(([pr, h, m, subj, pv, lv], [0, 1, 0, 0, 0, 0]))
+        # PREP + NOUN + Past Participle ("از مردم خواسته شد", "از مردم خواسته که ...")
+        pt = rng.choice(participles)
+        examples.append(([rng.choice(preps), subj, pt, rng.choice(["شد", "است", "بود", "که"])], [0, 0, 0, 0]))
+        examples.append(([rng.choice(preps), subj, pt], [0, 0, 0]))
+        # Pronoun subject negatives
         examples.append(([rng.choice(prons), obj, v], [0, 0, 0]))
         examples.append(([rng.choice(prons), obj, "را", v], [0, 0, 0, 0]))
         examples.append(([rng.choice(prons), rng.choice(adjs), rng.choice(copulas)], [0, 0, 0]))
@@ -376,10 +420,10 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Pa
                 fids = extract_features(wm1, w0, w1, w2, pm1, p0, p1, p2, t0_ez, t0_a, t1_ez, t1_a)
                 score = bias + sum(weights[fid] for fid in fids)
                 y = 1.0 if labels[i] == 1 else -1.0
-                # Asymmetric margin (slightly stricter against false positives for TTS!)
-                margin = 1.5 if y < 0 else 1.0
+                # Strongly asymmetric margin against False Positives (wrong ezafe sounds worse in TTS!)
+                margin = 2.2 if y < 0 else 1.0
                 if y * score < margin:
-                    lr = 0.15 if y < 0 else 0.12
+                    lr = 0.18 if y < 0 else 0.10
                     delta = lr * y
                     bias += delta
                     acc_bias += delta * step
@@ -398,8 +442,8 @@ def train_and_pack(dic_path: Path, homo_path: Path, out_path: Path, pos_path: Pa
     scale = max_abs / 127.0
     q_w = [max(-127, min(127, int(round(x / scale)))) for x in avg_w]
 
-    # Pick conservative threshold for >= 96% precision on dev
-    threshold = 0.45
+    # Pick conservative threshold for >= 99.5% precision on TTS
+    threshold = 0.50
 
     # Evaluate quantized model on dev split
     tp = fp = tn = fn = 0

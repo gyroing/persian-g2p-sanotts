@@ -5,7 +5,7 @@ mkdir -p dbmo
 
 python3 tools/build_dic_bin.py --in data/dic.json --homograph data/homograph_bundle.json --out dbmo/dic_fa.bin
 python3 tools/build_homograph_bin.py --in data/homograph_bundle.json --out dbmo/homograph.bin
-python3 tools/build_g2p_rules_bin.py --in data/g2p_rules.json --out dbmo/g2p_rules.bin
+python3 tools/build_fa_rules_bin.py --in data/fa_rules.json --out dbmo/fa_rules.bin
 python3 tools/train_pos_model.py --dic data/dic.json --homograph data/homograph_bundle.json --out dbmo/pos_model.bin
 python3 tools/train_ezafe_model.py --dic data/dic.json --homograph data/homograph_bundle.json --pos dbmo/pos_model.bin --out dbmo/ezafe_model.bin
 
@@ -14,12 +14,12 @@ python3 tools/build_en_homograph_bin.py --in data/en_homograph_bundle.json --out
 python3 tools/build_en_rules_bin.py --in data/en_rules.json --out dbmo/en_rules.bin
 
 cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude fa_tts.c -lm -o fa_tts
+if [ -f fa_tts_hq.c ]; then
+  cc -O3 -std=c99 -Wall -Wextra -Wpedantic -Iinclude fa_tts_hq.c src/snt_front_f32.c src/snt_piperlite.c -lm -o fa_tts_hq
+fi
 if [ -f extra/fa2ipa.c ]; then
   cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude extra/fa2ipa.c -lm -o extra/fa2ipa
 fi
 if [ -f extra/fa_lf_formant.c ]; then
   cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic extra/fa_lf_formant.c -lm -o extra/fa_lf_formant
-fi
-if [ -f tts.c ]; then
-  cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude tts.c -lm -o tts
 fi

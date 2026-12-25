@@ -196,9 +196,9 @@ def pack_g2p_rules(rules_path: Path, out_path: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build g2p_rules.bin (FG2P v2) from g2p_rules.json")
-    parser.add_argument("--in", dest="inp", type=Path, default=Path("g2p_rules.json"))
-    parser.add_argument("--out", type=Path, default=Path("g2p_rules.bin"))
+    parser = argparse.ArgumentParser(description="Build fa_rules.bin (FG2P v2) from data/fa_rules.json")
+    parser.add_argument("--in", dest="inp", type=Path, default=Path("data/fa_rules.json"))
+    parser.add_argument("--out", type=Path, default=Path("dbmo/fa_rules.bin"))
     args = parser.parse_args()
     pack_g2p_rules(args.inp, args.out)
 

@@ -96,14 +96,21 @@ def oov_morph_mask(word: str, dic: dict[str, str]) -> int:
         m |= FA_POS_ADJ
     if len(w) >= 4 and any(w.endswith(s) for s in ("یده", "شته", "خته", "فته", "سته", "شده", "کرده", "داده", "گرفته", "یافته")):
         m |= (FA_POS_ADJ | FA_POS_VERB)
-    if len(w) >= 5 and any(w.endswith(s) for s in ("یدم", "یدی", "یدیم", "یدید", "یدند", "شتم", "شتی", "شتیم", "شتید", "شتند", "ختم", "ختی", "ختیم", "ختید", "ختند", "فتم", "فتی", "فتیم", "فتید", "فتند", "ستم", "ستی", "ستیم", "ستید", "ستند")):
+    # Check stem + ی (indefinite / nisba like جدیدی، کلیدی، امیدی، سفیدی) BEFORE past-verb -یدی!
+    if m == 0 and len(w) >= 4 and w.endswith("ی"):
+        stem = w[:-1]
+        if stem in dic:
+            s_flags = infer_pos_flags(stem, dic[stem], set())
+            if (s_flags & (FA_POS_NOUN | FA_POS_ADJ)) and not (s_flags & FA_POS_VERB):
+                m = FA_POS_NOUN | FA_POS_ADJ
+        elif stem.endswith("ا") and stem[:-1] in dic:
+            s_flags = infer_pos_flags(stem[:-1], dic[stem[:-1]], set())
+            if (s_flags & (FA_POS_NOUN | FA_POS_ADJ)) and not (s_flags & FA_POS_VERB):
+                m = FA_POS_NOUN | FA_POS_ADJ
+    if m == 0 and len(w) >= 5 and any(w.endswith(s) for s in ("یدم", "یدی", "یدیم", "یدید", "یدند", "شتم", "شتی", "شتیم", "شتید", "شتند", "ختم", "ختی", "ختیم", "ختید", "ختند", "فتم", "فتی", "فتیم", "فتید", "فتند", "ستم", "ستی", "ستیم", "ستید", "ستند")):
         m |= FA_POS_VERB
     if len(w) >= 4 and any(w.endswith(s) for s in ("ها", "های", "هایی", "هام", "هات", "هاش", "هامان", "هایمان", "هایش", "گان", "یان", "ندگان")):
         m |= FA_POS_NOUN
-    if m == 0 and len(w) >= 4 and w.endswith("ی"):
-        stem = w[:-1]
-        if stem in dic or (stem.endswith("ا") and stem[:-1] in dic):
-            m = FA_POS_NOUN | FA_POS_ADJ
     if m == 0:
         m = FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB
     return m & 0xFF

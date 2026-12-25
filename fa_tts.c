@@ -2,7 +2,7 @@
  * Compile-time headers:
  *   fa_g2p.h, cp_id_table.h, front_q8_meta.h, fsd_q8_meta.h
  * Runtime files:
- *   front_q8.bin, model_q8.bin, dic_fa.bin, homograph.bin, g2p_rules.bin, en_dic.bin, en_homograph.bin, en_rules.bin
+ *   front_q8.bin, model_q8.bin, dic_fa.bin, homograph.bin, fa_rules.bin, pos_model.bin, ezafe_model.bin, en_dic.bin, en_homograph.bin, en_rules.bin
  *
  * Build:
  *   cc -O3 -std=c99 -Wall -Wextra -Iinclude fa_tts.c -lm -o fa_tts
@@ -1060,7 +1060,7 @@ static void usage(const char *prog) {
         "  -m <dir>    base model dir for front_q8.bin, model_q8.bin & G2P bins (default: .)\n"
         "  -d <file>   override dic_fa.bin path (default: <model_dir>/dic_fa.bin)\n"
         "  -H <file>   override homograph.bin path (default: <model_dir>/homograph.bin)\n"
-        "  -r <file>   override g2p_rules.bin path (default: <model_dir>/g2p_rules.bin)\n"
+        "  -r <file>   override fa_rules.bin path (default: <model_dir>/fa_rules.bin)\n"
         "  -P <file>   override pos_model.bin path (default: <model_dir>/pos_model.bin)\n"
         "  -Z <file>   override ezafe_model.bin path (default: <model_dir>/ezafe_model.bin)\n"
         "  -L <file>   override en_dic.bin path (default: <model_dir>/en_dic.bin)\n"
@@ -1138,7 +1138,7 @@ int main(int argc, char **argv) {
     const char *use_dic     = pick_path(dic_arg,     model_dir, "dic_fa.bin",       dic_path_buf,     sizeof(dic_path_buf));
     const char *use_ldic    = pick_path(ldic_arg,    model_dir, "en_dic.bin",       ldic_path_buf,    sizeof(ldic_path_buf));
     const char *use_homo    = pick_path(homo_arg,    model_dir, "homograph.bin",    homo_path_buf,    sizeof(homo_path_buf));
-    const char *use_rules   = pick_path(rules_arg,   model_dir, "g2p_rules.bin",    rules_path_buf,   sizeof(rules_path_buf));
+    const char *use_rules   = pick_path(rules_arg,   model_dir, "fa_rules.bin",     rules_path_buf,   sizeof(rules_path_buf));
     const char *use_pos     = pick_path(pos_arg,     model_dir, "pos_model.bin",    pos_path_buf,     sizeof(pos_path_buf));
     const char *use_ez      = pick_path(ez_arg,      model_dir, "ezafe_model.bin",  ez_path_buf,      sizeof(ez_path_buf));
     const char *use_en_homo = pick_path(en_homo_arg, model_dir, "en_homograph.bin", en_homo_buf_path, sizeof(en_homo_buf_path));
@@ -1205,7 +1205,20 @@ int main(int argc, char **argv) {
     }
 
     unsigned char *homo_buf  = load_file(use_homo,  &homo_sz);
-    unsigned char *rules_buf = load_file(use_rules, &rules_sz);
+    unsigned char *rules_buf = NULL;
+    if (rules_arg && *rules_arg) {
+        rules_buf = load_file(use_rules, &rules_sz);
+    } else {
+        FILE *probe = fopen(use_rules, "rb");
+        if (probe) {
+            fclose(probe);
+            rules_buf = load_file(use_rules, &rules_sz);
+        } else {
+            char legacy_r[512];
+            join_dir_file(legacy_r, sizeof(legacy_r), model_dir, "g2p_rules.bin");
+            rules_buf = load_file(legacy_r, &rules_sz);
+        }
+    }
     if (!homo_buf || !rules_buf) return 1;
 
     size_t pos_sz = 0, ez_sz = 0;

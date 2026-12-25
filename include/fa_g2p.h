@@ -3,7 +3,7 @@
  *   dic_fa.bin     (DFAB v2: flat Persian dictionary + merged homograph bigrams)
  *   latin_dic.bin  (LDIC v1: exact & lowercase Latin-to-Persian dictionary)
  *   homograph.bin  (FHOM v2: homograph entries, cues, lexicon, Bloom filter)
- *   g2p_rules.bin  (FG2P v2: all numbers, currencies, honorifics, symbols, Latin rules,
+ *   fa_rules.bin   (FG2P v2: all numbers, currencies, honorifics, symbols, Latin rules,
  *                   prefixes, clitics, and post-IPA replacements)
  */
 #pragma once
@@ -1284,7 +1284,7 @@ static int utf8_char_len(unsigned char c) {
     return 1;
 }
 
-/* ---- بارگذار قواعد G2P از g2p_rules.bin (FG2P v2) ---- */
+/* ---- بارگذار قواعد G2P فارسی از fa_rules.bin (FG2P v2) ---- */
 
 typedef struct {
     const char     *pool;
@@ -2520,7 +2520,7 @@ static void fa_clean_pre_numbers(FaBuf *buf, const FaG2PRules *rules) {
             i += 2;
             continue;
         }
-        /* ZWNJ + الله -> الله (از g2p_rules.bin) */
+        /* ZWNJ + الله -> الله (از fa_rules.bin) */
         if (c == 0xE2 && i + 3 < n && s[i+1] == 0x80 && s[i+2] == 0x8C) {
             const char *allah_w = fa_rules_kv(rules, "sp.allah");
             size_t alen = strlen(allah_w);
@@ -4522,7 +4522,7 @@ static int fa_clitic_is_nominal(const FaG2PRules *rules, const char *tail) {
     return fa_rules_list_has_exact(rules, rules ? rules->nom_offs : NULL, rules ? rules->n_nom : 0, tail, strlen(tail));
 }
 
-/* نگاشت دقیقِ نامِ حروفِ لاتین که در dic_fa.bin با واژه‌های فارسی هم‌املا هستند (از g2p_rules.bin) */
+/* نگاشت دقیقِ نامِ حروفِ لاتین که در dic_fa.bin با واژه‌های فارسی هم‌املا هستند (از fa_rules.bin) */
 static int fa_latin_letter_ipa(const FaG2PRules *rules, const char *s, size_t len,
                                const char **ipa_out, size_t *ipa_len_out) {
     const char *tbl = fa_rules_kv(rules, "lat.homograph_letters");
@@ -6311,8 +6311,24 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
         };
         if (fa_pos_ends_any(w, wl, PART_SUFS, sizeof(PART_SUFS)/sizeof(PART_SUFS[0]))) m |= (FA_POS_ADJ | FA_POS_VERB);
     }
+    /* «ی» نکره یا صفت نسبی روی ریشهٔ دیکشنری (پیش از پسوند ماضی -یدی تا «جدیدی/کلیدی/سفیدی» فعل نشود!) */
+    if (m == 0u && nch >= 4 && wl >= 4 && (unsigned char)w[wl - 2] == 0xDB && (unsigned char)w[wl - 1] == 0x8C && d) {
+        char stem[96];
+        size_t sl = wl - 2;
+        memcpy(stem, w, sl);
+        stem[sl] = '\0';
+        uint8_t sp = 0u;
+        if (fa_dict_find_exact_pos(d, stem, &sp) && (sp & (FA_POS_NOUN | FA_POS_ADJ)) && !(sp & FA_POS_VERB)) {
+            m = FA_POS_NOUN | FA_POS_ADJ;
+        } else if (sl >= 4 && (unsigned char)stem[sl - 2] == 0xD8 && (unsigned char)stem[sl - 1] == 0xA7) {
+            stem[sl - 2] = '\0';
+            if (fa_dict_find_exact_pos(d, stem, &sp) && (sp & (FA_POS_NOUN | FA_POS_ADJ)) && !(sp & FA_POS_VERB)) {
+                m = FA_POS_NOUN | FA_POS_ADJ;
+            }
+        }
+    }
     /* افعال ماضی با شناسه (ـیدم/ـیدند/ـشتم/ـشتند/...) */
-    if (nch >= 5) {
+    if (m == 0u && nch >= 5) {
         static const char *const PAST_SUFS[] = {
             "\xDB\x8C\xD8\xAF\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C", "\xDB\x8C\xD8\xAF\xDB\x8C\xD9\x85", "\xDB\x8C\xD8\xAF\xDB\x8C\xD8\xAF", "\xDB\x8C\xD8\xAF\xD9\x86\xD8\xAF",
             "\xD8\xB4\xD8\xAA\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C", "\xD8\xB4\xD8\xAA\xDB\x8C\xD9\x85", "\xD8\xB4\xD8\xAA\xDB\x8C\xD8\xAF", "\xD8\xB4\xD8\xAA\xD9\x86\xD8\xAF",
@@ -6332,19 +6348,6 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
             "\xD9\x86\xD8\xAF\xDA\xAF\xD8\xA7\xD9\x86"
         };
         if (fa_pos_ends_any(w, wl, PL_SUFS, sizeof(PL_SUFS)/sizeof(PL_SUFS[0]))) m |= FA_POS_NOUN;
-    }
-    /* «ی» نکره یا صفت نسبی روی ریشهٔ دیکشنری -> NOUN|ADJ تا Viterbi در بافت تصمیم بگیرد */
-    if (m == 0u && nch >= 4 && wl >= 4 && (unsigned char)w[wl - 2] == 0xDB && (unsigned char)w[wl - 1] == 0x8C && d) {
-        char stem[96];
-        size_t sl = wl - 2;
-        memcpy(stem, w, sl);
-        stem[sl] = '\0';
-        if (fa_dict_find(d, stem) != NULL) {
-            m = FA_POS_NOUN | FA_POS_ADJ;
-        } else if (sl >= 4 && (unsigned char)stem[sl - 2] == 0xD8 && (unsigned char)stem[sl - 1] == 0xA7) {
-            stem[sl - 2] = '\0';
-            if (fa_dict_find(d, stem) != NULL) m = FA_POS_NOUN | FA_POS_ADJ;
-        }
     }
     if (m == 0u) m = (uint8_t)(FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB);
     return m;
@@ -6512,6 +6515,125 @@ typedef struct {
     int         is_en;
 } FaEzClauseTok;
 
+/* محافظ‌های دقیق ضد کسرهٔ اشتباه برای فعل مرکب و صفت مفعولی (مثل «ترامپ اظهار داشت»، «مردم آسیب ببینند»، «از مردم خواسته») */
+static int fa_ez_is_lv_preverb(const char *w) {
+    static const char *const PREVERBS[] = {
+        "\xD8\xA7\xD8\xB8\xD9\x87\xD8\xA7\xD8\xB1",             /* اظهار */
+        "\xD8\xA7\xD8\xB9\xD9\x84\xD8\xA7\xD9\x85",             /* اعلام */
+        "\xD8\xA7\xD8\xB1\xD8\xA7\xD8\xA6\xD9\x87",             /* ارائه */
+        "\xD8\xA7\xD9\x81\xD8\xB2\xD8\xA7\xDB\x8C\xD8\xB4",     /* افزایش */
+        "\xDA\xA9\xD8\xA7\xD9\x87\xD8\xB4",                     /* کاهش */
+        "\xD8\xA2\xD8\xB3\xDB\x8C\xD8\xA8",                     /* آسیب */
+        "\xD8\xAA\xD8\xA7\xDA\xA9\xDB\x8C\xD8\xAF",             /* تاکید */
+        "\xD8\xAA\xD8\xA3\xDA\xA9\xDB\x8C\xD8\xAF",             /* تأکید */
+        "\xD9\x87\xD8\xB4\xD8\xAF\xD8\xA7\xD8\xB1",             /* هشدار */
+        "\xD8\xAA\xD8\xB5\xD9\x85\xDB\x8C\xD9\x85",             /* تصمیم */
+        "\xD8\xA7\xD9\x82\xD8\xAF\xD8\xA7\xD9\x85",             /* اقدام */
+        "\xD8\xB4\xD8\xB1\xD9\x88\xD8\xB9",                     /* شروع */
+        "\xD8\xA2\xD8\xBA\xD8\xA7\xD8\xB2",                     /* آغاز */
+        "\xD9\xBE\xD8\xA7\xDB\x8C\xD8\xA7\xD9\x86",             /* پایان */
+        "\xD8\xAA\xD9\x85\xD8\xA7\xD9\x85",                     /* تمام */
+        "\xD8\xA7\xD8\xAF\xD8\xA7\xD9\x85\xD9\x87",             /* ادامه */
+        "\xD8\xA7\xD9\x86\xD8\xAC\xD8\xA7\xD9\x85",             /* انجام */
+        "\xD8\xAD\xD8\xB1\xDA\xA9\xD8\xAA",                     /* حرکت */
+        "\xD8\xB5\xD8\xAD\xD8\xA8\xD8\xAA",                     /* صحبت */
+        "\xD8\xAA\xD9\x84\xD8\xA7\xD8\xB4",                     /* تلاش */
+        "\xD9\xBE\xD8\xA7\xD8\xB3\xD8\xAE",                     /* پاسخ */
+        "\xD9\x88\xD8\xA7\xDA\xA9\xD9\x86\xD8\xB4",             /* واکنش */
+        "\xD8\xA7\xD9\x86\xD8\xAA\xD9\x82\xD8\xA7\xD8\xAF",     /* انتقاد */
+        "\xD8\xAD\xD9\x85\xD8\xA7\xDB\x8C\xD8\xAA",             /* حمایت */
+        "\xD9\xBE\xDB\x8C\xD8\xB4\xD9\x86\xD9\x87\xD8\xA7\xD8\xAF", /* پیشنهاد */
+        "\xD8\xAF\xD8\xB1\xD8\xAE\xD9\x88\xD8\xA7\xD8\xB3\xD8\xAA", /* درخواست */
+        "\xD8\xAF\xD8\xB3\xD8\xAA\xD9\x88\xD8\xB1",             /* دستور */
+        "\xD8\xA7\xD8\xAC\xD8\xA7\xD8\xB2\xD9\x87",             /* اجازه */
+        "\xDA\xAF\xD8\xB2\xD8\xA7\xD8\xB1\xD8\xB4",             /* گزارش */
+        "\xD8\xAA\xD9\x88\xD8\xB6\xDB\x8C\xD8\xAD",             /* توضیح */
+        "\xD8\xA7\xD8\xB4\xD8\xA7\xD8\xB1\xD9\x87",             /* اشاره */
+        "\xD8\xA7\xD8\xAF\xD8\xB9\xD8\xA7",                     /* ادعا */
+        "\xD8\xA7\xD8\xB9\xD8\xAA\xD8\xB1\xD8\xA7\xD8\xB6",     /* اعتراض */
+        "\xD8\xA7\xD8\xB3\xD8\xAA\xD9\x81\xD8\xA7\xD8\xAF\xD9\x87", /* استفاده */
+        "\xD8\xAA\xD9\x88\xD8\xAC\xD9\x87",                     /* توجه */
+        "\xD8\xA7\xD9\x86\xD8\xAA\xD8\xB8\xD8\xA7\xD8\xB1",     /* انتظار */
+        "\xD8\xB3\xD9\x81\xD8\xB1",                             /* سفر */
+        "\xD8\xAD\xD9\x85\xD9\x84\xD9\x87",                     /* حمله */
+        "\xD8\xAF\xD9\x81\xD8\xA7\xD8\xB9",                     /* دفاع */
+        "\xD8\xAA\xD8\xBA\xDB\x8C\xDB\x8C\xD8\xB1",             /* تغییر */
+        "\xD8\xB1\xD8\xB4\xD8\xAF",                             /* رشد */
+        "\xD8\xAA\xD9\x88\xD9\x82\xD9\x81",                     /* توقف */
+        "\xD8\xA7\xD8\xAC\xD8\xB1\xD8\xA7",                     /* اجرا */
+        "\xD8\xA8\xD8\xB1\xD8\xB1\xD8\xB3\xDB\x8C",             /* بررسی */
+        "\xD8\xB7\xD9\x88\xD9\x84",                             /* طول */
+        "\xD9\x88\xD8\xAC\xD9\x88\xD8\xAF",                     /* وجود */
+        "\xD9\x82\xD8\xB1\xD8\xA7\xD8\xB1",                     /* قرار */
+        "\xD9\x86\xD8\xB4\xD8\xA7\xD9\x86",                     /* نشان */
+        "\xD8\xA7\xD8\xAA\xD9\x81\xD8\xA7\xD9\x82",             /* اتفاق */
+        "\xD8\xB1\xD8\xAE",                                     /* رخ */
+        "\xD8\xAE\xD8\xB3\xD8\xA7\xD8\xB1\xD8\xAA",             /* خسارت */
+        "\xD8\xB5\xD8\xAF\xD9\x85\xD9\x87",                     /* صدمه */
+        "\xD8\xB6\xD8\xB1\xD8\xA8\xD9\x87",                     /* ضربه */
+        "\xD8\xB4\xD8\xB1\xDA\xA9\xD8\xAA",                     /* شرکت */
+        "\xD8\xAD\xD8\xB6\xD9\x88\xD8\xB1",                     /* حضور */
+        "\xD8\xA7\xDB\x8C\xD8\xAC\xD8\xA7\xD8\xAF",             /* ایجاد */
+        "\xD8\xAA\xD8\xB4\xDA\xA9\xDB\x8C\xD9\x84",             /* تشکیل */
+        "\xD8\xAA\xD8\xB5\xD9\x88\xDB\x8C\xD8\xA8",             /* تصویب */
+        "\xD9\x84\xD8\xBA\xD9\x88",                             /* لغو */
+        "\xD9\x85\xD8\xAD\xDA\xA9\xD9\x88\xD9\x85",             /* محکوم */
+        "\xD8\xA8\xD8\xA7\xD8\xB2\xD8\xAF\xD8\xA7\xD8\xB4\xD8\xAA", /* بازداشت */
+        "\xD8\xAF\xD8\xB3\xD8\xAA\xDA\xAF\xDB\x8C\xD8\xB1",     /* دستگیر */
+        "\xD9\x85\xD8\xB7\xD8\xB1\xD8\xAD",                     /* مطرح */
+        "\xD9\x85\xD9\x86\xD8\xAA\xD8\xB4\xD8\xB1",             /* منتشر */
+        "\xD9\x85\xD9\x86\xD8\xAC\xD8\xB1",                     /* منجر */
+        "\xD9\x85\xD9\x88\xD8\xAC\xD8\xA8",                     /* موجب */
+        "\xD8\xA8\xD8\xA7\xD8\xB9\xD8\xAB",                     /* باعث */
+        "\xD8\xAE\xD9\x88\xD8\xA7\xD9\x87\xD8\xA7\xD9\x86",     /* خواهان */
+    };
+    for (size_t k = 0; k < sizeof(PREVERBS) / sizeof(PREVERBS[0]); k++) {
+        if (strcmp(w, PREVERBS[k]) == 0) return 1;
+    }
+    return 0;
+}
+
+static int fa_ez_is_past_participle(const FaDict *d, const char *w) {
+    if (!w || !*w) return 0;
+    size_t wl = strlen(w);
+    if (wl < 6 || (unsigned char)w[wl - 2] != 0xD9 || (unsigned char)w[wl - 1] != 0x87) return 0; /* پایان با «ه» */
+    uint8_t m = 0u;
+    if (d && fa_dict_find_exact_pos(d, w, &m) && (m & FA_POS_VERB) != 0u) return 1;
+    /* پسوندهای صفت مفعولی OOV (یده، شته، خته، فته، سته، شده، کرده، داده، گرفته، یافته) */
+    static const char *const PART_ENDS[] = {
+        "\xDB\x8C\xD8\xAF\xD9\x87", "\xD8\xB4\xD8\xAA\xD9\x87", "\xD8\xAE\xD8\xAA\xD9\x87",
+        "\xD9\x81\xD8\xAA\xD9\x87", "\xD8\xB3\xD8\xAA\xD9\x87", "\xD8\xB4\xD8\xAF\xD9\x87",
+        "\xDA\xA9\xD8\xB1\xD8\xAF\xD9\x87", "\xD8\xAF\xD8\xA7\xD8\xAF\xD9\x87",
+        "\xDA\xAF\xD8\xB1\xD9\x81\xD8\xAA\xD9\x87", "\xDB\x8C\xD8\xA7\xD9\x81\xD8\xAA\xD9\x87"
+    };
+    if (fa_pos_ends_any(w, wl, PART_ENDS, sizeof(PART_ENDS)/sizeof(PART_ENDS[0]))) return 1;
+    /* صفت‌های مفعولی متداول که ممکن است در دیکشنری بدون بیت فعل باشند (خواسته، گفته، ...) */
+    static const char *const PARTS[] = {
+        "\xD8\xAE\xD9\x88\xD8\xA7\xD8\xB3\xD8\xAA\xD9\x87", /* خواسته */
+        "\xDA\xAF\xD9\x81\xD8\xAA\xD9\x87",                 /* گفته */
+        "\xD8\xAF\xD8\xA7\xD8\xAF\xD9\x87",                 /* داده */
+        "\xD8\xB4\xD8\xAF\xD9\x87",                         /* شده */
+        "\xDA\xA9\xD8\xB1\xD8\xAF\xD9\x87",                 /* کرده */
+        "\xDA\xAF\xD8\xB1\xD9\x81\xD8\xAA\xD9\x87",         /* گرفته */
+        "\xD8\xA2\xD9\x85\xD8\xAF\xD9\x87",                 /* آمده */
+        "\xD8\xB1\xD9\x81\xD8\xAA\xD9\x87",                 /* رفته */
+        "\xD9\x85\xD8\xA7\xD9\x86\xD8\xAF\xD9\x87",         /* مانده */
+        "\xD8\xB3\xD8\xA7\xD8\xAE\xD8\xAA\xD9\x87",         /* ساخته */
+        "\xD9\x86\xD9\x88\xD8\xB4\xD8\xAA\xD9\x87",         /* نوشته */
+        "\xD8\xAF\xDB\x8C\xD8\xAF\xD9\x87",                 /* دیده */
+        "\xD8\xB4\xD9\x86\xDB\x8C\xD8\xAF\xD9\x87",         /* شنیده */
+        "\xD8\xAE\xD9\x88\xD8\xA7\xD9\x86\xD8\xAF\xD9\x87", /* خوانده */
+        "\xDA\xAF\xD8\xB0\xD8\xA7\xD8\xB4\xD8\xAA\xD9\x87", /* گذاشته */
+        "\xD8\xA8\xD8\xB1\xD8\xAF\xD8\xA7\xD8\xB4\xD8\xAA\xD9\x87", /* برداشته */
+        "\xD9\x86\xD8\xB4\xD8\xB3\xD8\xAA\xD9\x87",         /* نشسته */
+        "\xD8\xA7\xD9\x81\xD8\xAA\xD8\xA7\xD8\xAF\xD9\x87", /* افتاده */
+    };
+    for (size_t k = 0; k < sizeof(PARTS) / sizeof(PARTS[0]); k++) {
+        if (strcmp(w, PARTS[k]) == 0) return 1;
+    }
+    return 0;
+}
+
 static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t ntok,
                                const FaDict *d, const FaG2PRules *rules,
                                const FaEzafeModel *ez, const FaPosModel *pos,
@@ -6523,13 +6645,18 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
     for (size_t i = 0; i < ntok; i++) ptrs[i] = toks[i].w;
     fa_pos_tag_clause(pos, d, ptrs, ntok, cpos);
 
+    int prev_injected_ez = 0;
     for (size_t i = 0; i < ntok; i++) {
         if (i > 0) {
             fabuf_append_n(out, toks[i - 1].raw_end, (size_t)(toks[i].raw_start - toks[i - 1].raw_end));
         }
         fabuf_append_n(out, toks[i].raw_start, (size_t)(toks[i].raw_end - toks[i].raw_start));
 
-        if (i + 1 >= ntok || toks[i].is_en || *(toks[i].raw_end) != ' ') continue;
+        int cur_injected = 0;
+        if (i + 1 >= ntok || toks[i].is_en || *(toks[i].raw_end) != ' ') {
+            prev_injected_ez = toks[i].has_ez;
+            continue;
+        }
 
         const char *w0 = toks[i].w;
         const char *w1 = toks[i + 1].w;
@@ -6548,10 +6675,10 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                          ((p0 & (FA_POS_CONJ | FA_POS_DET | FA_POS_PRON | FA_POS_ADV | FA_POS_PREP)) != 0u) ||
                          ((p0 & FA_POS_VERB) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) ||
                          fa_ez_has_indef_or_poss_clitic(d, w0);
-        if (w0_blocked) continue;
+        if (w0_blocked) { prev_injected_ez = toks[i].has_ez; continue; }
 
         int w1_is_en = toks[i + 1].is_en;
-        if (!w1_is_en && toks[i + 1].letters < 2) continue;
+        if (!w1_is_en && toks[i + 1].letters < 2) { prev_injected_ez = 0; continue; }
 
         const char *v1 = w1_is_en ? NULL : fa_dict_find(d, w1);
         int t1_ez = 0, t1_adj = 0;
@@ -6561,9 +6688,16 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
             fa_starts_with_mi_zwnj(w1, sp_mi, mi_len, sp_nemi, nemi_len) ||
             (blk_next && *blk_next && fa_space_list_contains(blk_next, w1)) ||
             ((p1 & (FA_POS_CONJ | FA_POS_PREP | FA_POS_DET)) != 0u) ||
-            ((p1 & FA_POS_VERB) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+            ((p1 & FA_POS_VERB) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) ||
+            (!t1_adj && fa_ez_is_past_participle(d, w1))
         );
-        if (w1_blocked) continue;
+        if (w1_blocked) { prev_injected_ez = 0; continue; }
+
+        /* محافظ ۲: واژهٔ OOV (مثل اسامی خاص «ترامپ»، «دونالد»، «پوتین») قبل از اسم نباید کسره بگیرد */
+        if (!w1_is_en && v0 == NULL && (p1 & FA_POS_NOUN) && !t1_adj && !(p1 & (FA_POS_ADJ | FA_POS_PRON))) {
+            prev_injected_ez = 0;
+            continue;
+        }
 
         /* محافظ ۱: اگر جفت «W0 W1» خودش هم‌آیند/بایگرام در دیکشنری است، کسره تزریق نکن */
         int is_mw = 0;
@@ -6577,11 +6711,13 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                 if (fa_dict_find(d, pair) != NULL) is_mw = 1;
             }
         }
-        if (is_mw) continue;
+        if (is_mw) { prev_injected_ez = 0; continue; }
 
         const char *w2 = (i + 2 < ntok) ? toks[i + 2].w : "<EOS>";
         int w2_is_copula_block = 0;
         int w2_is_num_sign_block = 0;
+        int w2_is_verb = (i + 2 < ntok && !toks[i + 2].is_en) &&
+                         ((p2 & FA_POS_VERB) != 0u || fa_starts_with_mi_zwnj(w2, sp_mi, mi_len, sp_nemi, nemi_len));
         if (i + 2 < ntok && !toks[i + 2].is_en) {
             if (fa_starts_with_mi_zwnj(w2, sp_mi, mi_len, sp_nemi, nemi_len) ||
                 (blk_w3 && *blk_w3 && fa_space_list_contains(blk_w3, w2))) {
@@ -6593,7 +6729,20 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                 w2_is_num_sign_block = 1;
             }
         }
-        if (w2_is_num_sign_block) continue;
+        if (w2_is_num_sign_block) { prev_injected_ez = 0; continue; }
+
+        /* محافظ ۳: پیش‌فعل فعل مرکب + فعل (مثل «ترامپ اظهار داشت»، «مردم آسیب ببینند»، «محرومیت افزایش یافت») */
+        if (!w1_is_en && w2_is_verb && fa_ez_is_lv_preverb(w1)) {
+            prev_injected_ez = 0;
+            continue;
+        }
+
+        /* محافظ ۴: جلوگیری از زنجیرهٔ بی‌رویهٔ اسم+اسم پس از گروه حرف‌اضافه (مثل «در بحرانِ انرژی محرومیت...») */
+        if (!w1_is_en && prev_injected_ez && (p1 & FA_POS_NOUN) && !t1_adj && !(p1 & (FA_POS_ADJ | FA_POS_PRON)) &&
+            i >= 2 && (cpos[i - 2] & FA_POS_PREP)) {
+            prev_injected_ez = 0;
+            continue;
+        }
 
         int inject = 0;
         if (t1_adj && !w2_is_copula_block) {
@@ -6613,7 +6762,9 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         }
         if (inject) {
             fabuf_append_n(out, FA_EZAFE_MARK, 3);
+            cur_injected = 1;
         }
+        prev_injected_ez = cur_injected;
     }
 }
 

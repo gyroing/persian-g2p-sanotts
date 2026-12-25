@@ -1,10 +1,12 @@
-# PersianG2P & sanoTTS Nano
+# PersianG2P & sanoTTS (Nano + PiperLite)
 
 > **🇬🇧 English** | **[🇮🇷 فارسی (README.fa.md)](README.fa.md)**
 
-**PersianG2P** is a standalone, zero-dependency, pure-C99 **Persian + English Grapheme-to-Phoneme (G2P)** engine — **100% independent of eSpeak-ng** — featuring automatic language-tagged streaming (`FA` / `EN` / `PUNCT`), context-aware homograph disambiguation for both languages, Persian ezafe detection, and compact memory-mappable binary lexicons.
+**PersianG2P** is a standalone, zero-dependency, pure-C99 **Persian + English Grapheme-to-Phoneme (G2P)** engine — **100% independent of eSpeak-ng** — featuring automatic language-tagged streaming (`FA` / `EN` / `PUNCT`), an 8-class contextual Viterbi Persian POS tagger (`FPOS v1`), a high-precision Persian Ezafe scorer (`FEZF v1`), context-aware homograph disambiguation for both languages, natural Jalali & Gregorian date reading, and compact memory-mappable binary tables.
 
-Bundled alongside it is **sanoTTS Nano** (`fa_tts.c`), an ultra-lightweight **sub-1 MB (667.6 KB)** int8-quantized neural Text-to-Speech engine in pure C99 that synthesizes natural 22.05 kHz Persian (and code-switched English) speech with zero external libraries.
+Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sharing the exact same G2P frontend and `dbmo/` directory:
+1. **sanoTTS Nano (`fa_tts.c`)**: ultra-compact **sub-1 MB (667.6 KB)** `int8` neural TTS (22.05 kHz).
+2. **sanoTTS PiperLite (`fa_tts_hq.c`)**: higher-fidelity **6.1 MB** `fp32` neural TTS (22.05 kHz, RTF ≈ 0.13 on CPU, ARM NEON / OpenMP friendly).
 
 **License:** [CC BY 4.0](LICENSE) (Creative Commons Attribution 4.0 International)
 
@@ -13,14 +15,14 @@ Bundled alongside it is **sanoTTS Nano** (`fa_tts.c`), an ultra-lightweight **su
 ## Highlights
 
 - **Zero Dependencies (Pure C99 + `libm`)**: No eSpeak-ng, no ONNX Runtime, no PyTorch, no ICU, no Python at runtime. Compiles anywhere with a C99 compiler (`gcc`, `clang`, Termux, Android NDK, embedded Linux, Raspberry Pi, HaikuOS, WebAssembly).
-- **True Bilingual G2P with Language Detection**: `fa_g2p_stream()` automatically separates Persian (`FA_LANG_FA`), English (`FA_LANG_EN`), and punctuation (`FA_LANG_PUNCT`) spans, outputting standard Persian IPA and standard US English IPA independently — ready for any TTS frontend or speech pipeline.
-- **Context-Aware Homograph Disambiguation, POS Tagging & Ezafe Prediction**:
-  - **Persian Contextual POS Tagger (`FPOS v1`, 64.1 KB `int8`)**: Lexicon-constrained 8-class Viterbi Averaged Perceptron paired with a `DFAB v3` 1-byte POS bitmask and runtime OOV morphological analyzer (`NOUN`, `ADJ`, `VERB`, `PREP`, `DET`, `PRON`, `ADV`, `CONJ`) — disambiguates `NOUN/VERB`, `PREP/NOUN`, `ADJ/ADV`, `DET/PRON`, and OOV words in microseconds.
-  - **Persian Ezafe Scorer (`FEZF v1`, 32.0 KB `int8`)**: Lightweight hashed Averaged Perceptron driven by `FPOS v1` contextual tags plus strict guards (predicate adjectives, subject–object boundaries, indefinite `-ی`, possessive clitics, and numeric signs).
-  - **Persian Homographs (`FHOM v3`)**: 3-layer disambiguator (bigrams → 10 SOV syntactic rule families + multi-position explicit diacritic filtering + ezafe constraints → directional `prev`/`next` & 2× `strong` cue voting + `FPOS v1`/`DFAB v3` contextual POS scoring + 4096-bit Bloom filter).
+- **True Bilingual G2P with Language Detection**: `fa_g2p_stream()` automatically separates Persian (`FA_LANG_FA`), English (`FA_LANG_EN`), and punctuation (`FA_LANG_PUNCT`) spans, outputting standard Persian IPA and standard US English IPA independently — ready for any external TTS/ASR engine.
+- **Context-Aware POS Tagging, Ezafe Prediction & Homograph Disambiguation**:
+  - **Persian Contextual POS Tagger (`FPOS v1`, 64.1 KB `int8`)**: Lexicon-constrained 8-class Viterbi Averaged Perceptron paired with a `DFAB v3` 1-byte POS bitmask and runtime OOV morphological analyzer (`NOUN`, `ADJ`, `VERB`, `PREP`, `DET`, `PRON`, `ADV`, `CONJ`).
+  - **Persian Ezafe Scorer (`FEZF v1`, 32.0 KB `int8`)**: High-precision (`P=99.92%` on dev) hashed Averaged Perceptron driven by `FPOS v1` contextual tags plus strict syntactic guards against false positives (light-verb preverbs, past participles, OOV proper names, predicate adjectives, subject–object boundaries, post-PP noun chains, indefinite `-ی`, and possessive clitics).
+  - **Persian Homographs (`FHOM v3`)**: 3-layer disambiguator (bigrams → 10 SOV syntactic rule families + explicit diacritic filtering + ezafe constraints → directional `prev`/`next` & 2× `strong` cue voting + `FPOS v1`/`DFAB v3` contextual POS scoring + 4096-bit Bloom filter).
   - **English Homographs (`EHOM v2`)**: 3-layer disambiguator (idiomatic bigrams → directional left/right SVO syntactic rules + capitalization signal + clause/duplicate-homograph windowing → weighted semantic cue voting).
-- **Sub-1 MB Neural TTS (`sanoTTS Nano`)**: Complete neural duration predictor + acoustic frontend + spectral vocoder in just **683,672 bytes (667.6 KB)** of int8 weights, with optional ARM NEON / dotprod SIMD acceleration.
-- **Data-Driven Binary Architecture**: All dictionaries, homographs, clitics, symbols, and English CART LTS trees live in external `.bin` files built from human-editable JSON using pure Python stdlib tools (`tools/build_*.py`) plus a browser-based homograph editor (`tools/homograph_editor-v4.html`).
+- **Two Pure-C99 Neural Speech Engines (Nano 667 KB + PiperLite 6.1 MB)**: Pick sub-1 MB footprint (`fa_tts`) or higher vocal fidelity (`fa_tts_hq`) with identical CLI flags (`-m dbmo`).
+- **Data-Driven Binary Architecture**: All dictionaries, homographs, rules, POS/Ezafe weights, and English CART LTS trees live in `dbmo/*.bin`, built from editable JSONs in `data/` using pure Python 3 stdlib scripts (`tools/`), plus a browser-based homograph editor (`tools/homograph_editor-v4.html`).
 
 ---
 
@@ -28,126 +30,164 @@ Bundled alongside it is **sanoTTS Nano** (`fa_tts.c`), an ultra-lightweight **su
 
 ### Persian G2P ([`include/fa_g2p.h`](include/fa_g2p.h))
 
-| Component | Source JSON | Runtime Binary | Size | Counts & Capabilities |
+| Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
-| **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.24 MB | **36,478** base entries + **3,020** disambiguating bigrams = **39,509** runtime keys + **1-byte POS bitmask** per entry (**428** `\|ez` + **214** `\|adj` ezafe-tagged entries) |
+| **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.24 MB | **36,478** base entries + **3,020** disambiguating bigrams = **39,509** runtime keys + **1-byte POS bitmask** per entry (**428** `\|ez` + **214** `\|adj`) |
 | **Persian Homographs** | `data/homograph_bundle.json` | `dbmo/homograph.bin` (`FHOM v3`) | 136.1 KB | **594** homograph entries (**41** with directional `prev`/`next`/`strong` cues), **811** normalized cue sets, **39** lexical rule tables, **10** SOV rule families |
+| **Persian Rules & Morphology** | `data/fa_rules.json` | `dbmo/fa_rules.bin` (`FG2P v2`) | 45.9 KB | **734** attached clitic/affix rules (consonant / vowel-ɑ / vowel-u,i / silent-h allomorphs + stress shift), **345** nominal clitics, **39** symbol mappings, **17** compound prefixes, **13** honorifics/abbreviations, Jalali & Gregorian month tables |
 | **Persian POS Tagger** | `tools/train_pos_model.py` | `dbmo/pos_model.bin` (`FPOS v1`) | 64.1 KB | **8-class** lexicon-constrained Viterbi `int8` Averaged Perceptron (**8,192** hashed buckets + `8×8` transition matrix + runtime OOV morphology) |
-| **Persian Ezafe Scorer** | `tools/train_ezafe_model.py` | `dbmo/ezafe_model.bin` (`FEZF v1`) | 32.0 KB | **32,768**-bucket `int8` hashed Averaged Perceptron powered by `FPOS v1` contextual tags (`P=99.68%`, `R=97.78%`, `F1=98.72%` on dev) |
-| **Persian Rules & Morphology** | `data/g2p_rules.json` | `dbmo/g2p_rules.bin` (`FG2P v2`) | 45.9 KB | **734** attached clitic/affix rules (allomorphs for consonant / vowel-ɑ / vowel-u,i / silent-h + stress shift), **345** nominal clitics, **39** symbol mappings, **17** compound prefixes, **13** honorifics/abbreviations, Jalali & Gregorian month tables |
+| **Persian Ezafe Scorer** | `tools/train_ezafe_model.py` | `dbmo/ezafe_model.bin` (`FEZF v1`) | 32.0 KB | **32,768**-bucket `int8` hashed Averaged Perceptron powered by `FPOS v1` (`P=99.92%`, `R=97.20%`, `F1=98.54%` on dev) |
 
 **Persian Text Normalization & Linguistic Features:**
 - Numbers up to **999 trillion** (15 digits), fractions (`1/2`, `3/4`), decimals, percentages, currencies (`$`, `€`, `£`, `¥`, `﷼`), **natural Jalali & Gregorian dates** (`1404/05/12` & `12/05/1404` → *«دوازدهمِ مردادِ هزار و چهارصد و چهار»*; `2026-12-25` & `12/25/2026` → *«بیست و پنجمِ دسامبرِ دو هزار و بیست و شش»*), times (`14:30`, `08:05:12`), phone numbers (`021-88776655`, `0912-345-6789`, `+98-21-...`), version/IP chains (`v2.4.1`, `192.168.1.1`), sports scores (`3-1`) vs ranges (`14-15`), math operators (`+`, `-`, `*`, `^`, `<=`, `>=`, `!=`), temperatures (`-5°C`), Roman numerals (`فصل III`, `لویی XIV`).
-- Arabic/Urdu character & presentation-form folding, ZWNJ & *vav-e-atf* (`و` → `o` vs `va`), explicit *kasra-ye ezafe* (`کتابِ من`, `خانهٔ بزرگ`), contextual `FPOS v1` + `FEZF v1` ezafe prediction (covering `NOUN+PRON`, `PREP+NOUN+NOUN`, `NOUN+NOUN`, and multi-adjective chains while guarding predicates, subject–object boundaries, indefinite `-ی`, and possessive clitics), compound splitting, and a phonotactic OOV syllabifier fallback.
+- Arabic/Urdu folding, ZWNJ & *vav-e-atf* (`و` → `o` vs `va`), explicit *kasra-ye ezafe* (`کتابِ من`, `خانهٔ بزرگ`), contextual `FPOS v1` + `FEZF v1` ezafe prediction, compound splitting, and a phonotactic OOV syllabifier fallback.
 
 ### English G2P ([`include/en_g2p.h`](include/en_g2p.h))
 
-| Component | Source JSON | Runtime Binary | Size | Counts & Capabilities |
+| Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
 | **English Dictionary (Delta)** | `data/en_dic.json` | `dbmo/en_dic.bin` (`LDIC v1`) | 188.1 KB | **6,866** base entries (**26** A–Z letter names, **672** exact acronyms/brands/tech tokens like `C++`, `C#`, `F#`, `.NET`, `ChatGPT`, **6,168** lowercase delta/irregulars/contractions) + **197** bigrams (distilled from **51,853**-word `data/en_dic-full.json`) |
 | **English Homographs** | `data/en_homograph_bundle.json` | `dbmo/en_homograph.bin` (`EHOM v2`) | 36.8 KB | **425** heteronyms, **92** cue sets, PoS tags + directional SVO rules + capitalization preference + clause/duplicate windowing |
 | **English LTS Rules (CART)** | `data/en_rules.json` | `dbmo/en_rules.bin` (`ERUL v2`) | 120.7 KB | **26** letter-to-sound CART decision trees (**20,338** nodes, **176** phoneme symbols) + phonological inflection/derivation stemming (`-ing`, `-ed`, `-s/-es`, prefixes/suffixes, `'s` possessives, CamelCase splitting) |
 
-**English Normalization Features:**
-- Full English contractions (`I'm`, `you're`, `we've`, `they'll`, `don't`, `won't`, `can't`, `isn't`, `shouldn't`, ...), possessives (`Python's`, `John's`), cardinals/ordinals (`1st`, `2nd`, `3rd`), years & decades (`2026`, `1990s`), decimals, currencies (`$25.50`), percentages (`15%`), and alphanumeric tech tokens (`G2P`, `3D`, `MP3`, `H2O`, `C++`, `C#`, `F#`, `.NET`).
+---
+
+## Neural Speech Engines (Nano vs PiperLite)
+
+Both engines are pure C99 + `libm`, run at **22,050 Hz** (`s16le` default, `--f32` optional), and share the exact same G2P binaries in `dbmo/`:
+
+| Engine | Binary | Model Files | Model Size | Highlights |
+| :--- | :--- | :--- | ---: | :--- |
+| **sanoTTS Nano** (`fa_tts.c`) | `./fa_tts` | `dbmo/front_q8.bin` (277.5 KB) + `dbmo/model_q8.bin` (390.2 KB) | **667.6 KB** (`int8`) | Sub-1 MB total neural TTS; ultra-tiny footprint for mobile/embedded; ARM NEON / dotprod accelerated |
+| **sanoTTS PiperLite** (`fa_tts_hq.c`) | `./fa_tts_hq` | `dbmo/piperlite/front/` (3.2 MB) + `dbmo/piperlite/decoder/` (2.8 MB) | **6.1 MB** (`fp32`) | Higher vocal clarity & naturalness; mmap zero-copy loading; line/paragraph streaming (`RTF ≈ 0.13` on CPU) |
+
+Model-specific phoneme adaptation (mapping English IPA to the 31-phoneme Persian Piper/sanoTTS inventory and `q → q1`) lives strictly inside `fa_tts.c` and `fa_tts_hq.c`, keeping `include/fa_g2p.h` and `include/en_g2p.h` 100% standard IPA.
 
 ---
 
-## sanoTTS Nano — Sub-1 MB Neural Speech Engine
+## Quick Start & Unified Build (Zero Dependencies)
 
-[`fa_tts.c`](fa_tts.c) pairs **PersianG2P** with **sanoTTS Nano** (R7 int8), a fully self-contained neural TTS runtime written in ~1,200 lines of pure C99 with zero external dependencies:
+Pre-built runtime `.bin` files are already included in `dbmo/`.
 
-| Model File | Size | Architecture |
-| :--- | ---: | :--- |
-| `dbmo/front_q8.bin` | **277.5 KB** (284,128 B) | int8 Duration Predictor (3 ResNet blocks, hidden=32, k=5) + Acoustic Frontend (3 token-level + 5 frame-level ResNet blocks, hidden=48, k=5 → 40-dim acoustic codes, 157-token vocab) |
-| `dbmo/model_q8.bin` | **390.2 KB** (399,544 B) | int8 LRC / FSD Spectral Decoder (5 depthwise-separable ConvNeXt + FiLM blocks, dim=76, pw_hidden=304, FiLM rank=12, head rank=48 → 513-bin mag/phase → 1024-pt real-IFFT + ring OLA) |
-| **Total Neural Model** | **667.6 KB** (683,672 B) | **< 0.67 MB total**, 22,050 Hz output, hop=256, chunked streaming synthesis, ARM NEON / dotprod accelerated |
+### Option A — Build Everything with One Command (`./build.sh`)
 
-Model-specific phoneme mapping (e.g., mapping English IPA to the 31-phoneme Persian Piper/sanoTTS acoustic inventory and `q → q1`) is kept strictly inside `fa_tts.c`, leaving `fa_g2p.h` and `en_g2p.h` 100% standard IPA and reusable with any other TTS backend (Piper, VITS, Matcha, Kokoro, formant synths, etc.).
-
----
-
-## Quick Start & Compilation (Zero Dependencies)
-
-Pre-built runtime `.bin` tables are already included in `dbmo/`, so you only need a standard C compiler (`cc`, `gcc`, or `clang`):
-
-### 1. Compile `fa_tts` (G2P + sanoTTS Nano)
-
-```bash
-cc -O3 -std=c99 -Iinclude fa_tts.c -lm -o fa_tts
-```
-
-### 2. Compile Extra Standalone Tools (Optional)
-
-```bash
-# Pure IPA G2P CLI (outputs standard IPA or language-tagged stream)
-cc -O3 -std=c99 -Iinclude extra/fa2ipa.c -lm -o extra/fa2ipa
-
-# Pure-C99 LF-Klatt formant synthesizer (16 kHz, zero model files)
-cc -O3 -std=c99 extra/fa_lf_formant.c -lm -o extra/fa_lf_formant
-```
-
-### 3. Rebuild All `.bin` Files from JSON + Compile Everything
-
-Only requires Python 3 standard library (no `pip install`):
+Rebuilds all 8 G2P/POS/Ezafe `.bin` files (Python 3 stdlib only, no `pip`) and compiles **both** TTS engines (`fa_tts` + `fa_tts_hq`) plus the standalone tools (`extra/fa2ipa`, `extra/fa_lf_formant`):
 
 ```bash
 ./build.sh
 ```
 
+### Option B — Compile Only What You Need (Pure C99, No Python Needed)
+
+```bash
+# 1) sanoTTS Nano (sub-1 MB int8 neural TTS + G2P)
+cc -O3 -std=c99 -Iinclude fa_tts.c -lm -o fa_tts
+
+# 2) sanoTTS PiperLite (6.1 MB high-quality fp32 neural TTS + G2P)
+cc -O3 -std=c99 -Iinclude fa_tts_hq.c src/snt_front_f32.c src/snt_piperlite.c -lm -o fa_tts_hq
+
+# 3) Standalone pure-IPA / POS / language-tagged G2P CLI
+cc -O3 -std=c99 -Iinclude extra/fa2ipa.c -lm -o extra/fa2ipa
+
+# 4) Standalone C99 LF-Klatt formant synthesizer (optional, zero model files)
+cc -O3 -std=c99 extra/fa_lf_formant.c -lm -o extra/fa_lf_formant
+```
+
 ---
 
-## Usage Examples
+## Running Both TTS Engines
 
-### Speak Persian & Mixed Persian-English Audio (`fa_tts`)
+### 1. Run sanoTTS Nano (`fa_tts` — Sub-1 MB)
 
 ```bash
 # Play directly with ALSA (aplay)
-./fa_tts -m dbmo "سلام! این پروژه با Python و C++ ساخته شده است." | aplay -r 22050 -f S16_LE -c 1
+./fa_tts -m dbmo "سلام! تاریخ 1404/05/12 است و این پروژه با Python ساخته شده است." | \
+  aplay -r 22050 -f S16_LE -c 1
 
 # Play with PulseAudio / PipeWire (pacat)
-./fa_tts -m dbmo "اعمال قانون جدید و اعمال نیک انسان." | pacat --rate=22050 --format=s16le --channels=1
+./fa_tts -m dbmo "اعمال قانون جدید و اعمال نیک انسان." | \
+  pacat --rate=22050 --format=s16le --channels=1
 
-# Save to WAV using ffmpeg
+# Save directly to WAV via ffmpeg
 ./fa_tts -m dbmo "قیمت این گوشی $999.99 و 25% تخفیف دارد." | \
-  ffmpeg -f s16le -ar 22050 -ac 1 -i - out.wav
+  ffmpeg -f s16le -ar 22050 -ac 1 -i - out_nano.wav
 
-# Debug mode (shows normalized text, language-tagged FA/EN/P stream, IPA, and phoneme IDs)
-./fa_tts -m dbmo --debug -o /dev/null "درباره Python و اعمال قانون جدید"
+# Debug mode (NORM, language-tagged STREAM, IPA, phoneme IDs)
+./fa_tts -m dbmo --debug -o /dev/null "تاریخ 1404/05/12 درباره Python"
 ```
 
-**`fa_tts` CLI options:**
-- `-m <dir>`: directory containing `front_q8.bin`, `model_q8.bin`, and G2P `.bin` files (default: `.`)
-- `-P <file>`: override optional `pos_model.bin` (`FPOS v1`) path
-- `-Z <file>`: override optional `ezafe_model.bin` (`FEZF v1`) path
-- `-o <file>`: output raw PCM file (default: `stdout`)
-- `-l <float>`: length scale / speaking speed (default: `1.0`, higher = slower)
-- `-s <float>`: silence between sentences in seconds (default: `0.22`)
-- `-g <float>`: output gain (default: `1.0`)
-- `--f32`: output 32-bit float PCM instead of `s16le`
-- `--debug`: print `NORM`, language-tagged `STREAM`, `IPA`, and token IDs to `stderr`
+### 2. Run sanoTTS PiperLite (`fa_tts_hq` — High Quality)
 
-### Pure IPA, POS Tagger & Language-Tagged G2P CLI (`extra/fa2ipa`)
+Uses the exact same `-m dbmo` flag (automatically finds G2P `.bin` files in `dbmo/` and PiperLite weights in `dbmo/piperlite/{front,decoder}`):
 
 ```bash
-# Standard IPA output
-./extra/fa2ipa -m dbmo "او کار را خیلی کند انجام می‌دهد و ممکن است کار را کند."
+# Play directly with ALSA (aplay)
+./fa_tts_hq -m dbmo "سلام! تاریخ 1404/05/12 است و این پروژه با Python ساخته شده است." | \
+  aplay -r 22050 -f S16_LE -c 1
 
-# Inspect contextual Viterbi POS tags (--pos) + language-tagged stream (--stream)
-./extra/fa2ipa -m dbmo --pos --stream "شکست تیم ما تلخ بود و پره پنکه شکست."
-# POS: شکست/NOUN تیم/NOUN ما/PRON تلخ/ADJ بود/VERB و/CONJ پره/NOUN پنکه/NOUN شکست/VERB ./PUNCT
-# [FA:ʃˈekaste tˈime mˈɑ tˈalx bˈuːd o parrˈeːje pˈankeː ʃˈekast] [P:.]
+# Play with PulseAudio / PipeWire (pacat)
+./fa_tts_hq -m dbmo "دونالد ترامپ اظهار داشت و دولت برنامه جدیدی ارائه داد." | \
+  pacat --rate=22050 --format=s16le --channels=1
 
-# Language-tagged stream output ([FA:...] [EN:...] [P:...])
-./extra/fa2ipa -m dbmo --stream "درباره Python و C++ و اعمال قانون"
-# -> [FA:darbɑrˈeːje] [EN:ˈpaɪθɑn] [FA:o] [EN:si ˈpɫəs ˈpɫəs] [FA:o ʔeʔmˈɑl qɑnˈuːn]
+# Save to WAV via ffmpeg (with speed -l and gain -g)
+./fa_tts_hq -m dbmo -l 1.05 -g 0.95 "در بحران انرژی محرومیت افزایش نیابد." | \
+  ffmpeg -f s16le -ar 22050 -ac 1 -i - out_hq.wav
+
+# Stream multi-line / multi-paragraph text from stdin
+cat article.txt | ./fa_tts_hq -m dbmo --sentence-silence 0.25 --paragraph-silence 0.55 | \
+  aplay -r 22050 -f S16_LE -c 1
+
+# Write raw PCM file directly (-o) or output float32 (--f32)
+./fa_tts_hq -m dbmo --f32 "پره پنکه شکست و کله ایران خبر دارد." -o out_hq.f32
 ```
 
-### Using `fa_g2p.h` Directly in Your Own C/C++ Project
+**Common CLI flags (`fa_tts` & `fa_tts_hq`):**
+- `-m <dir>`: base directory for G2P `.bin` files and TTS weights (default: `.`)
+- `-d`, `-H`, `-r`, `-P`, `-Z`, `-L`, `-E`, `-R`: override individual `.bin` paths (`dic_fa`, `homograph`, `fa_rules`, `pos_model`, `ezafe_model`, `en_dic`, `en_homograph`, `en_rules`)
+- `--front <dir>` / `--decoder <dir>` (`fa_tts_hq` only): override PiperLite weight directories
+- `-o <file>`: write raw PCM to file instead of `stdout`
+- `-l <float>`: length scale / speaking rate (default: `1.0`, higher = slower)
+- `-s <float>`: sentence pause in seconds (default: `0.22`)
+- `-g <float>`: output gain (default: `1.0`)
+- `--f32`: output 32-bit float PCM instead of `s16le`
+- `--debug`: print `NORM`, language-tagged `STREAM`, `IPA`, and phoneme IDs to `stderr`
+
+---
+
+## Standalone G2P Integration Guide (Use PersianG2P in Any Other Engine)
+
+If you want to use **only the Persian + English G2P** inside your own TTS (Piper, VITS, Matcha, Kokoro, XTTS, formant synths), ASR, or NLP project **without** either sanoTTS neural model:
+
+### 1. Minimal Files You Need to Copy
+
+| Purpose | Headers (`include/`) | Binary Tables (`dbmo/`) | Total Size |
+| :--- | :--- | :--- | ---: |
+| **Persian Only (Minimal)** | `fa_g2p.h`, `en_g2p.h` | `dic_fa.bin`, `homograph.bin`, `fa_rules.bin` | ~1.42 MB |
+| **Persian + Contextual POS & Ezafe** | `fa_g2p.h`, `en_g2p.h` | + `pos_model.bin`, `ezafe_model.bin` | ~1.52 MB |
+| **Full Persian + English Bilingual** | `fa_g2p.h`, `en_g2p.h` | + `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~1.86 MB |
+| **English Only** | `en_g2p.h` | `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~346 KB |
+
+> Neither `front_q8.bin`, `model_q8.bin`, `dbmo/piperlite/`, nor `src/snt_*.c` is required for standalone G2P.
+
+### 2. Minimal C99 Embedding Example (`my_g2p_app.c`)
 
 ```c
 #include <stdio.h>
+#include <stdlib.h>
 #include "fa_g2p.h"
+
+static uint8_t *read_bin(const char *path, size_t *sz) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END);
+    long n = ftell(f);
+    rewind(f);
+    uint8_t *b = (uint8_t *)malloc((size_t)n);
+    if (fread(b, 1, (size_t)n, f) != (size_t)n) { free(b); fclose(f); return NULL; }
+    fclose(f);
+    *sz = (size_t)n;
+    return b;
+}
 
 static void on_token(FaLangTag lang, const char *ipa, size_t len, void *user) {
     (void)user;
@@ -155,21 +195,71 @@ static void on_token(FaLangTag lang, const char *ipa, size_t len, void *user) {
     printf("[%s:%.*s] ", tag, (int)len, ipa);
 }
 
-/* Load dbmo/*.bin into memory, then initialize: */
-FaG2P g2p;
-fa_g2p_init(&g2p, dic_buf, dic_sz, NULL, 0, homo_buf, homo_sz, rules_buf, rules_sz);
-fa_g2p_init_pos(&g2p, pos_buf, pos_sz);       /* optional 64 KB FPOS v1 Viterbi POS tagger */
-fa_g2p_init_ezafe(&g2p, ez_buf, ez_sz);       /* optional 32 KB FEZF v1 Ezafe scorer */
-fa_g2p_init_en(&g2p, en_dic_buf, en_dic_sz, en_homo_buf, en_homo_sz, en_rules_buf, en_rules_sz);
+int main(void) {
+    size_t d_sz, h_sz, r_sz, p_sz, z_sz, ed_sz, eh_sz, er_sz;
+    uint8_t *d  = read_bin("dbmo/dic_fa.bin",       &d_sz);
+    uint8_t *h  = read_bin("dbmo/homograph.bin",    &h_sz);
+    uint8_t *r  = read_bin("dbmo/fa_rules.bin",     &r_sz);
+    uint8_t *p  = read_bin("dbmo/pos_model.bin",    &p_sz);  /* optional */
+    uint8_t *z  = read_bin("dbmo/ezafe_model.bin",  &z_sz);  /* optional */
+    uint8_t *ed = read_bin("dbmo/en_dic.bin",       &ed_sz); /* optional */
+    uint8_t *eh = read_bin("dbmo/en_homograph.bin", &eh_sz); /* optional */
+    uint8_t *er = read_bin("dbmo/en_rules.bin",     &er_sz); /* optional */
 
-/* Stream language-tagged standard IPA: */
-fa_g2p_stream(&g2p, "تاریخ 1404/05/12 درباره Python و اعمال قانون جدید.", on_token, NULL);
+    FaG2P g2p;
+    fa_g2p_init(&g2p, d, d_sz, NULL, 0, h, h_sz, r, r_sz);
+    if (p) fa_g2p_init_pos(&g2p, p, p_sz);
+    if (z) fa_g2p_init_ezafe(&g2p, z, z_sz);
+    if (ed || eh || er) fa_g2p_init_en(&g2p, ed, ed_sz, eh, eh_sz, er, er_sz);
+
+    /* 1) Language-tagged standard IPA stream (ideal for bilingual TTS routing) */
+    fa_g2p_stream(&g2p, "تاریخ 1404/05/12 درباره Python و C++.", on_token, NULL);
+    printf("\n");
+
+    /* 2) Single concatenated standard IPA string */
+    char *ipa = fa_g2p_text_to_ipa(&g2p, "دونالد ترامپ اظهار داشت.");
+    printf("IPA: %s\n", ipa);
+    free(ipa);
+
+    /* 3) Pure English-only IPA (directly via EnG2P) */
+    char *en = en_g2p_text_to_ipa(&g2p.en_g2p, "I will record the record.");
+    printf("EN : %s\n", en);
+    free(en);
+
+    free(d); free(h); free(r); free(p); free(z); free(ed); free(eh); free(er);
+    return 0;
+}
 ```
 
-### Editing Homographs & Running Tests
+Compile with zero external dependencies:
 
-- Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh` to regenerate `dbmo/homograph.bin` and `dbmo/dic_fa.bin`.
-- Run the **85-case** Persian + Date + Ezafe + Viterbi POS + Mixed + English + Homograph regression test suite:
+```bash
+cc -O3 -std=c99 -Iinclude my_g2p_app.c -lm -o my_g2p_app && ./my_g2p_app
+```
+
+### 3. Using PersianG2P from Python / Node.js / Go / Rust via CLI (`extra/fa2ipa`)
+
+```bash
+# Plain standard IPA
+./extra/fa2ipa -m dbmo "او کار را خیلی کند انجام می‌دهد و ممکن است کار را کند."
+
+# Language-tagged stream ([FA:...] [EN:...] [P:...])
+./extra/fa2ipa -m dbmo --stream "تاریخ 1404/05/12 درباره Python و C++"
+
+# Contextual Viterbi POS tags (--pos) + IPA stream
+./extra/fa2ipa -m dbmo --pos --stream "شکست تیم ما تلخ بود و پره پنکه شکست."
+# POS: شکست/NOUN تیم/NOUN ما/PRON تلخ/ADJ بود/VERB و/CONJ پره/NOUN پنکه/NOUN شکست/VERB ./PUNCT
+# [FA:ʃˈekaste tˈime mˈɑ tˈalx bˈuːd o parrˈeːje pˈankeː ʃˈekast] [P:.]
+```
+
+> **Tip for non-sanoTTS models (e.g., Piper, VITS, Kokoro):** `fa_g2p_stream()` always emits **pure standard IPA** for both `FA_LANG_FA` and `FA_LANG_EN` without any model-specific phoneme hacks. In your `on_token()` callback, map `FA_LANG_FA` and `FA_LANG_EN` spans to your target acoustic model's symbol table (see `fa_tts_map_en_ipa_to_fa()` in `fa_tts.c` for a reference adapter).
+
+---
+
+## Editing Homographs & Running Tests
+
+- Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh`.
+- Run the **90-case** automated regression suite (Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
 
 ```bash
 python3 tests/run_tests.py
@@ -181,38 +271,47 @@ python3 tests/run_tests.py
 
 ```text
 .
-├── fa_tts.c                    # sanoTTS Nano int8 neural TTS + PersianG2P CLI
-├── build.sh                    # Builds all 8 G2P/POS/Ezafe .bin files + compiles C binaries
+├── fa_tts.c                    # sanoTTS Nano (667 KB int8) + PersianG2P CLI
+├── fa_tts_hq.c                 # sanoTTS PiperLite (6.1 MB fp32) + PersianG2P CLI
+├── build.sh                    # Builds all 8 G2P .bin files + compiles fa_tts, fa_tts_hq & extra/*
 ├── include/
 │   ├── fa_g2p.h                # Standalone Persian G2P + FHOM v3 + FPOS v1 + FEZF v1 + stream API
-│   ├── en_g2p.h                # Standalone US English G2P + EHOM v2 homograph + CART LTS v2
+│   ├── en_g2p.h                # Standalone US English G2P + EHOM v2 + CART LTS v2
 │   ├── cp_id_table.h           # IPA codepoint -> sanoTTS/Piper phoneme ID table
-│   ├── front_q8_meta.h         # Byte offsets for dbmo/front_q8.bin
-│   └── fsd_q8_meta.h           # Byte offsets for dbmo/model_q8.bin
+│   ├── front_q8_meta.h         # Byte offsets for Nano dbmo/front_q8.bin
+│   ├── fsd_q8_meta.h           # Byte offsets for Nano dbmo/model_q8.bin
+│   ├── snt_front_f32.h         # sanoTTS PiperLite duration + acoustic frontend header
+│   └── snt_piperlite.h         # sanoTTS PiperLite waveform decoder header
+├── src/
+│   ├── snt_front_f32.c         # sanoTTS PiperLite frontend runtime (pure C99 + NEON/OpenMP)
+│   └── snt_piperlite.c         # sanoTTS PiperLite decoder runtime (pure C99 + NEON/OpenMP)
 ├── data/                       # Human-editable JSON source lexicons, homographs & rules
 │   ├── dic.json                # 36,478 Persian words (+ |ez / |adj tags)
 │   ├── homograph_bundle.json   # 594 Persian homographs, 811 cues (prev/next/strong), 3,020 bigrams
-│   ├── g2p_rules.json          # 734 Persian clitics, numbers, dates, symbols, normalization rules
+│   ├── fa_rules.json           # 734 Persian clitics, numbers, dates, symbols, normalization rules
 │   ├── en_dic.json             # 6,866 English runtime delta entries (abb + exact + lower)
 │   ├── en_dic-full.json        # 51,853-entry full English reference lexicon
 │   ├── en_homograph_bundle.json# 425 English heteronyms, 92 cues, 197 bigrams
 │   └── en_rules.json           # 26 English CART LTS trees (20,338 nodes)
-├── dbmo/                       # Ready-to-use runtime binaries (~2.6 MB total)
-│   ├── front_q8.bin            # sanoTTS Nano duration + acoustic frontend (277.5 KB)
-│   ├── model_q8.bin            # sanoTTS Nano spectral decoder/vocoder (390.2 KB)
-│   ├── dic_fa.bin              # Compiled Persian dictionary + bigrams + 1B POS (DFAB v3)
-│   ├── homograph.bin           # Compiled Persian homograph engine (FHOM v3)
+├── dbmo/                       # Shared runtime G2P binaries + both TTS neural models
+│   ├── dic_fa.bin              # Persian dictionary + bigrams + 1B POS (DFAB v3, 1.24 MB)
+│   ├── homograph.bin           # Persian homograph engine (FHOM v3, 136.1 KB)
+│   ├── fa_rules.bin            # Persian G2P rules & dates (FG2P v2, 45.9 KB)
 │   ├── pos_model.bin           # Contextual 8-class Viterbi Persian POS tagger (FPOS v1, 64.1 KB)
 │   ├── ezafe_model.bin         # Contextual Persian Ezafe perceptron scorer (FEZF v1, 32.0 KB)
-│   ├── g2p_rules.bin           # Compiled Persian G2P rules (FG2P v2)
-│   ├── en_dic.bin              # Compiled English dictionary + bigrams (LDIC v1)
-│   ├── en_homograph.bin        # Compiled English homograph engine (EHOM v2)
-│   └── en_rules.bin            # Compiled English CART LTS trees (ERUL v2)
+│   ├── en_dic.bin              # English dictionary + bigrams (LDIC v1, 188.1 KB)
+│   ├── en_homograph.bin        # English homograph engine (EHOM v2, 36.8 KB)
+│   ├── en_rules.bin            # English CART LTS trees (ERUL v2, 120.7 KB)
+│   ├── front_q8.bin            # sanoTTS Nano duration + acoustic frontend (277.5 KB)
+│   ├── model_q8.bin            # sanoTTS Nano spectral decoder/vocoder (390.2 KB)
+│   └── piperlite/              # sanoTTS PiperLite high-quality fp32 model (6.1 MB)
+│       ├── front/              # meta.bin + front_weights_f32.bin (3.2 MB)
+│       └── decoder/            # meta.bin + weights_f32.bin (2.8 MB)
 ├── tools/                      # Pure-Python stdlib binary builders, POS/Ezafe trainers & HTML editor
 ├── extra/
 │   ├── fa2ipa.c                # Standalone text -> IPA / POS / language-tagged stream CLI
 │   └── fa_lf_formant.c         # Standalone C99 LF-Klatt formant synthesizer
 ├── tests/
-│   └── run_tests.py            # Automated 85-case Persian/POS/Ezafe/Date/English regression suite
+│   └── run_tests.py            # Automated 90-case Persian/POS/Ezafe/Date/English regression suite
 └── LICENSE                     # CC BY 4.0
 ```

@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
     size_t d_sz, h_sz, r_sz, pos_sz, ez_sz, ed_sz, eh_sz, er_sz;
     unsigned char *d   = load_bin("dbmo/dic_fa.bin", &d_sz);
     unsigned char *h   = load_bin("dbmo/homograph.bin", &h_sz);
-    unsigned char *r   = load_bin("dbmo/g2p_rules.bin", &r_sz);
+    unsigned char *r   = load_bin("dbmo/fa_rules.bin", &r_sz);
     unsigned char *pos = load_bin("dbmo/pos_model.bin", &pos_sz);
     unsigned char *ez  = load_bin("dbmo/ezafe_model.bin", &ez_sz);
     unsigned char *ed  = load_bin("dbmo/en_dic.bin", &ed_sz);
@@ -136,6 +136,12 @@ FA_CASES = [
     # --- Contextual POS + Ezafe disambiguation (NOUN vs VERB) ---
     ("شکست تیم ما تلخ بود و پره پنکه شکست.", ["ʃˈekaste tˈime mˈɑ", "parrˈeːje pˈankeː ʃˈekast"]),
     ("ساخت این بنا طول کشید و او خانه را ساخت.", ["sˈɑxt ˈiːn", "rˈɑ sˈɑxt"]),
+    # --- Real-world Persian news anti-false-positive ezafe tests ---
+    ("دونالد ترامپ اظهار داشت و ترامپ راهبرد جدیدی اعلام کرد.", ["dˈonɑld tˈerɑmp ˈezhɑr dˈɑʃt", "tˈerɑmp rˈɑhborde dʒˈadidiː ʔeʔlˈɑm kˈard"]),
+    ("مردم آسیب ببینند و از مردم خواسته شد که صبر کنند.", ["mˈardom ˈɑsib", "ˈaz mˈardom xˈɑsteː ʃˈod"]),
+    ("از مردم خواسته که همکاری کنند.", ["ˈaz mˈardom xˈɑsteː kˈeː"]),
+    ("در بحران انرژی محرومیت افزایش یافت.", ["dˈar bˈohrɑne enˈerʒi mahruːmijjˈat afzˈɑjeʃ jˈɑft"]),
+    ("رئیس جمهور آمریکا اظهار داشت و دولت برنامه جدیدی ارائه داد.", ["ɑmrˈikɑ ˈezhɑr dˈɑʃt", "dˈolat barnˈɑmeːje dʒˈadidiː erˈɑeː dˈɑd"]),
 ]
 
 POS_CASES = [
