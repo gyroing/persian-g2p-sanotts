@@ -52,7 +52,7 @@
 
 | موتور صوتی | فایل اجرایی | فایل‌های وزن مدل | حجم مدل | کاربرد |
 | :--- | :--- | :--- | ---: | :--- |
-| **sanoTTS Nano** (`fa_tts.c`) | `./fa_tts` | `dbmo/front_q8.bin` (۲۷۷٫۵ KB) + `dbmo/model_q8.bin` (۳۹۰٫۲ KB) | **۶۶۷٫۶ کیلوبایت** (`int8`) | زیر ۱ مگابایت، بسیار سبک برای موبایل/امبدد، با شتاب‌دهی ARM NEON / dotprod |
+| **sanoTTS Nano** (`fa_tts.c`) | `./fa_tts` | `dbmo/nano/front_q8.bin` (۲۷۷٫۵ KB) + `dbmo/nano/model_q8.bin` (۳۹۰٫۲ KB) | **۶۶۷٫۶ کیلوبایت** (`int8`) | زیر ۱ مگابایت، بسیار سبک برای موبایل/امبدد، با شتاب‌دهی ARM NEON / dotprod |
 | **sanoTTS PiperLite** (`fa_tts_hq.c`) | `./fa_tts_hq` | `dbmo/piperlite/front/` (۳٫۲ MB) + `dbmo/piperlite/decoder/` (۲٫۸ MB) | **۶٫۱ مگابایت** (`fp32`) | کیفیت و شفافیت صدای بالاتر، بارگذاری `mmap`، پخش استریمی پاراگراف‌به‌پاراگراف (`RTF ≈ 0.13`) |
 
 ---
@@ -131,7 +131,7 @@ cat article.txt | ./fa_tts_hq -m dbmo --sentence-silence 0.25 --paragraph-silenc
 
 ## راهنمای استفادهٔ مستقل از G2P در موتورهای دیگر (بدون sanoTTS)
 
-اگر می‌خواهید از **PersianG2P** در هر موتور صوتی یا NLP دیگری (مثل Piper، VITS، Matcha، Kokoro، فورمانت یا پروژه‌های Python/Go/Rust/C++) استفاده کنید، اصلاً نیازی به وزن‌های عصبی `front_q8.bin`، `model_q8.bin` یا `dbmo/piperlite/` ندارید:
+اگر می‌خواهید از **PersianG2P** در هر موتور صوتی یا NLP دیگری (مثل Piper، VITS، Matcha، Kokoro، فورمانت یا پروژه‌های Python/Go/Rust/C++) استفاده کنید، اصلاً نیازی به پوشه‌های وزن عصبی `dbmo/nano/` یا `dbmo/piperlite/` ندارید؛ تمام فایل‌های سطح اول `dbmo/*.bin` صرفاً مربوط به G2P هستند:
 
 ### ۱) فایل‌های مورد نیاز (فقط G2P)
 - **فارسی پایه** (~۱٫۴۲ مگابایت): `include/fa_g2p.h` + `include/en_g2p.h` و فایل‌های `dbmo/dic_fa.bin`، `dbmo/homograph.bin`، `dbmo/fa_rules.bin`

@@ -2,7 +2,8 @@
  * Compile-time headers:
  *   fa_g2p.h, cp_id_table.h, front_q8_meta.h, fsd_q8_meta.h
  * Runtime files:
- *   front_q8.bin, model_q8.bin, dic_fa.bin, homograph.bin, fa_rules.bin, pos_model.bin, ezafe_model.bin, en_dic.bin, en_homograph.bin, en_rules.bin
+ *   dic_fa.bin, homograph.bin, fa_rules.bin, pos_model.bin, ezafe_model.bin,
+ *   en_dic.bin, en_homograph.bin, en_rules.bin, nano/front_q8.bin, nano/model_q8.bin
  *
  * Build:
  *   cc -O3 -std=c99 -Wall -Wextra -Iinclude fa_tts.c -lm -o fa_tts
@@ -1057,7 +1058,7 @@ static const char *pick_path(const char *override_path, const char *base_dir,
 static void usage(const char *prog) {
     fprintf(stderr,
         "Usage: %s [options] [text]\n"
-        "  -m <dir>    base model dir for front_q8.bin, model_q8.bin & G2P bins (default: .)\n"
+        "  -m <dir>    base model dir for G2P bins & nano/{front_q8,model_q8}.bin (default: .)\n"
         "  -d <file>   override dic_fa.bin path (default: <model_dir>/dic_fa.bin)\n"
         "  -H <file>   override homograph.bin path (default: <model_dir>/homograph.bin)\n"
         "  -r <file>   override fa_rules.bin path (default: <model_dir>/fa_rules.bin)\n"
@@ -1132,8 +1133,18 @@ int main(int argc, char **argv) {
     char dic_path_buf[512], ldic_path_buf[512], homo_path_buf[512], rules_path_buf[512], pos_path_buf[512], ez_path_buf[512];
     char en_homo_buf_path[512], en_rule_buf_path[512];
 
-    join_dir_file(front_path, sizeof(front_path), model_dir, "front_q8.bin");
-    join_dir_file(dec_path,   sizeof(dec_path),   model_dir, "model_q8.bin");
+    join_dir_file(front_path, sizeof(front_path), model_dir, "nano/front_q8.bin");
+    {
+        FILE *probe = fopen(front_path, "rb");
+        if (probe) fclose(probe);
+        else join_dir_file(front_path, sizeof(front_path), model_dir, "front_q8.bin");
+    }
+    join_dir_file(dec_path, sizeof(dec_path), model_dir, "nano/model_q8.bin");
+    {
+        FILE *probe = fopen(dec_path, "rb");
+        if (probe) fclose(probe);
+        else join_dir_file(dec_path, sizeof(dec_path), model_dir, "model_q8.bin");
+    }
 
     const char *use_dic     = pick_path(dic_arg,     model_dir, "dic_fa.bin",       dic_path_buf,     sizeof(dic_path_buf));
     const char *use_ldic    = pick_path(ldic_arg,    model_dir, "en_dic.bin",       ldic_path_buf,    sizeof(ldic_path_buf));

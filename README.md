@@ -58,7 +58,7 @@ Both engines are pure C99 + `libm`, run at **22,050 Hz** (`s16le` default, `--f3
 
 | Engine | Binary | Model Files | Model Size | Highlights |
 | :--- | :--- | :--- | ---: | :--- |
-| **sanoTTS Nano** (`fa_tts.c`) | `./fa_tts` | `dbmo/front_q8.bin` (277.5 KB) + `dbmo/model_q8.bin` (390.2 KB) | **667.6 KB** (`int8`) | Sub-1 MB total neural TTS; ultra-tiny footprint for mobile/embedded; ARM NEON / dotprod accelerated |
+| **sanoTTS Nano** (`fa_tts.c`) | `./fa_tts` | `dbmo/nano/front_q8.bin` (277.5 KB) + `dbmo/nano/model_q8.bin` (390.2 KB) | **667.6 KB** (`int8`) | Sub-1 MB total neural TTS; ultra-tiny footprint for mobile/embedded; ARM NEON / dotprod accelerated |
 | **sanoTTS PiperLite** (`fa_tts_hq.c`) | `./fa_tts_hq` | `dbmo/piperlite/front/` (3.2 MB) + `dbmo/piperlite/decoder/` (2.8 MB) | **6.1 MB** (`fp32`) | Higher vocal clarity & naturalness; mmap zero-copy loading; line/paragraph streaming (`RTF ≈ 0.13` on CPU) |
 
 Model-specific phoneme adaptation (mapping English IPA to the 31-phoneme Persian Piper/sanoTTS inventory and `q → q1`) lives strictly inside `fa_tts.c` and `fa_tts_hq.c`, keeping `include/fa_g2p.h` and `include/en_g2p.h` 100% standard IPA.
@@ -167,7 +167,7 @@ If you want to use **only the Persian + English G2P** inside your own TTS (Piper
 | **Full Persian + English Bilingual** | `fa_g2p.h`, `en_g2p.h` | + `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~1.86 MB |
 | **English Only** | `en_g2p.h` | `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~346 KB |
 
-> Neither `front_q8.bin`, `model_q8.bin`, `dbmo/piperlite/`, nor `src/snt_*.c` is required for standalone G2P.
+> Neither `dbmo/nano/`, `dbmo/piperlite/`, nor `src/snt_*.c` is required for standalone G2P. All top-level `dbmo/*.bin` files are strictly G2P tables.
 
 ### 2. Minimal C99 Embedding Example (`my_g2p_app.c`)
 
@@ -278,8 +278,8 @@ python3 tests/run_tests.py
 │   ├── fa_g2p.h                # Standalone Persian G2P + FHOM v3 + FPOS v1 + FEZF v1 + stream API
 │   ├── en_g2p.h                # Standalone US English G2P + EHOM v2 + CART LTS v2
 │   ├── cp_id_table.h           # IPA codepoint -> sanoTTS/Piper phoneme ID table
-│   ├── front_q8_meta.h         # Byte offsets for Nano dbmo/front_q8.bin
-│   ├── fsd_q8_meta.h           # Byte offsets for Nano dbmo/model_q8.bin
+│   ├── front_q8_meta.h         # Byte offsets for Nano dbmo/nano/front_q8.bin
+│   ├── fsd_q8_meta.h           # Byte offsets for Nano dbmo/nano/model_q8.bin
 │   ├── snt_front_f32.h         # sanoTTS PiperLite duration + acoustic frontend header
 │   └── snt_piperlite.h         # sanoTTS PiperLite waveform decoder header
 ├── src/
@@ -302,8 +302,9 @@ python3 tests/run_tests.py
 │   ├── en_dic.bin              # English dictionary + bigrams (LDIC v1, 188.1 KB)
 │   ├── en_homograph.bin        # English homograph engine (EHOM v2, 36.8 KB)
 │   ├── en_rules.bin            # English CART LTS trees (ERUL v2, 120.7 KB)
-│   ├── front_q8.bin            # sanoTTS Nano duration + acoustic frontend (277.5 KB)
-│   ├── model_q8.bin            # sanoTTS Nano spectral decoder/vocoder (390.2 KB)
+│   ├── nano/                   # sanoTTS Nano sub-1 MB int8 model (667.6 KB)
+│   │   ├── front_q8.bin        # duration + acoustic frontend (277.5 KB)
+│   │   └── model_q8.bin        # spectral decoder/vocoder (390.2 KB)
 │   └── piperlite/              # sanoTTS PiperLite high-quality fp32 model (6.1 MB)
 │       ├── front/              # meta.bin + front_weights_f32.bin (3.2 MB)
 │       └── decoder/            # meta.bin + weights_f32.bin (2.8 MB)
