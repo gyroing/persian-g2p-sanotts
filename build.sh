@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p dbmo
+
+python3 tools/build_dic_bin.py --in data/dic.json --homograph data/homograph_bundle.json --out dbmo/dic_fa.bin
+python3 tools/build_homograph_bin.py --in data/homograph_bundle.json --out dbmo/homograph.bin
+python3 tools/build_g2p_rules_bin.py --in data/g2p_rules.json --out dbmo/g2p_rules.bin
+
+python3 tools/build_en_dic_bin.py --in data/en_dic.json --homograph data/en_homograph_bundle.json --out dbmo/en_dic.bin
+python3 tools/build_en_homograph_bin.py --in data/en_homograph_bundle.json --out dbmo/en_homograph.bin
+python3 tools/build_en_rules_bin.py --in data/en_rules.json --out dbmo/en_rules.bin
+
+cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude fa_tts.c -lm -o fa_tts
+if [ -f extra/fa2ipa.c ]; then
+  cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude extra/fa2ipa.c -lm -o extra/fa2ipa
+fi
+if [ -f extra/fa_lf_formant.c ]; then
+  cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic extra/fa_lf_formant.c -lm -o extra/fa_lf_formant
+fi
+if [ -f tts.c ]; then
+  cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude tts.c -lm -o tts
+fi

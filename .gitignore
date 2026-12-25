@@ -1,0 +1,27 @@
+# Compiled executables
+/fa_tts
+/tts
+/extra/fa2ipa
+/extra/fa_lf_formant
+
+# Legacy unused binary (replaced by dbmo/en_dic.bin)
+/dbmo/latin_dic.bin
+
+# Build artifacts & audio outputs
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
+*.wav
+*.raw
+*.pcm
+*.mp3
+*.ogg
+*.tmp
+
+# Python & OS junk
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

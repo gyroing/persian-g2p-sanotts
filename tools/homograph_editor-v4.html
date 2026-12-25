@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ویرایشگر جامع هم‌نبشت‌ها، سرنخ‌ها (Cue ID) و بایگرام‌ها</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1c222b;
+      --panel-3: #242c37;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --green: #3fb950;
+      --green-soft: rgba(63, 185, 80, 0.15);
+      --yellow: #d29922;
+      --yellow-soft: rgba(210, 153, 34, 0.15);
+      --danger: #f85149;
+      --danger-soft: rgba(248, 81, 73, 0.14);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Vazirmatn", "IRANSans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .badge {
+      background: var(--panel-3); color: var(--accent); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-family: var(--mono);
+    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    button, .file-btn {
+      background: var(--panel-3); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 11px; font-family: var(--sans); font-size: 12.5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.12s, border-color 0.12s;
+      user-select: none;
+    }
+    button:hover, .file-btn:hover { background: #2d3643; border-color: #485363; }
+    button.primary { background: #1f6feb; border-color: #388bfd; color: #fff; font-weight: 600; }
+    button.primary:hover { background: #2c7cf6; }
+    button.success { background: #238636; border-color: #2ea043; color: #fff; font-weight: 600; }
+    button.success:hover { background: #2ea043; }
+    button.danger { background: var(--danger-soft); border-color: rgba(248, 81, 73, 0.4); color: #ff8b85; }
+    button.danger:hover { background: rgba(248, 81, 73, 0.25); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    button.ghost:hover { background: var(--panel-3); color: var(--text); }
+    button.xs { padding: 3px 8px; font-size: 11.5px; border-radius: 6px; }
+    input[type="file"] { display: none; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 9px; font-family: var(--sans); font-size: 13px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .mono { font-family: var(--mono); direction: ltr; text-align: left; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 280px minmax(420px, 1fr) 400px;
+      gap: 12px;
+      padding: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 260px 1fr; }
+      .right-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 10px 13px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 700; font-size: 13.5px;
+    }
+    .card-body { padding: 12px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--panel-3); border: 1px solid var(--border);
+      border-radius: 999px; padding: 1px 7px; font-size: 11px;
+      color: var(--muted); font-family: var(--mono);
+    }
+    .pill.verb { color: var(--green); border-color: rgba(63, 185, 80, 0.35); background: var(--green-soft); }
+    .pill.rule { color: var(--yellow); border-color: rgba(210, 153, 34, 0.35); background: var(--yellow-soft); }
+    .pill.accent { color: var(--accent); border-color: rgba(88, 166, 255, 0.35); background: var(--accent-soft); }
+
+    /* ستون چپ: فهرست واژه‌ها */
+    .filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip-filter {
+      padding: 2px 8px; font-size: 11.5px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .chip-filter.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .entry-list {
+      max-height: calc(100vh - 235px);
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .entry-item {
+      padding: 8px 10px; border-radius: 8px;
+      border: 1px solid transparent; background: var(--panel-2);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .entry-item:hover { background: var(--panel-3); border-color: #3d4756; }
+    .entry-item.active { background: var(--accent-soft); border-color: var(--accent); }
+    .entry-key { font-weight: 700; font-size: 14px; }
+    .entry-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); direction: ltr; text-align: right; }
+
+    /* ستون وسط: فرم مدخل */
+    .top-fields {
+      display: grid; grid-template-columns: 1.3fr 1fr 0.8fr 0.9fr; gap: 9px; align-items: end;
+    }
+    @media (max-width: 700px) { .top-fields { grid-template-columns: 1fr 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+    .section-bar {
+      margin: 16px 0 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 700; font-size: 13px; color: var(--accent);
+    }
+
+    /* کارت‌های قرائت */
+    .reads-stack { display: flex; flex-direction: column; gap: 10px; }
+    .read-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .read-card.empty-read { opacity: 0.58; border-style: dashed; }
+    .read-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .read-inputs {
+      display: grid; grid-template-columns: 1fr 1.5fr auto; gap: 8px; align-items: center;
+    }
+    @media (max-width: 680px) { .read-inputs { grid-template-columns: 1fr; } }
+
+    /* تگ‌های کلمات داخل Cue */
+    .word-chips {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px;
+      max-height: 120px;
+      overflow-y: auto;
+      min-height: 36px;
+      align-items: center;
+    }
+    .wchip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--panel-3); border: 1px solid #3c4654;
+      color: var(--text); border-radius: 6px;
+      padding: 2px 7px; font-size: 12px;
+    }
+    .wchip button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 0 2px; font-size: 13px; line-height: 1; cursor: pointer;
+    }
+    .wchip button:hover { color: var(--danger); background: transparent; }
+
+    .inline-add { display: flex; gap: 6px; align-items: center; }
+
+    /* بخش بایگرام‌های مرتبط */
+    .bg-quick-add {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bg-quick-grid {
+      display: grid; grid-template-columns: 1.2fr 1.2fr auto; gap: 7px; align-items: center;
+    }
+    @media (max-width: 680px) { .bg-quick-grid { grid-template-columns: 1fr; } }
+
+    .bg-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+    .bg-row {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 8px;
+      display: grid; grid-template-columns: 1.2fr 1.2fr auto; gap: 7px; align-items: center;
+    }
+
+    /* ستون راست: تب‌ها */
+    .tabs { display: flex; background: var(--panel-2); border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      flex: 1; border: none; border-radius: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted); padding: 9px 6px;
+      font-size: 12px; font-weight: 700; justify-content: center;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); }
+
+    .cue-list {
+      max-height: calc(100vh - 280px);
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px;
+      margin-top: 8px;
+    }
+    .cue-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .cue-card.highlighted { border-color: var(--accent); background: rgba(88, 166, 255, 0.08); }
+    .cue-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .ref-tag {
+      font-size: 11px; padding: 1px 6px; border-radius: 5px;
+      background: var(--panel-3); color: var(--accent); cursor: pointer; border: 1px solid var(--border);
+    }
+    .ref-tag:hover { border-color: var(--accent); }
+
+    /* مودال افزودن ساده واژه جدید */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 560px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 10px 14px; background: var(--panel-2); border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    .hint { font-size: 11.5px; color: var(--muted); }
+    .empty-state { text-align: center; padding: 24px 10px; color: var(--muted); font-size: 13px; }
+    .check-inline { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 12px; user-select: none; }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 16px; z-index: 90;
+      background: var(--panel-3); color: var(--text); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 9px 14px; font-size: 12.5px;
+      opacity: 0; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>ویرایشگر هم‌نبشت‌ها، سرنخ‌ها و بایگرام‌ها</h1>
+    <span class="badge">FHOM v2</span>
+    <span id="dirtyBadge" class="pill rule" style="display:none;">تغییرات ذخیره نشده</span>
+  </div>
+  <div class="toolbar">
+    <label class="file-btn" title="باز کردن Bundle JSON">
+      باز کردن Bundle JSON
+      <input id="fileBundleInput" type="file" accept=".json,application/json" />
+    </label>
+    <button id="btnSample" class="xs">داده نمونه (اعمال)</button>
+    <button id="btnSortAll" class="xs" title="مرتب‌سازی مدخل‌ها و بازشماره‌گذاری خودکار Cue IDها بدون شکستن ارجاع‌ها">مرتب‌سازی و شماره جدید</button>
+    <button id="btnOpenNewModal" class="primary xs">+ واژه جدید</button>
+    <button id="btnExportBundle" class="success xs">ذخیره Bundle JSON</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- ستون ۱: فهرست واژه‌ها -->
+  <section class="card">
+    <div class="card-header">
+      <span>واژه‌ها (<span id="entryCount">0</span>)</span>
+      <span class="pill accent" id="cueCountPill">0 cue</span>
+    </div>
+    <div class="card-body">
+      <div class="inline-add" style="margin-bottom:8px;">
+        <input id="searchInput" type="text" placeholder="جستجوی واژه یا IPA..." />
+        <button id="btnClearSearch" class="xs">×</button>
+      </div>
+      <div class="filter-row">
+        <span class="chip-filter active" data-efilter="all">همه</span>
+        <span class="chip-filter" data-efilter="verb">فعل‌دار</span>
+        <span class="chip-filter" data-efilter="rule">دارای rule</span>
+        <span class="chip-filter" data-efilter="def255">def=255</span>
+      </div>
+      <div id="entryList" class="entry-list"></div>
+    </div>
+  </section>
+
+  <!-- ستون ۲: ویرایش مدخل -->
+  <section class="card">
+    <div class="card-header">
+      <span id="editorTitle">ویرایش مدخل</span>
+      <div style="display:flex; gap:6px;">
+        <button id="btnDuplicateEntry" class="xs">کپی</button>
+        <button id="btnDeleteEntry" class="danger xs">حذف واژه</button>
+      </div>
+    </div>
+    <div id="editorBody" class="card-body">
+      <div class="empty-state">فایلی باز نشده است. برای شروع «باز کردن Bundle JSON» یا «داده نمونه (اعمال)» را بزنید.</div>
+    </div>
+  </section>
+
+  <!-- ستون ۳: مدیریت Cue IDها، همه بایگرام‌ها، تست، Lexicon -->
+  <aside class="card right-col">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="cues">Cue IDها</button>
+      <button class="tab-btn" data-tab="bigrams">همه بایگرام‌ها</button>
+      <button class="tab-btn" data-tab="test">تست بافت</button>
+      <button class="tab-btn" data-tab="lexicon">Lexicon</button>
+    </div>
+
+    <!-- تب ۱: مدیریت Cue IDها -->
+    <div id="tab-cues" class="card-body">
+      <div class="field">
+        <label>
+          <span>ساخت Cue ID جدید</span>
+          <span class="pill accent" id="nextCuePill">شناسه بعدی: #0</span>
+        </label>
+        <div class="inline-add">
+          <input id="newCueWords" type="text" placeholder="کلمات سرنخ (با فاصله یا کاما)..." />
+          <button id="btnAddCue" class="primary xs">+ ساخت</button>
+        </div>
+      </div>
+
+      <div class="inline-add" style="margin-top:8px;">
+        <input id="cueSearchInput" type="text" placeholder="جستجو در شماره یا کلمات Cue..." />
+        <label class="check-inline" style="white-space:nowrap;">
+          <input id="chkOrphanCues" type="checkbox" />
+          <span>بی‌ارجاع</span>
+        </label>
+      </div>
+
+      <div id="cueManagerList" class="cue-list"></div>
+    </div>
+
+    <!-- تب ۲: همه بایگرام‌ها -->
+    <div id="tab-bigrams" class="card-body" style="display:none;">
+      <div class="inline-add" style="margin-bottom:8px;">
+        <input id="allBgSearch" type="text" placeholder="جستجو در همه بایگرام‌ها..." />
+        <span class="pill accent" id="allBgCount">0</span>
+      </div>
+      <div class="bg-quick-add">
+        <div class="hint">افزودن بایگرام جدید به فهرست کل:</div>
+        <input id="globalBgPhrase" type="text" placeholder="عبارت (مثال: اعمال حاکمیت)" />
+        <div class="inline-add">
+          <input id="globalBgIpa" type="text" class="mono" placeholder="IPA (مثال: ʔeʔmˈɑl hɑkemijjˈat)" />
+          <button id="btnAddGlobalBg" class="primary xs">+ افزودن</button>
+        </div>
+      </div>
+      <div id="allBigramsList" class="bg-list" style="max-height:calc(100vh - 340px);"></div>
+    </div>
+
+    <!-- تب ۳: تست بافت -->
+    <div id="tab-test" class="card-body" style="display:none;">
+      <div class="field">
+        <label>جمله آزمایشی (برای بررسی بایگرام‌ها و امتیاز سرنخ‌های واژه فعلی)</label>
+        <textarea id="testSentence" rows="3" placeholder="مثال: اعمال حاکمیت در برابر اعمال صالح..."></textarea>
+      </div>
+      <div id="testOutput" style="margin-top:10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px;">
+        <span class="hint">جمله‌ای وارد کنید تا نتیجه تطابق بایگرام و رأی‌گیری Cueها نمایش داده شود.</span>
+      </div>
+    </div>
+
+    <!-- تب ۴: Lexicon -->
+    <div id="tab-lexicon" class="card-body" style="display:none;">
+      <div class="hint" style="margin-bottom:8px;">کلیدهای واژگانی <code>lexicon</code> (همه رشته‌ها و آرایه‌ها به‌صورت خوانا نمایش داده می‌شوند):</div>
+      <div id="lexiconList" style="display:flex; flex-direction:column; gap:6px; max-height:calc(100vh - 320px); overflow-y:auto;"></div>
+      <div class="inline-add" style="margin-top:10px;">
+        <input id="newLexKey" type="text" class="mono" placeholder="key" style="max-width:130px;" />
+        <input id="newLexVal" type="text" placeholder="مقدار..." />
+        <button id="btnAddLex" class="primary xs">+</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- مودال افزودن ساده واژه جدید -->
+<div id="newEntryModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-header">
+      <span>افزودن واژه جدید (ساده و سریع)</span>
+      <button id="btnCloseModal" class="ghost xs">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>واژه / کلید (key)</label>
+        <input id="m_key" type="text" placeholder="مثال: اعمال..." />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label>تلفظ ۱ — r[0] (IPA)</label>
+          <input id="m_ipa0" type="text" class="mono" placeholder="مثال: ʔeʔmˈɑl" />
+          <label class="check-inline"><input id="m_verb0" type="checkbox" /> <span>این قرائت فعل است</span></label>
+          <input id="m_cues0" type="text" placeholder="سرنخ‌های قرائت ۱ (اختیاری، با فاصله)" />
+        </div>
+        <div class="field">
+          <label>تلفظ ۲ — r[1] (IPA)</label>
+          <input id="m_ipa1" type="text" class="mono" placeholder="مثال: ʔaʔmˈɑl" />
+          <label class="check-inline"><input id="m_verb1" type="checkbox" /> <span>این قرائت فعل است</span></label>
+          <input id="m_cues1" type="text" placeholder="سرنخ‌های قرائت ۲ (اختیاری، با فاصله)" />
+        </div>
+      </div>
+      <div class="field">
+        <label>قرائت پیش‌فرض (default_r)</label>
+        <select id="m_default_r">
+          <option value="255" selected>255 — بدون اجبار (برگشت به دیکشنری/قواعد در نبود سرنخ)</option>
+          <option value="0">0 — تلفظ ۱ (r[0])</option>
+          <option value="1">1 — تلفظ ۲ (r[1])</option>
+        </select>
+      </div>
+      <div class="hint">تعداد قرائت (<code>n_read</code>)، ماسک فعل (<code>verb_mask</code>) و شماره <code>cue_id</code> جدید به‌صورت خودکار محاسبه و ساخته می‌شوند.</div>
+    </div>
+    <div class="modal-foot">
+      <button id="btnCancelModal" class="xs">انصراف</button>
+      <button id="btnConfirmNewEntry" class="primary xs">ایجاد واژه</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const EMPTY_BUNDLE = {
+    format: "FHOM_BUNDLE_V2",
+    cues: [],
+    entries: [],
+    bigrams: {},
+    lexicon: {}
+  };
+
+  /* تنها یک نمونهٔ کامل طبق درخواست: واژه «اعمال» */
+  const SAMPLE_AMAL = {
+    format: "FHOM_BUNDLE_V2",
+    cues: [
+      "قانون نظر نفوذ سلیقه محدودیت تحریم فشار حاکمیت اختیار قدرت حق صلاحیت اقتدار نظارت کنترل سیاست تصمیم",
+      "نیک بد صالح شب ماه روز قدر رمضان نامه قیامت حساب کارها رفتار عبادت فضیلت حج مذهبی دینی"
+    ],
+    entries: [
+      {
+        key: "اعمال",
+        rule_id: 0,
+        n_read: 2,
+        default_r: 255,
+        verb_mask: 0,
+        r: [
+          { ipa: "ʔeʔmˈɑl", cue_id: 0 },
+          { ipa: "ʔaʔmˈɑl", cue_id: 1 },
+          { ipa: null, cue_id: 0 },
+          { ipa: null, cue_id: 0 }
+        ]
+      }
+    ],
+    bigrams: {
+      "اعمال حاکمیت": "ʔeʔmˈɑl hɑkemijjˈat",
+      "اعمال قانون": "ʔeʔmˈɑl qɑnˈuːn",
+      "اعمال صالح": "ʔaʔmˈɑl sɑlˈeh",
+      "اعمال نیک": "ʔaʔmˈɑl nˈiːk"
+    },
+    lexicon: {
+      prepositions: "از به در با بر برای تا",
+      determiners: "این آن یک هر کدام برخی"
+    }
+  };
+
+  let state = {
+    meta: {},
+    cuesFormat: "string_array",
+    cueObjKey: "words",
+    bigramsFormat: "map",
+    lexiconArrayKeys: new Set(),
+    lexiconIntKeys: new Set(),
+    cues: [],
+    entries: [],
+    bigrams: [],
+    lexicon: {},
+    selectedIdx: -1,
+    search: "",
+    entryFilter: "all",
+    cueSearch: "",
+    onlyOrphanCues: false,
+    allBgSearch: "",
+    bgExactWordOnly: true,
+    dirty: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function markDirty() {
+    state.dirty = true;
+    $("dirtyBadge").style.display = "inline-flex";
+  }
+  function clearDirty() {
+    state.dirty = false;
+    $("dirtyBadge").style.display = "none";
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/'/g, "&#39;");
+  }
+
+  function parseWordsList(raw) {
+    if (raw === null || raw === undefined) return [];
+    let str = "";
+    if (typeof raw === "string") {
+      str = raw;
+    } else if (Array.isArray(raw)) {
+      const parts = [];
+      for (const item of raw) {
+        if (typeof item === "string" || typeof item === "number") {
+          parts.push(String(item));
+        } else if (item && typeof item === "object") {
+          const v = item.word ?? item.text ?? item.value ?? item.words ?? "";
+          if (typeof v === "string") parts.push(v);
+        }
+      }
+      str = parts.join(" ");
+    } else if (typeof raw === "object") {
+      const candidate = raw.words ?? raw.text ?? raw.cues ?? raw.items ?? raw.list ?? raw.value ?? "";
+      return parseWordsList(candidate);
+    } else {
+      str = String(raw);
+    }
+
+    const tokens = str
+      .replace(/[,،؛\n\r\t]+/g, " ")
+      .split(/\s+/)
+      .map(x => x.trim())
+      .filter(Boolean);
+
+    const seen = new Set();
+    const unique = [];
+    for (const tok of tokens) {
+      if (!seen.has(tok)) {
+        seen.add(tok);
+        unique.push(tok);
+      }
+    }
+    return unique;
+  }
+
+  function cueWordsToStr(arr) {
+    return Array.isArray(arr) ? arr.join(" ") : "";
+  }
+
+  function normalizeDefaultR(val) {
+    const n = Number(val);
+    if (!Number.isInteger(n)) return 255;
+    if (n === 255) return 255;
+    if (n >= 0 && n <= 3) return n;
+    return 255;
+  }
+
+  function normalizeEntry(raw) {
+    const rArr = Array.isArray(raw.r) ? raw.r : [];
+    const reads = [0, 1, 2, 3].map((i) => {
+      const item = rArr[i] || {};
+      const ipa = (item.ipa === null || item.ipa === undefined || String(item.ipa).trim() === "")
+        ? null
+        : String(item.ipa).trim();
+      const cid = Number.isInteger(Number(item.cue_id)) && Number(item.cue_id) >= 0
+        ? Number(item.cue_id)
+        : 0;
+      return { ipa, cue_id: cid };
+    });
+
+    let n_read = 0;
+    for (let i = 0; i < 4; i++) {
+      if (reads[i].ipa !== null) n_read = i + 1;
+    }
+    if (Number.isInteger(Number(raw.n_read)) && Number(raw.n_read) >= n_read && Number(raw.n_read) <= 4) {
+      n_read = Number(raw.n_read);
+    }
+
+    let verb_mask = Number(raw.verb_mask);
+    if (!Number.isInteger(verb_mask) || verb_mask < 0 || verb_mask > 15) verb_mask = 0;
+
+    const default_r = normalizeDefaultR(raw.default_r);
+
+    let rule_id = Number(raw.rule_id);
+    if (!Number.isInteger(rule_id) || rule_id < 0) rule_id = 0;
+
+    return {
+      key: String(raw.key || "").trim(),
+      rule_id,
+      n_read,
+      default_r,
+      verb_mask,
+      r: reads
+    };
+  }
+
+  function parseBigramsAny(raw) {
+    const list = [];
+    let fmt = "map";
+    if (!raw) return { list, fmt };
+    if (Array.isArray(raw)) {
+      fmt = "array";
+      for (const item of raw) {
+        if (Array.isArray(item) && item.length >= 2) {
+          list.push({ phrase: String(item[0] || "").trim(), ipa: String(item[1] || "").trim() });
+        } else if (item && typeof item === "object") {
+          const phrase = String(item.phrase ?? item.key ?? item.text ?? "").trim();
+          const ipa = String(item.ipa ?? item.val ?? item.value ?? "").trim();
+          if (phrase) list.push({ phrase, ipa });
+        }
+      }
+    } else if (typeof raw === "object") {
+      fmt = "map";
+      for (const [k, v] of Object.entries(raw)) {
+        const phrase = String(k || "").trim();
+        const ipa = (typeof v === "object" && v !== null)
+          ? String(v.ipa ?? v.val ?? v.value ?? "")
+          : String(v ?? "");
+        if (phrase) list.push({ phrase, ipa: ipa.trim() });
+      }
+    }
+    return { list, fmt };
+  }
+
+  function loadBundleObject(obj) {
+    const meta = {};
+    for (const k of Object.keys(obj || {})) {
+      if (!["cues", "entries", "bigrams", "lexicon"].includes(k)) {
+        meta[k] = obj[k];
+      }
+    }
+    if (!meta.format) meta.format = "FHOM_BUNDLE_V2";
+
+    let cuesFormat = "string_array";
+    let cueObjKey = "words";
+    let cues = [];
+
+    if (Array.isArray(obj.cues)) {
+      const firstObj = obj.cues.find(x => x && typeof x === "object" && !Array.isArray(x));
+      if (firstObj) {
+        cuesFormat = "object_array";
+        if ("words" in firstObj) cueObjKey = "words";
+        else if ("text" in firstObj) cueObjKey = "text";
+        else if ("cues" in firstObj) cueObjKey = "cues";
+        else if ("list" in firstObj) cueObjKey = "list";
+        let maxId = obj.cues.length - 1;
+        for (const item of obj.cues) {
+          if (item && typeof item === "object" && Number.isInteger(Number(item.id))) {
+            maxId = Math.max(maxId, Number(item.id));
+          }
+        }
+        cues = Array.from({ length: maxId + 1 }, () => []);
+        obj.cues.forEach((item, idx) => {
+          const id = (item && typeof item === "object" && Number.isInteger(Number(item.id)))
+            ? Number(item.id)
+            : idx;
+          cues[id] = parseWordsList(item);
+        });
+      } else {
+        cuesFormat = "string_array";
+        cues = obj.cues.map(parseWordsList);
+      }
+    } else if (obj.cues && typeof obj.cues === "object") {
+      cuesFormat = "map";
+      const keys = Object.keys(obj.cues).map(k => parseInt(k, 10)).filter(n => !Number.isNaN(n) && n >= 0);
+      const maxId = keys.length ? Math.max(...keys) : -1;
+      cues = Array.from({ length: maxId + 1 }, () => []);
+      for (const [k, v] of Object.entries(obj.cues)) {
+        const id = parseInt(k, 10);
+        if (!Number.isNaN(id) && id >= 0) cues[id] = parseWordsList(v);
+      }
+    }
+
+    const entries = Array.isArray(obj.entries) ? obj.entries.map(normalizeEntry) : [];
+
+    let maxRefCue = cues.length - 1;
+    for (const ent of entries) {
+      for (const rd of ent.r) {
+        if (rd.cue_id > maxRefCue) maxRefCue = rd.cue_id;
+      }
+    }
+    while (cues.length <= maxRefCue) cues.push([]);
+
+    const parsedBg = parseBigramsAny(obj.bigrams);
+
+    const lexicon = {};
+    const lexArrayKeys = new Set();
+    const lexIntKeys = new Set();
+    if (obj.lexicon && typeof obj.lexicon === "object" && !Array.isArray(obj.lexicon)) {
+      for (const [k, v] of Object.entries(obj.lexicon)) {
+        if (Array.isArray(v)) {
+          lexArrayKeys.add(k);
+          lexicon[k] = parseWordsList(v).join(" ");
+        } else if (v !== null && typeof v === "object") {
+          lexicon[k] = parseWordsList(v).join(" ");
+        } else {
+          if (typeof v === "number" && Number.isInteger(v)) {
+            lexIntKeys.add(k);
+          }
+          lexicon[k] = String(v ?? "");
+        }
+      }
+    }
+
+    state.meta = meta;
+    state.cuesFormat = cuesFormat;
+    state.cueObjKey = cueObjKey;
+    state.bigramsFormat = parsedBg.fmt;
+    state.lexiconArrayKeys = lexArrayKeys;
+    state.lexiconIntKeys = lexIntKeys;
+    state.cues = cues;
+    state.entries = entries;
+    state.bigrams = parsedBg.list;
+    state.lexicon = lexicon;
+    state.selectedIdx = entries.length > 0 ? 0 : -1;
+
+    clearDirty();
+    renderAll();
+  }
+
+  function getCueUsages(cueId) {
+    const refs = [];
+    state.entries.forEach((ent, eIdx) => {
+      ent.r.forEach((rd, rIdx) => {
+        if (rd.ipa !== null && rd.cue_id === cueId) {
+          refs.push({ eIdx, key: ent.key || "(بی‌نام)", rIdx });
+        }
+      });
+    });
+    return refs;
+  }
+
+  function createCue(wordsInput) {
+    const words = parseWordsList(wordsInput);
+    const id = state.cues.length;
+    state.cues.push(words);
+    markDirty();
+    return id;
+  }
+
+  function recalcEntryMeta(entry) {
+    let n = 0;
+    for (let i = 0; i < 4; i++) {
+      if (entry.r[i] && entry.r[i].ipa !== null && entry.r[i].ipa.trim() !== "") {
+        n = i + 1;
+      }
+    }
+    entry.n_read = n;
+    entry.default_r = normalizeDefaultR(entry.default_r);
+  }
+
+  function findRelatedBigrams(word) {
+    const k = String(word || "").trim();
+    if (!k) return [];
+    const results = [];
+    state.bigrams.forEach((bg, idx) => {
+      const tokens = bg.phrase.replace(/\u200c/g, " ").split(/\s+/).filter(Boolean);
+      const exactToken = tokens.includes(k);
+      const substr = !exactToken && bg.phrase.includes(k);
+      if (exactToken || (!state.bgExactWordOnly && substr)) {
+        results.push({ ...bg, idx, exactToken });
+      }
+    });
+    results.sort((a, b) => (b.exactToken ? 1 : 0) - (a.exactToken ? 1 : 0) || a.phrase.localeCompare(b.phrase, "fa"));
+    return results;
+  }
+
+  /* مرتب‌سازی دقیق و ایمن بدون حذف داده یا تغییر ترتیب کلمات داخلی هر Cue */
+  function sortAndRenumberAll() {
+    const indexed = state.cues.map((words, oldId) => ({
+      words: Array.isArray(words) ? [...words] : [],
+      txt: Array.isArray(words) ? words.join(" ") : "",
+      oldId
+    }));
+
+    indexed.sort((a, b) => {
+      if (!a.txt && !b.txt) return a.oldId - b.oldId;
+      if (!a.txt) return 1;
+      if (!b.txt) return -1;
+      return a.txt.localeCompare(b.txt, "fa");
+    });
+
+    const oldToNew = new Map();
+    const newCues = [];
+    indexed.forEach((it, newId) => {
+      oldToNew.set(it.oldId, newId);
+      newCues.push(it.words);
+    });
+
+    const fallbackCue = newCues.length > 0 ? 0 : 0;
+    for (const ent of state.entries) {
+      for (let i = 0; i < 4; i++) {
+        const oc = ent.r[i].cue_id;
+        ent.r[i].cue_id = oldToNew.has(oc) ? oldToNew.get(oc) : fallbackCue;
+      }
+      recalcEntryMeta(ent);
+    }
+
+    for (const [lk, lv] of Object.entries(state.lexicon)) {
+      if (lk.startsWith("cue_id") && /^\d+$/.test(String(lv).trim())) {
+        const num = parseInt(String(lv).trim(), 10);
+        if (oldToNew.has(num)) state.lexicon[lk] = String(oldToNew.get(num));
+      }
+    }
+
+    const curKey = (state.selectedIdx >= 0 && state.entries[state.selectedIdx])
+      ? state.entries[state.selectedIdx].key
+      : null;
+
+    state.entries.sort((a, b) => a.key.localeCompare(b.key, "fa"));
+    state.bigrams.sort((a, b) => a.phrase.localeCompare(b.phrase, "fa"));
+    state.cues = newCues;
+
+    if (curKey !== null) {
+      const ni = state.entries.findIndex(e => e.key === curKey);
+      state.selectedIdx = ni >= 0 ? ni : (state.entries.length ? 0 : -1);
+    }
+
+    markDirty();
+    renderAll();
+    showToast("مرتب‌سازی و شماره‌گذاری Cue IDها با حفظ کامل اطلاعات انجام شد");
+  }
+
+  function updateCounters() {
+    $("entryCount").textContent = String(state.entries.length);
+    $("cueCountPill").textContent = `${state.cues.length} cue`;
+    $("nextCuePill").textContent = `شناسه بعدی: #${state.cues.length}`;
+    $("allBgCount").textContent = String(state.bigrams.length);
+  }
+
+  function renderEntryList() {
+    const q = state.search.trim().toLowerCase();
+    const listEl = $("entryList");
+    listEl.innerHTML = "";
+
+    const filtered = state.entries
+      .map((ent, idx) => ({ ent, idx }))
+      .filter(({ ent }) => {
+        if (state.entryFilter === "verb" && ent.verb_mask === 0) return false;
+        if (state.entryFilter === "rule" && ent.rule_id === 0) return false;
+        if (state.entryFilter === "def255" && ent.default_r !== 255) return false;
+        if (!q) return true;
+        return ent.key.toLowerCase().includes(q) ||
+               ent.r.some(x => x.ipa && x.ipa.toLowerCase().includes(q));
+      });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">واژه‌ای یافت نشد.</div>`;
+      return;
+    }
+
+    for (const { ent, idx } of filtered) {
+      const ipas = ent.r.filter(x => x.ipa).map(x => x.ipa).join(" | ");
+      const div = document.createElement("div");
+      div.className = "entry-item" + (idx === state.selectedIdx ? " active" : "");
+      div.onclick = () => {
+        state.selectedIdx = idx;
+        renderEntryList();
+        renderEditor();
+        renderCueManager();
+        renderTestTab();
+      };
+      div.innerHTML = `
+        <div style="min-width:0;">
+          <div class="entry-key">${escapeHtml(ent.key || "(بدون نام)")}</div>
+          <div class="entry-sub" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(ipas || "—")}</div>
+        </div>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          ${ent.verb_mask ? `<span class="pill verb">فعل</span>` : ""}
+          ${ent.rule_id ? `<span class="pill rule">r${ent.rule_id}</span>` : ""}
+          <span class="pill">d:${ent.default_r}</span>
+        </div>
+      `;
+      listEl.appendChild(div);
+    }
+  }
+
+  function renderEditor() {
+    const body = $("editorBody");
+    const entry = state.entries[state.selectedIdx];
+    if (!entry) {
+      $("editorTitle").textContent = "ویرایش مدخل";
+      body.innerHTML = `<div class="empty-state">فایلی باز نشده است. برای شروع «باز کردن Bundle JSON» یا «داده نمونه (اعمال)» را بزنید.</div>`;
+      return;
+    }
+
+    recalcEntryMeta(entry);
+    $("editorTitle").textContent = `مدخل: ${entry.key || "(جدید)"}`;
+
+    let readsHtml = "";
+    for (let i = 0; i < 4; i++) {
+      const rd = entry.r[i] || { ipa: null, cue_id: 0 };
+      const isVerb = ((entry.verb_mask >> i) & 1) === 1;
+      const isEmpty = !rd.ipa;
+      const words = state.cues[rd.cue_id] || [];
+
+      let cueOptions = "";
+      for (let c = 0; c < state.cues.length; c++) {
+        const w = state.cues[c] || [];
+        const preview = w.length ? w.slice(0, 5).join("، ") + (w.length > 5 ? " ..." : "") : "(خالی)";
+        cueOptions += `<option value="${c}" ${rd.cue_id === c ? "selected" : ""}>#${c} (${w.length} کلمه) — ${escapeHtml(preview)}</option>`;
+      }
+
+      const chipsHtml = words.length
+        ? words.map((w, wi) => `<span class="wchip">${escapeHtml(w)}<button type="button" data-rm-word="${rd.cue_id}" data-widx="${wi}" title="حذف این کلمه">×</button></span>`).join("")
+        : `<span class="hint">هیچ کلمه سرنخی در Cue #${rd.cue_id} نیست.</span>`;
+
+      readsHtml += `
+        <div class="read-card ${isEmpty ? "empty-read" : ""}">
+          <div class="read-head">
+            <span class="pill accent">قرائت r[${i}]</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <label class="check-inline">
+                <input type="checkbox" id="verb_cb_${i}" ${isVerb ? "checked" : ""} />
+                <span>فعل (بیت ${1 << i})</span>
+              </label>
+              <button type="button" class="xs ghost" data-clear-ipa="${i}" title="پاک کردن این قرائت">خالی کردن</button>
+            </div>
+          </div>
+
+          <div class="read-inputs">
+            <input type="text" class="mono" id="r_ipa_${i}" value="${escapeAttr(rd.ipa ?? "")}" placeholder="تلفظ IPA (خالی = غیرفعال)" />
+            <select id="r_cue_${i}">${cueOptions}</select>
+            <button type="button" class="xs primary" data-new-cue-for="${i}" title="ساخت Cue ID جدید خودکار برای این قرائت">+ Cue جدید</button>
+          </div>
+
+          <div class="word-chips">${chipsHtml}</div>
+
+          <div class="inline-add">
+            <input type="text" id="r_cue_add_${i}" placeholder="افزودن کلمه سرنخ به Cue #${rd.cue_id} (با فاصله یا کاما + Enter)..." />
+            <button type="button" class="xs" data-add-word-cue="${i}">افزودن</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const relBigrams = findRelatedBigrams(entry.key);
+    const quickIpaBtns = entry.r
+      .map((rd, idx) => rd.ipa ? `<button type="button" class="xs" data-insert-ipa="${escapeAttr(rd.ipa)}">درج r[${idx}]: ${escapeHtml(rd.ipa)}</button>` : "")
+      .join("");
+
+    const bgRowsHtml = relBigrams.length
+      ? relBigrams.map(bg => `
+          <div class="bg-row">
+            <input type="text" data-bg-idx="${bg.idx}" data-bg-field="phrase" value="${escapeAttr(bg.phrase)}" />
+            <input type="text" class="mono" data-bg-idx="${bg.idx}" data-bg-field="ipa" value="${escapeAttr(bg.ipa)}" />
+            <button type="button" class="danger xs" data-del-bg="${bg.idx}">حذف</button>
+          </div>
+        `).join("")
+      : `<div class="hint" style="padding:8px 2px;">هیچ بایگرامی شامل «${escapeHtml(entry.key)}» در فایل ثبت نشده است.</div>`;
+
+    body.innerHTML = `
+      <div class="top-fields">
+        <div class="field">
+          <label>واژه / کلید (key)</label>
+          <input type="text" id="f_key" value="${escapeAttr(entry.key)}" />
+        </div>
+        <div class="field">
+          <label>پیش‌فرض (default_r)</label>
+          <select id="f_default_r">
+            <option value="255" ${entry.default_r === 255 ? "selected" : ""}>255 (دیکشنری/پیش‌فرض)</option>
+            <option value="0" ${entry.default_r === 0 ? "selected" : ""}>0 — r[0]</option>
+            <option value="1" ${entry.default_r === 1 ? "selected" : ""}>1 — r[1]</option>
+            <option value="2" ${entry.default_r === 2 ? "selected" : ""}>2 — r[2]</option>
+            <option value="3" ${entry.default_r === 3 ? "selected" : ""}>3 — r[3]</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>قاعده (rule_id)</label>
+          <input type="number" min="0" max="255" id="f_rule_id" value="${entry.rule_id}" />
+        </div>
+        <div class="field">
+          <label>وضعیت خودکار</label>
+          <div style="display:flex; gap:5px; padding:5px 0;">
+            <span class="pill">n:${entry.n_read}</span>
+            <span class="pill verb">vm:${entry.verb_mask}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <span>قرائت‌ها و لیست کامل کلمات هر Cue ID</span>
+        <span class="hint">تعداد قرائت و verb_mask خودکار محاسبه می‌شوند</span>
+      </div>
+      <div class="reads-stack">${readsHtml}</div>
+
+      <div class="section-bar">
+        <span>بایگرام‌های مرتبط با «${escapeHtml(entry.key)}» (${relBigrams.length})</span>
+        <label class="check-inline" style="color:var(--muted); font-weight:400;">
+          <input type="checkbox" id="chkBgExact" ${state.bgExactWordOnly ? "checked" : ""} />
+          <span>فقط تطابق کلمه کامل</span>
+        </label>
+      </div>
+
+      <div class="bg-quick-add">
+        <div class="bg-quick-grid">
+          <input type="text" id="qBgPhrase" value="${escapeAttr(entry.key ? entry.key + " " : "")}" placeholder="عبارت بایگرام جدید..." />
+          <input type="text" id="qBgIpa" class="mono" placeholder="تلفظ IPA بایگرام..." />
+          <button type="button" id="btnQuickAddBg" class="primary xs">+ افزودن بایگرام</button>
+        </div>
+        ${quickIpaBtns ? `<div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"><span class="hint">درج سریع IPA:</span>${quickIpaBtns}</div>` : ""}
+      </div>
+
+      <div class="bg-list">${bgRowsHtml}</div>
+    `;
+
+    bindEditorEvents(entry);
+  }
+
+  function bindEditorEvents(entry) {
+    $("f_key").addEventListener("input", (e) => {
+      entry.key = e.target.value;
+      $("editorTitle").textContent = `مدخل: ${entry.key || "(جدید)"}`;
+      markDirty();
+      renderEntryList();
+    });
+
+    $("f_default_r").addEventListener("change", (e) => {
+      entry.default_r = normalizeDefaultR(e.target.value);
+      markDirty();
+      renderEntryList();
+    });
+
+    $("f_rule_id").addEventListener("change", (e) => {
+      entry.rule_id = Math.max(0, parseInt(e.target.value || "0", 10) || 0);
+      markDirty();
+      renderEntryList();
+    });
+
+    for (let i = 0; i < 4; i++) {
+      $(`verb_cb_${i}`).addEventListener("change", () => {
+        let vm = 0;
+        for (let b = 0; b < 4; b++) {
+          if ($(`verb_cb_${b}`).checked) vm |= (1 << b);
+        }
+        entry.verb_mask = vm;
+        markDirty();
+        renderEditor();
+        renderEntryList();
+      });
+
+      $(`r_ipa_${i}`).addEventListener("input", (e) => {
+        const v = e.target.value.trim();
+        entry.r[i].ipa = v === "" ? null : e.target.value;
+        recalcEntryMeta(entry);
+        markDirty();
+        renderEntryList();
+      });
+
+      $(`r_cue_${i}`).addEventListener("change", (e) => {
+        entry.r[i].cue_id = parseInt(e.target.value, 10) || 0;
+        markDirty();
+        renderEditor();
+        renderCueManager();
+      });
+
+      const addInp = $(`r_cue_add_${i}`);
+      const doAddWords = () => {
+        const added = parseWordsList(addInp.value);
+        if (!added.length) return;
+        const cid = entry.r[i].cue_id;
+        while (state.cues.length <= cid) state.cues.push([]);
+        state.cues[cid] = parseWordsList([...state.cues[cid], ...added]);
+        addInp.value = "";
+        markDirty();
+        renderEditor();
+        renderCueManager();
+        showToast(`${added.length} کلمه به Cue #${cid} اضافه شد`);
+      };
+      addInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); doAddWords(); }
+      });
+      const addBtn = document.querySelector(`[data-add-word-cue="${i}"]`);
+      if (addBtn) addBtn.addEventListener("click", doAddWords);
+    }
+
+    document.querySelectorAll("[data-clear-ipa]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.clearIpa, 10);
+        entry.r[idx].ipa = null;
+        entry.verb_mask &= ~(1 << idx);
+        recalcEntryMeta(entry);
+        markDirty();
+        renderEditor();
+        renderEntryList();
+      });
+    });
+
+    document.querySelectorAll("[data-new-cue-for]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.newCueFor, 10);
+        const newId = createCue([]);
+        entry.r[idx].cue_id = newId;
+        markDirty();
+        renderAll();
+        showToast(`Cue ID جدید #${newId} ساخته و به r[${idx}] متصل شد`);
+      });
+    });
+
+    document.querySelectorAll("[data-rm-word]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cid = parseInt(btn.dataset.rmWord, 10);
+        const wi = parseInt(btn.dataset.widx, 10);
+        if (state.cues[cid]) {
+          state.cues[cid].splice(wi, 1);
+          markDirty();
+          renderEditor();
+          renderCueManager();
+        }
+      });
+    });
+
+    $("chkBgExact").addEventListener("change", (e) => {
+      state.bgExactWordOnly = e.target.checked;
+      renderEditor();
+    });
+
+    document.querySelectorAll("[data-insert-ipa]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inp = $("qBgIpa");
+        inp.value = (inp.value ? inp.value + " " : "") + btn.dataset.insertIpa;
+        inp.focus();
+      });
+    });
+
+    const addQuickBigram = () => {
+      const phrase = $("qBgPhrase").value.trim();
+      const ipa = $("qBgIpa").value.trim();
+      if (!phrase) { showToast("عبارت بایگرام را وارد کنید"); return; }
+      const existing = state.bigrams.findIndex(b => b.phrase === phrase);
+      if (existing >= 0) {
+        state.bigrams[existing].ipa = ipa;
+        showToast(`بایگرام «${phrase}» به‌روزرسانی شد`);
+      } else {
+        state.bigrams.unshift({ phrase, ipa });
+        showToast(`بایگرام «${phrase}» اضافه شد`);
+      }
+      markDirty();
+      renderEditor();
+      renderAllBigrams();
+      updateCounters();
+    };
+    $("btnQuickAddBg").addEventListener("click", addQuickBigram);
+    $("qBgIpa").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addQuickBigram(); } });
+
+    document.querySelectorAll("[data-bg-idx]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const idx = parseInt(e.target.dataset.bgIdx, 10);
+        const f = e.target.dataset.bgField;
+        if (state.bigrams[idx]) {
+          state.bigrams[idx][f] = e.target.value;
+          markDirty();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-del-bg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.delBg, 10);
+        state.bigrams.splice(idx, 1);
+        markDirty();
+        renderEditor();
+        renderAllBigrams();
+        updateCounters();
+      });
+    });
+  }
+
+  function renderCueManager() {
+    updateCounters();
+    const q = state.cueSearch.trim().toLowerCase();
+    const curEntry = state.entries[state.selectedIdx];
+    const activeSet = new Set(curEntry ? curEntry.r.filter(x => x.ipa).map(x => x.cue_id) : []);
+
+    const listEl = $("cueManagerList");
+    listEl.innerHTML = "";
+
+    const items = state.cues.map((words, id) => {
+      const refs = getCueUsages(id);
+      return { id, words, refs };
+    }).filter(({ id, words, refs }) => {
+      if (state.onlyOrphanCues && refs.length > 0) return false;
+      if (!q) return true;
+      return String(id).includes(q) || words.some(w => w.toLowerCase().includes(q));
+    });
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">هیچ Cue ID مطابق فیلتر یافت نشد.</div>`;
+      return;
+    }
+
+    for (const { id, words, refs } of items) {
+      const card = document.createElement("div");
+      card.className = "cue-card" + (activeSet.has(id) ? " highlighted" : "");
+
+      const refsHtml = refs.length
+        ? refs.map(r => `<span class="ref-tag" data-jump-entry="${r.eIdx}">${escapeHtml(r.key)}[r${r.rIdx}]</span>`).join(" ")
+        : `<span class="hint">بدون ارجاع</span>`;
+
+      const chipsHtml = words.length
+        ? words.map((w, wi) => `<span class="wchip">${escapeHtml(w)}<button type="button" data-cm-rm="${id}" data-widx="${wi}">×</button></span>`).join("")
+        : `<span class="hint">(خالی)</span>`;
+
+      card.innerHTML = `
+        <div class="cue-card-head">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="pill accent">#${id}</span>
+            <span class="hint">${words.length} کلمه</span>
+          </div>
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            ${refsHtml}
+          </div>
+        </div>
+        <div class="word-chips" style="max-height:95px;">${chipsHtml}</div>
+        <div class="inline-add">
+          <input type="text" data-cm-add-inp="${id}" placeholder="افزودن کلمه به #${id}..." />
+          <button type="button" class="xs" data-cm-add-btn="${id}">+</button>
+        </div>
+      `;
+      listEl.appendChild(card);
+    }
+
+    listEl.querySelectorAll("[data-jump-entry]").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.selectedIdx = parseInt(el.dataset.jumpEntry, 10);
+        renderEntryList();
+        renderEditor();
+        renderCueManager();
+      });
+    });
+
+    listEl.querySelectorAll("[data-cm-rm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cid = parseInt(btn.dataset.cmRm, 10);
+        const wi = parseInt(btn.dataset.widx, 10);
+        state.cues[cid].splice(wi, 1);
+        markDirty();
+        renderCueManager();
+        renderEditor();
+      });
+    });
+
+    listEl.querySelectorAll("[data-cm-add-btn]").forEach((btn) => {
+      const cid = parseInt(btn.dataset.cmAddBtn, 10);
+      const inp = listEl.querySelector(`[data-cm-add-inp="${cid}"]`);
+      const doAdd = () => {
+        const added = parseWordsList(inp.value);
+        if (!added.length) return;
+        state.cues[cid] = parseWordsList([...state.cues[cid], ...added]);
+        inp.value = "";
+        markDirty();
+        renderCueManager();
+        renderEditor();
+      };
+      btn.addEventListener("click", doAdd);
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
+    });
+  }
+
+  function renderAllBigrams() {
+    updateCounters();
+    const q = state.allBgSearch.trim().toLowerCase();
+    const box = $("allBigramsList");
+    box.innerHTML = "";
+
+    const filtered = state.bigrams
+      .map((bg, idx) => ({ bg, idx }))
+      .filter(({ bg }) => !q || bg.phrase.toLowerCase().includes(q) || bg.ipa.toLowerCase().includes(q));
+
+    if (filtered.length === 0) {
+      box.innerHTML = `<div class="empty-state">بایگرامی یافت نشد.</div>`;
+      return;
+    }
+
+    for (const { bg, idx } of filtered.slice(0, 200)) {
+      const row = document.createElement("div");
+      row.className = "bg-row";
+      row.innerHTML = `
+        <input type="text" data-gbg-idx="${idx}" data-gbg-f="phrase" value="${escapeAttr(bg.phrase)}" />
+        <input type="text" class="mono" data-gbg-idx="${idx}" data-gbg-f="ipa" value="${escapeAttr(bg.ipa)}" />
+        <button type="button" class="danger xs" data-gbg-del="${idx}">×</button>
+      `;
+      box.appendChild(row);
+    }
+
+    if (filtered.length > 200) {
+      const note = document.createElement("div");
+      note.className = "hint";
+      note.style.textAlign = "center";
+      note.textContent = `نمایش ۲۰۰ مورد اول از ${filtered.length} مورد — برای دیدن بقیه جستجو کنید.`;
+      box.appendChild(note);
+    }
+
+    box.querySelectorAll("[data-gbg-idx]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const idx = parseInt(e.target.dataset.gbgIdx, 10);
+        state.bigrams[idx][e.target.dataset.gbgF] = e.target.value;
+        markDirty();
+      });
+    });
+    box.querySelectorAll("[data-gbg-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.bigrams.splice(parseInt(btn.dataset.gbgDel, 10), 1);
+        markDirty();
+        renderAllBigrams();
+        renderEditor();
+      });
+    });
+  }
+
+  function renderLexiconTab() {
+    const box = $("lexiconList");
+    box.innerHTML = "";
+    const keys = Object.keys(state.lexicon).sort();
+    if (!keys.length) {
+      box.innerHTML = `<div class="hint">موردی در lexicon نیست.</div>`;
+      return;
+    }
+    for (const k of keys) {
+      const row = document.createElement("div");
+      row.style.cssText = "display:grid; grid-template-columns:135px 1fr auto; gap:6px; align-items:center;";
+      row.innerHTML = `
+        <span class="mono" style="font-size:11px; color:var(--accent); overflow:hidden; text-overflow:ellipsis;" title="${escapeAttr(k)}">${escapeHtml(k)}</span>
+        <input type="text" data-lex-k="${escapeAttr(k)}" value="${escapeAttr(state.lexicon[k])}" />
+        <button type="button" class="danger xs" data-lex-del="${escapeAttr(k)}">×</button>
+      `;
+      box.appendChild(row);
+    }
+    box.querySelectorAll("[data-lex-k]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        state.lexicon[e.target.dataset.lexK] = e.target.value;
+        markDirty();
+      });
+    });
+    box.querySelectorAll("[data-lex-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        delete state.lexicon[btn.dataset.lexDel];
+        markDirty();
+        renderLexiconTab();
+      });
+    });
+  }
+
+  function renderTestTab() {
+    const out = $("testOutput");
+    const entry = state.entries[state.selectedIdx];
+    const sentence = $("testSentence").value.trim();
+    if (!entry) { out.innerHTML = `<span class="hint">ابتدا یک واژه انتخاب کنید.</span>`; return; }
+    if (!sentence) { out.innerHTML = `<span class="hint">جمله‌ای وارد کنید تا نتیجه تطابق بایگرام و امتیاز سرنخ‌ها محاسبه شود.</span>`; return; }
+
+    const matchedBg = state.bigrams.find(b => b.phrase.trim() && sentence.includes(b.phrase.trim()));
+    const tokens = sentence.replace(/[.,،؛:!?؟()\[\]"«»]/g, " ").split(/\s+/).filter(Boolean);
+    const targetPos = tokens.findIndex(t => t === entry.key);
+
+    const scores = [0, 0, 0, 0];
+    const hits = [[], [], [], []];
+
+    for (let r = 0; r < entry.n_read; r++) {
+      const rd = entry.r[r];
+      if (!rd || !rd.ipa) continue;
+      const cueWords = state.cues[rd.cue_id] || [];
+      tokens.forEach((tok, idx) => {
+        if (targetPos >= 0 && idx === targetPos) return;
+        if (cueWords.includes(tok)) {
+          const dist = targetPos >= 0 ? Math.abs(idx - targetPos) : 3;
+          const wt = dist <= 2 ? 3 : (dist <= 5 ? 2 : 1);
+          scores[r] += wt;
+          hits[r].push(`${tok}(+${wt})`);
+        }
+      });
+    }
+
+    let bestR = -1, bestSc = 0, secSc = 0;
+    for (let r = 0; r < entry.n_read; r++) {
+      if (scores[r] > bestSc) { secSc = bestSc; bestSc = scores[r]; bestR = r; }
+      else if (scores[r] > secSc) { secSc = scores[r]; }
+    }
+
+    let summary = "";
+    if (matchedBg) {
+      summary = `تطابق بایگرام «${escapeHtml(matchedBg.phrase)}» ← <span class="mono">${escapeHtml(matchedBg.ipa)}</span>`;
+    } else if (bestR >= 0 && bestSc >= 2 && (bestSc - secSc) >= 2 && entry.r[bestR]?.ipa) {
+      summary = `برنده رأی‌گیری سرنخ: r[${bestR}] (<span class="mono">${escapeHtml(entry.r[bestR].ipa)}</span>) با امتیاز ${bestSc}`;
+    } else if (entry.default_r < entry.n_read && entry.r[entry.default_r]?.ipa) {
+      summary = `پیش‌فرض (default_r=${entry.default_r}): <span class="mono">${escapeHtml(entry.r[entry.default_r].ipa)}</span>`;
+    } else {
+      summary = `عدم قطعیت (default_r=${entry.default_r}) — ارجاع به دیکشنری/قواعد`;
+    }
+
+    let html = `<div style="font-weight:700; color:var(--accent); margin-bottom:8px;">${summary}</div>`;
+    for (let r = 0; r < entry.n_read; r++) {
+      const rd = entry.r[r];
+      html += `
+        <div style="display:flex; justify-content:space-between; padding:4px 0; border-top:1px dashed var(--border); font-size:12px;">
+          <span>r[${r}] <span class="mono">${escapeHtml(rd.ipa ?? "null")}</span> (Cue #${rd.cue_id})</span>
+          <span>امتیاز: <strong>${scores[r]}</strong> ${hits[r].length ? `<span class="hint">[${hits[r].join("، ")}]</span>` : ""}</span>
+        </div>
+      `;
+    }
+    out.innerHTML = html;
+  }
+
+  function renderAll() {
+    updateCounters();
+    renderEntryList();
+    renderEditor();
+    renderCueManager();
+    renderAllBigrams();
+    renderLexiconTab();
+    renderTestTab();
+  }
+
+  function buildExportBundle() {
+    const out = { ...state.meta };
+
+    if (state.cuesFormat === "object_array") {
+      out.cues = state.cues.map((words, id) => ({ id, [state.cueObjKey]: cueWordsToStr(words) }));
+    } else if (state.cuesFormat === "map") {
+      const m = {};
+      state.cues.forEach((words, id) => { m[String(id)] = cueWordsToStr(words); });
+      out.cues = m;
+    } else {
+      out.cues = state.cues.map(cueWordsToStr);
+    }
+
+    out.entries = state.entries.map((ent) => {
+      recalcEntryMeta(ent);
+      return {
+        key: String(ent.key || "").trim(),
+        rule_id: Number(ent.rule_id) || 0,
+        n_read: Number(ent.n_read) || 0,
+        default_r: normalizeDefaultR(ent.default_r),
+        verb_mask: Number(ent.verb_mask) || 0,
+        r: [0, 1, 2, 3].map((i) => {
+          const item = ent.r[i] || { ipa: null, cue_id: 0 };
+          const cleanIpa = (item.ipa === null || item.ipa === undefined || String(item.ipa).trim() === "")
+            ? null : String(item.ipa).trim();
+          const safeCid = Number.isInteger(Number(item.cue_id)) && Number(item.cue_id) >= 0 && Number(item.cue_id) < state.cues.length
+            ? Number(item.cue_id)
+            : 0;
+          return { ipa: cleanIpa, cue_id: safeCid };
+        })
+      };
+    });
+
+    if (state.bigramsFormat === "array") {
+      out.bigrams = state.bigrams
+        .filter(b => b && String(b.phrase || "").trim() !== "")
+        .map(b => ({ phrase: String(b.phrase).trim(), ipa: String(b.ipa ?? "").trim() }));
+    } else {
+      const bm = {};
+      for (const b of state.bigrams) {
+        const ph = String(b?.phrase || "").trim();
+        if (ph) bm[ph] = String(b?.ipa ?? "").trim();
+      }
+      out.bigrams = bm;
+    }
+
+    const lexOut = {};
+    for (const [k, v] of Object.entries(state.lexicon)) {
+      const trimmed = String(v).trim();
+      if (state.lexiconArrayKeys.has(k)) {
+        lexOut[k] = parseWordsList(v);
+      } else if ((state.lexiconIntKeys.has(k) || k.startsWith("cue_id_")) && /^-?\d+$/.test(trimmed)) {
+        lexOut[k] = parseInt(trimmed, 10);
+      } else {
+        lexOut[k] = String(v);
+      }
+    }
+    out.lexicon = lexOut;
+
+    if (out.counts && typeof out.counts === "object" && !Array.isArray(out.counts)) {
+      const updatedCounts = { ...out.counts };
+      if ("cues" in updatedCounts) updatedCounts.cues = state.cues.length;
+      if ("entries" in updatedCounts) updatedCounts.entries = out.entries.length;
+      if ("lexicon" in updatedCounts) updatedCounts.lexicon = Object.keys(lexOut).length;
+      if ("bigrams" in updatedCounts) {
+        updatedCounts.bigrams = Array.isArray(out.bigrams) ? out.bigrams.length : Object.keys(out.bigrams).length;
+      }
+      out.counts = updatedCounts;
+    }
+
+    return out;
+  }
+
+  function downloadFile(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  $("fileBundleInput").addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        loadBundleObject(JSON.parse(String(reader.result)));
+        showToast(`فایل «${f.name}» بارگذاری شد (${state.entries.length} واژه، ${state.cues.length} سرنخ)`);
+      } catch (err) {
+        showToast("خطا در JSON: " + err.message);
+      }
+    };
+    reader.readAsText(f, "utf-8");
+    e.target.value = "";
+  });
+
+  $("btnSample").addEventListener("click", () => {
+    loadBundleObject(SAMPLE_AMAL);
+    showToast("داده نمونه (اعمال) بارگذاری شد");
+  });
+
+  $("btnSortAll").addEventListener("click", sortAndRenumberAll);
+
+  $("btnExportBundle").addEventListener("click", () => {
+    downloadFile("homograph_bundle.json", buildExportBundle());
+    clearDirty();
+    showToast("فایل homograph_bundle.json ذخیره شد");
+  });
+
+  $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderEntryList(); });
+  $("btnClearSearch").addEventListener("click", () => { $("searchInput").value = ""; state.search = ""; renderEntryList(); });
+
+  document.querySelectorAll("[data-efilter]").forEach((ch) => {
+    ch.addEventListener("click", () => {
+      state.entryFilter = ch.dataset.efilter;
+      document.querySelectorAll("[data-efilter]").forEach(x => x.classList.toggle("active", x === ch));
+      renderEntryList();
+    });
+  });
+
+  $("btnDuplicateEntry").addEventListener("click", () => {
+    const cur = state.entries[state.selectedIdx];
+    if (!cur) return;
+    const copy = normalizeEntry({ ...cur, key: cur.key + "_کپی", r: cur.r.map(x => ({ ...x })) });
+    state.entries.splice(state.selectedIdx + 1, 0, copy);
+    state.selectedIdx++;
+    markDirty();
+    renderAll();
+  });
+
+  $("btnDeleteEntry").addEventListener("click", () => {
+    if (state.selectedIdx < 0 || !state.entries[state.selectedIdx]) return;
+    const k = state.entries[state.selectedIdx].key;
+    state.entries.splice(state.selectedIdx, 1);
+    if (state.selectedIdx >= state.entries.length) state.selectedIdx = state.entries.length - 1;
+    markDirty();
+    renderAll();
+    showToast(`واژه «${k}» حذف شد`);
+  });
+
+  const openModal = () => {
+    $("m_key").value = "";
+    $("m_ipa0").value = "";
+    $("m_ipa1").value = "";
+    $("m_verb0").checked = false;
+    $("m_verb1").checked = false;
+    $("m_cues0").value = "";
+    $("m_cues1").value = "";
+    $("m_default_r").value = "255";
+    $("newEntryModal").classList.add("open");
+    $("m_key").focus();
+  };
+  const closeModal = () => $("newEntryModal").classList.remove("open");
+
+  $("btnOpenNewModal").addEventListener("click", openModal);
+  $("btnCloseModal").addEventListener("click", closeModal);
+  $("btnCancelModal").addEventListener("click", closeModal);
+
+  $("btnConfirmNewEntry").addEventListener("click", () => {
+    const key = $("m_key").value.trim();
+    if (!key) { showToast("نام واژه را وارد کنید"); return; }
+
+    const ipa0 = $("m_ipa0").value.trim() || null;
+    const ipa1 = $("m_ipa1").value.trim() || null;
+    const c0 = $("m_cues0").value.trim() ? createCue($("m_cues0").value) : 0;
+    const c1 = $("m_cues1").value.trim() ? createCue($("m_cues1").value) : 0;
+    let vm = 0;
+    if ($("m_verb0").checked) vm |= 1;
+    if ($("m_verb1").checked) vm |= 2;
+
+    const ent = normalizeEntry({
+      key,
+      rule_id: 0,
+      default_r: normalizeDefaultR($("m_default_r").value),
+      verb_mask: vm,
+      r: [
+        { ipa: ipa0, cue_id: c0 },
+        { ipa: ipa1, cue_id: c1 },
+        { ipa: null, cue_id: 0 },
+        { ipa: null, cue_id: 0 }
+      ]
+    });
+    state.entries.unshift(ent);
+    state.selectedIdx = 0;
+    markDirty();
+    closeModal();
+    renderAll();
+    showToast(`واژه «${key}» ایجاد شد`);
+  });
+
+  $("btnAddCue").addEventListener("click", () => {
+    const words = parseWordsList($("newCueWords").value);
+    if (!words.length) { showToast("حداقل یک کلمه سرنخ وارد کنید"); return; }
+    const id = createCue(words);
+    $("newCueWords").value = "";
+    renderAll();
+    showToast(`Cue ID جدید #${id} ساخته شد`);
+  });
+
+  $("cueSearchInput").addEventListener("input", (e) => { state.cueSearch = e.target.value; renderCueManager(); });
+  $("chkOrphanCues").addEventListener("change", (e) => { state.onlyOrphanCues = e.target.checked; renderCueManager(); });
+
+  $("allBgSearch").addEventListener("input", (e) => { state.allBgSearch = e.target.value; renderAllBigrams(); });
+  $("btnAddGlobalBg").addEventListener("click", () => {
+    const phrase = $("globalBgPhrase").value.trim();
+    const ipa = $("globalBgIpa").value.trim();
+    if (!phrase) { showToast("عبارت بایگرام را وارد کنید"); return; }
+    state.bigrams.unshift({ phrase, ipa });
+    $("globalBgPhrase").value = "";
+    $("globalBgIpa").value = "";
+    markDirty();
+    renderAllBigrams();
+    renderEditor();
+    showToast(`بایگرام «${phrase}» اضافه شد`);
+  });
+
+  $("testSentence").addEventListener("input", renderTestTab);
+
+  $("btnAddLex").addEventListener("click", () => {
+    const k = $("newLexKey").value.trim();
+    if (!k) return;
+    state.lexicon[k] = $("newLexVal").value;
+    $("newLexKey").value = "";
+    $("newLexVal").value = "";
+    markDirty();
+    renderLexiconTab();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      ["cues", "bigrams", "test", "lexicon"].forEach(t => {
+        $("tab-" + t).style.display = (t === tab) ? "block" : "none";
+      });
+    });
+  });
+
+  /* شروع بدون بارگذاری خودکار داده تا با دکمه لود انجام شود */
+  loadBundleObject(EMPTY_BUNDLE);
+})();
+</script>
+</body>
+</html>

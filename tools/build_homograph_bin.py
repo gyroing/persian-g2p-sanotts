@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import struct
+from pathlib import Path
+
+
+def fnv1a_32(data: bytes) -> int:
+    h = 2166136261
+    for b in data:
+        h ^= b
+        h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def normalize_fa_cue_text(text: str) -> str:
+    """Normalize cue tokens identically to fa_hm_clean_token() in fa_g2p.h:
+    - tanvin اً / ً -> ا
+    - strip ZWNJ and Arabic vowel/shadda/sukun diacritics
+    - fold hamza/teh marbuta (أ/إ->ا, ؤ->و, ة->ه, ء->empty)
+    - deduplicate tokens while preserving order
+    """
+    if not text:
+        return ""
+    s = text.replace("\u0627\u064b", "\u0627").replace("\u064b", "\u0627")
+    s = s.replace("\u200c", "")
+    out_chars = []
+    for ch in s:
+        o = ord(ch)
+        if 0x064B <= o <= 0x0652:
+            continue
+        if o in (0x0623, 0x0625):
+            out_chars.append("\u0627")
+        elif o == 0x0624:
+            out_chars.append("\u0648")
+        elif o == 0x0629:
+            out_chars.append("\u0647")
+        elif o == 0x0621:
+            continue
+        else:
+            out_chars.append(ch)
+    cleaned = "".join(out_chars)
+    seen = set()
+    toks = []
+    for tok in cleaned.split():
+        if tok not in seen:
+            seen.add(tok)
+            toks.append(tok)
+    return " ".join(toks)
+
+
+def normalize_cue_id(raw_id: object) -> str:
+    if raw_id is None:
+        raise ValueError("Cue item is missing 'id'.")
+    s = str(raw_id).strip()
+    if not s:
+        raise ValueError("Cue item has empty 'id'.")
+    return s
+
+
+def parse_cues(raw_cues: object) -> tuple[list[str], dict[str, int]]:
+    """
+    پشتیبانی از هر دو قالب:
+    1) لیست اشیای دارای id: [{"id": 577, "text": "..."}, ...] (ترتیب لیست آزاد است!)
+    2) دیکشنری {"577": "..."}
+    3) لیست سادهٔ رشته‌ها ["...", "..."] (اندیس به‌عنوان id)
+
+    خروجی:
+    - cue_texts: لیست متراکمِ رشته‌ها بدون ذخیرهٔ فیلد id در باینری
+    - id_to_idx: نگاشت id سرنخ به اندیس واقعیِ متناظر در جدول cues باینری
+    """
+    cue_texts: list[str] = []
+    id_to_idx: dict[str, int] = {}
+
+    if isinstance(raw_cues, dict):
+        for k, v in raw_cues.items():
+            cid = normalize_cue_id(k)
+            if cid in id_to_idx:
+                raise ValueError(f"Duplicate cue id: {cid}")
+            txt = "" if v is None else (str(v.get("text", "")) if isinstance(v, dict) else str(v))
+            id_to_idx[cid] = len(cue_texts)
+            cue_texts.append(txt)
+        return cue_texts, id_to_idx
+
+    if not isinstance(raw_cues, list):
+        raise ValueError("'cues' must be a list or dict.")
+
+    for idx, item in enumerate(raw_cues):
+        if isinstance(item, dict):
+            cid = normalize_cue_id(item.get("id"))
+            if cid in id_to_idx:
+                raise ValueError(f"Duplicate cue id: {cid}")
+            txt = "" if item.get("text") is None else str(item.get("text"))
+            id_to_idx[cid] = len(cue_texts)
+            cue_texts.append(txt)
+        else:
+            cid = str(idx)
+            if cid in id_to_idx:
+                raise ValueError(f"Duplicate cue id: {cid}")
+            txt = "" if item is None else str(item)
+            id_to_idx[cid] = len(cue_texts)
+            cue_texts.append(txt)
+
+    return cue_texts, id_to_idx
+
+
+def resolve_cue_ref(ref: object, id_to_idx: dict[str, int], context: str) -> int:
+    key = "0" if ref is None else str(ref).strip()
+    if key == "":
+        key = "0"
+    if key not in id_to_idx:
+        raise ValueError(f"Unresolved cue reference '{key}' in {context}")
+    return id_to_idx[key]
+
+
+def pack_homograph(bundle_path: Path, out_path: Path) -> None:
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    if not isinstance(bundle, dict):
+        raise ValueError(f"{bundle_path}: expected a JSON object")
+
+    cue_texts, id_to_idx = parse_cues(bundle.get("cues") or [])
+    entries = bundle.get("entries") or []
+    lexicon = bundle.get("lexicon") or {}
+
+    sorted_entries = sorted(entries, key=lambda e: str(e["key"]).encode("utf-8"))
+
+    pool = bytearray()
+    pool_map: dict[bytes, int] = {}
+
+    def intern(s: str) -> int:
+        b = s.replace("\x00", "").encode("utf-8") + b"\x00"
+        off = pool_map.get(b)
+        if off is not None:
+            return off
+        off = len(pool)
+        pool.extend(b)
+        pool_map[b] = off
+        return off
+
+    # در باینری فقط افست رشتهٔ سرنخ ذخیره می‌شود؛ خودِ id در باینری کنار گذاشته می‌شود
+    cues_tbl = bytearray()
+    for txt in cue_texts:
+        cues_tbl.extend(struct.pack("<I", intern(normalize_fa_cue_text(txt))))
+
+    # حذف کلیدهای نیم‌فاصله‌دارِ تکراری که fa_hm_clean_token هرگز به آن‌ها نمی‌رسد
+    dedup_map = {}
+    for e in sorted_entries:
+        raw_k = str(e["key"])
+        if any(p in raw_k for p in ("،", ",", ".", "؛", ";", "!", "؟", "?")):
+            raise ValueError(f"Homograph entry key contains punctuation: {raw_k!r}")
+        clean_k = raw_k.replace("\u200c", "")
+        if clean_k not in dedup_map or "\u200c" not in raw_k:
+            dedup_map[clean_k] = (clean_k, e)
+    final_entries = sorted(dedup_map.values(), key=lambda x: x[0].encode("utf-8"))
+
+    bloom = bytearray(512)
+    for clean_k, _ in final_entries:
+        hv = fnv1a_32(clean_k.encode("utf-8"))
+        b1 = hv & 4095
+        b2 = ((hv >> 12) ^ (hv >> 24)) & 4095
+        bloom[b1 >> 3] |= (1 << (b1 & 7))
+        bloom[b2 >> 3] |= (1 << (b2 & 7))
+
+    entries_tbl = bytearray()
+    for ekey, e in final_entries:
+        k_off = intern(ekey)
+        r_list = e.get("r") or []
+        r_offs, r_cues = [], []
+        for idx in range(4):
+            if idx < len(r_list):
+                item = r_list[idx]
+                ipa_val = item.get("ipa")
+                if ipa_val is None:
+                    r_offs.append(0xFFFFFFFF)
+                    r_cues.append(0)
+                else:
+                    r_offs.append(intern(str(ipa_val)))
+                    raw_ref = item["cue_id"] if "cue_id" in item else item.get("cue_ref", 0)
+                    r_cues.append(resolve_cue_ref(raw_ref, id_to_idx, f"entry '{ekey}' r[{idx}]"))
+            else:
+                r_offs.append(0xFFFFFFFF)
+                r_cues.append(0)
+
+        entries_tbl.extend(struct.pack(
+            "<IBBBB4I4HI",
+            k_off,
+            int(e.get("rule_id", 0)) & 0xFF,
+            int(e.get("n_read", len(r_list))) & 0xFF,
+            int(e.get("default_r", 255)) & 0xFF,
+            int(e.get("verb_mask", 0)) & 0xFF,
+            r_offs[0], r_offs[1], r_offs[2], r_offs[3],
+            r_cues[0], r_cues[1], r_cues[2], r_cues[3],
+            0,
+        ))
+
+    lex_records = []
+    for k, v in lexicon.items():
+        ks = str(k)
+        if isinstance(v, list):
+            lex_records.append((ks, normalize_fa_cue_text(" ".join(str(x) for x in v)), 0))
+        elif ks.startswith("cue_id_"):
+            resolved_idx = resolve_cue_ref(v, id_to_idx, f"lexicon '{ks}'")
+            lex_records.append((ks, str(resolved_idx), 2))
+        elif isinstance(v, bool) or isinstance(v, int):
+            lex_records.append((ks, str(int(v)), 2))
+        else:
+            lex_records.append((ks, normalize_fa_cue_text(str(v)), 1))
+    lex_records.sort(key=lambda x: x[0].encode("utf-8"))
+
+    lex_tbl = bytearray()
+    for name, val_s, kind in lex_records:
+        lex_tbl.extend(struct.pack("<III", intern(name), intern(val_s), kind))
+
+    hdr_size = 40
+    cues_off = hdr_size
+    entries_off = cues_off + len(cues_tbl)
+    lex_off = entries_off + len(entries_tbl)
+    bloom_off = lex_off + len(lex_tbl)
+    pool_off = bloom_off + len(bloom)
+
+    hdr = struct.pack(
+        "<4s9I", b"FHOM", 2, len(cue_texts), len(final_entries), len(lex_records),
+        cues_off, entries_off, lex_off, bloom_off, pool_off,
+    )
+    blob = hdr + cues_tbl + entries_tbl + lex_tbl + bloom + pool
+    out_path.write_bytes(blob)
+    print(
+        f"OK: {out_path} ({len(blob) / 1024:.1f} KB) | "
+        f"cues={len(cue_texts)} entries={len(final_entries)} lex={len(lex_records)}"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build homograph.bin (FHOM v2) from homograph_bundle.json")
+    parser.add_argument("--in", dest="inp", type=Path, default=Path("homograph_bundle.json"))
+    parser.add_argument("--out", type=Path, default=Path("homograph.bin"))
+    args = parser.parse_args()
+    pack_homograph(args.inp, args.out)
+
+
+if __name__ == "__main__":
+    main()
