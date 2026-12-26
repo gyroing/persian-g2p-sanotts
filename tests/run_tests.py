@@ -245,7 +245,7 @@ FA_CASES = [
     ("زاکربرگ و اوپنهایمر و شرودینگر و شوپنهاور و نظام‌الملک و پرومته و کرونوس و مینوتور و آشیل و واترگیت و برگزیت و چرنوبیل و برتون‌وودز.", ["zɑkerbˈerɡ", "ʔopenhɑjmˈer", "ʃroːdiːnɡˈer", "ʃopenhɑvˈer", "nezɑmolmˈolk", "perometˈeː", "kronˈos", "miːnotˈoːr", "ʔɑʃˈiːl", "vɑterɡˈejt", "bereɡzˈiːt", "tʃernobˈiːl", "beretonvˈuːdz"]),
     ("تخت‌جمشید و سی‌وسه‌پل و باب‌المندب و جبل‌الطارق و دیپ‌مایند و فیدیبو و روبیکا و مایکت و کابل برق و پایتخت افغانستان کابل و مجله کلک و کلک زد.", ["taxtedʒamʃˈiːd", "siːjoseːpˈol", "bɑbolmandˈab", "dʒabalottɑrˈeq", "diːpmˈɑjnd", "fiːdiːbˈoː", "ruːbiːkˈɑ", "mɑjkˈet", "kˈɑbl", "kɑbˈol", "kˈelk", "kalˈak"]),
     # --- 'دی' homograph (month vs Latin D / German Die), restored 2-char Persian words, philosophers & -یسم ---
-    ("ماه دی و پانزدهم دی و ویتامین دی و دی ولت و سی دی و دی وی دی و دی ان ای و ال سی دی و آی دی.", ["mˈɑh dˈej", "pɑnzdˈahom dˈej", "viːtɑmˈiːne dˈiː", "dˈiː vˈelt", "sˈiː dˈiː", "dˈiː vˈiː dˈiː", "dˈiː ʔˈen ʔˈej", "ʔˈel sˈiː dˈiː", "ʔˈɑj dˈiː"]),
+    ("ماه دی و پانزدهم دی و ویتامین دی و دی ولت و سی دی و دی وی دی و دی ان ای و ال سی دی و آی دی.", ["mˈɑh", "dˈej", "pɑnzdˈahom dˈej", "viːtɑmˈiːne dˈiː", "dˈiː vˈelt", "sˈiː dˈiː", "dˈiː vˈiː dˈiː", "dˈiː ʔˈen ʔˈej", "ʔˈel sˈiː dˈiː", "ʔˈɑj dˈiː"]),
     ("دیوار گچ و ماشین ون و غش کرد و لت و پار و هق هق و شط و نص صریح و کژ و مژ و گه گاه.", ["ɡˈatʃ", "vˈan", "qˈaʃ", "lˈat", "hˈeq", "ʃˈat", "nˈas", "kˈaʒ", "ɡˈah"]),
     ("تالس و آکویناس و بیکن و بارکلی و دیدرو و جان استوارت میل و هوسرل و لویناس و گادامر و ریکور و فرگه و کواین و آدورنو و آلتوسر و گرامشی و بدیو و هایک و فریدمن و شومپیتر و هنری کیسینجر و ابن خلدون و دازاین و پوپولیسم و پست‌مدرنیسم.", ["tɑlˈes", "ʔɑkviːnˈɑs", "bejkˈen", "bɑrklˈiː", "diːderˈoː", "mˈiːl", "hosˈerl", "leviːnˈɑs", "ɡɑdɑmˈer", "riːkˈoːr", "fereɡˈeː", "kvˈɑjn", "ʔɑdornˈoː", "ʔɑltuːsˈer", "ɡerɑmʃˈiː", "badijˈuː", "hɑjˈek", "friːdmˈan", "ʃoːmpetˈer", "henrˈiː kiːsiːndʒˈer", "ʔˈebne xaldˈuːn", "dɑzˈɑjn", "puːpolˈiːsm", "postmodernˈiːsm"]),
     # --- Silent-heh + ZWNJ/space + ای/ی (هسته‌ای / هسته ای / حرفه‌ای / خانه ی من) ---
@@ -253,6 +253,9 @@ FA_CASES = [
     # --- Famous scientific terms (climate, physics, biology, medicine, chemistry, math/CS) ---
     ("پدیده ال‌نینیو و لانینیا و استراتوسفر و پانگه‌آ و بوزون هیگز و گراویتون و آندرومدا و کوازار و اثر دوپلر و پارادوکس فرمی.", ["ʔelniːnijˈoː", "lɑniːnijˈɑ", "ʔesterɑtosfˈer", "pɑnɡeʔˈɑ", "bozˈone hˈiːɡz", "ɡerɑviːtˈon", "ʔɑndromedˈɑ", "kuːɑzˈɑr", "ʔasˈare doplˈer", "pɑrɑdˈokse fermˈiː"]),
     ("یوکاریوت و آدرنالین و سروتونین و اسمز و امیکرون و مرفین و کدئین و بنزن و اتانول و فرمالدهید و تبدیل فوریه و رگرسیون و مارکوف و کوبرنتیس و کیوبیت.", ["juːkɑrijˈot", "ʔɑdrenɑlˈiːn", "serotonˈiːn", "ʔosmˈoz", "ʔomiːkrˈon", "morfˈiːn", "kodeʔˈiːn", "benzˈen", "ʔetɑnˈol", "formɑldehˈiːd", "tabdˈiːle fuːrijˈeː", "reɡresijˈon", "mɑrkˈof", "kuːbernetˈiːs", "kijuːbˈiːt"]),
+    # --- 'ضد' & all |ez compound prefixes (ZWNJ, joined, spaced, 4-letter compounds) ---
+    ("ضد آب و ضدآب و ضد‌آب و ضد‌یخ و ضدحمله و ضد‌حمله و ضدویروس و ضد‌ویروس و ضدگلوله و ضدهسته‌ای و ضدونقیض و برضد او.", ["zˈedde ˈɑb", "zeddeˈɑb", "zeddejˈax", "zeddehamlˈeː", "zeddevˈiruːs", "zeddeɡolˈuleː", "zeddehasteʔˈiː", "zeddonˈaqiːz", "barzˈedde ˈuː"]),
+    ("غیرقانونی و غیر‌قانونی و غیردولتی و شبه‌نظامی و فوق‌تخصص و فوق‌العاده و تحت‌فشار و بیغم و کمسن.", ["qejreqɑnuːnˈiː", "qejredoːlatˈiː", "ʃebhenezɑmˈiː", "foːqetaxˈassos", "foːqolʔɑdˈeː", "tahtefˈeʃɑr", "biqˈam", "kamsˈen"]),
 ]
 
 POS_CASES = [

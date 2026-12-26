@@ -4950,9 +4950,10 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
         if (fa_wf_is_letter(cp)) cuts[n_cuts++] = (size_t)(nxt - wbuf);
         cur = nxt;
     }
-    if (n_cuts < 5) return NULL;
+    if (n_cuts < 4) return NULL;
 
     int best_score = -1;
+    int best_is_pref = 0;
     const char *best_lval = NULL;
     char *best_r_ipa = NULL;
 
@@ -4964,6 +4965,8 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
         if (l_let < 2 || r_let < 2) continue;
 
         int is_pref = fa_is_known_prefix(rules, wbuf, sp);
+        /* ترکیبات ۴حرفی فقط با پیشوند دوحرفیِ ثبت‌شده در fa_rules.bin + جزء دوم دوحرفیِ مستقیم در دیکشنری */
+        if (n_cuts == 4 && !(l_let == 2 && r_let == 2 && is_pref)) continue;
         /* هیچ جزء دوحرفیِ آغازشده با «ا» یا مختوم به «ی» (به‌جز پیشوندهای ثبت‌شده مثل بی/می) جزء اول ترکیب بی‌نیم‌فاصله نیست */
         if (l_let == 2 && !is_pref &&
             (r_let < 4 ||
@@ -4972,7 +4975,8 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
         /* اگر جزء دوم با «الـ» عربی شروع شود، از شکافتن معمولی رد شو (توسط قاعدهٔ الـ میانی با -ol- پوشش داده می‌شود) */
         if (ar_al_len > 0 && (wbytes - sp) >= ar_al_len + 4u &&
             memcmp(wbuf + sp, ar_al_w, ar_al_len) == 0) continue;
-        if (r_let == 2 && (l_let < 3 || !fa_rhs_split_allowed(d, wbuf + sp, wbytes - sp, r_let))) continue;
+        if (r_let == 2 && ((!is_pref && l_let < 3) || !fa_rhs_split_allowed(d, wbuf + sp, wbytes - sp, r_let))) continue;
+        if (n_cuts == 4 && !fa_dict_find(d, wbuf + sp)) continue;
         /* از شکافتن پسوند وام‌واژه‌ای «ـیسم» به «ـی + سم (sˈam)» جلوگیری کن (پوپولیسم، مونادیسم، دوآلیسم) */
         if (r_let == 2 && sp >= 2 && (wbytes - sp) == 4 &&
             (unsigned char)wbuf[sp - 2] == 0xDB && (unsigned char)wbuf[sp - 1] == 0x8C &&
@@ -4993,6 +4997,7 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
 
         if (sc > best_score) {
             best_score = sc;
+            best_is_pref = is_pref;
             best_lval = lval;
             free(best_r_ipa);
             best_r_ipa = r_ipa;
@@ -5006,12 +5011,16 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
         return NULL;
     }
 
-    size_t lvlen = fa_ipa_strip_ez(best_lval, NULL);
+    int lhs_has_ez = 0;
+    size_t lvlen = fa_ipa_strip_ez(best_lval, &lhs_has_ez);
     while (lvlen > 0 && best_lval[lvlen - 1] == ' ') lvlen--;
-    size_t cap = lvlen + strlen(best_r_ipa) + 8;
+    size_t cap = lvlen + strlen(best_r_ipa) + 12;
     char *comb = (char *)xmalloc(cap);
     size_t olen = 0;
     fa_append_ipa_with_stress(&comb, &olen, &cap, best_lval, lvlen, 1, 0);
+    if (lhs_has_ez && best_is_pref) {
+        fa_append_ipa_with_stress(&comb, &olen, &cap, "e", 1, 0, 0);
+    }
     fa_append_ipa_with_stress(&comb, &olen, &cap, best_r_ipa, strlen(best_r_ipa), 0, 0);
     free(best_r_ipa);
     return comb;
@@ -5989,6 +5998,10 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                 }
             }
 
+            int dic_orig_has_ez = 0;
+            const char *dic_orig_val = matched_val;
+            size_t dic_orig_vlen = fa_ipa_strip_ez(dic_orig_val, &dic_orig_has_ez);
+
             if (at_word_start && !in_latin_word) {
                 unsigned after_cp = 0;
                 if (*word_end_p) utf8_next(word_end_p, &after_cp);
@@ -6026,6 +6039,10 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
             } else {
                 int has_dic_ez = 0;
                 size_t vlen = fa_ipa_strip_ez(matched_val, &has_dic_ez);
+                if (!has_dic_ez && dic_orig_has_ez && vlen == dic_orig_vlen &&
+                    memcmp(matched_val, dic_orig_val, vlen) == 0) {
+                    has_dic_ez = 1;
+                }
                 int is_mi = (!zwnj_chain) && (
                     (mi_len > 0 && (size_t)max_match_bytes == mi_len && memcmp(p, sp_mi, mi_len) == 0) ||
                     (nemi_len > 0 && (size_t)max_match_bytes == nemi_len && memcmp(p, sp_nemi, nemi_len) == 0)
@@ -6061,9 +6078,29 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                 }
                 fa_append_ipa_with_stress(&out, &out_len, &out_cap, emit_val, emit_len,
                                           strip_this_stress || (is_split_prefix && !is_mi), 0);
-                if (has_dic_ez && !in_latin_word && !is_split_prefix &&
-                    fa_should_apply_dic_ezafe(rules, p + max_match_bytes, sp_mi, mi_len, sp_nemi, nemi_len)) {
-                    fa_append_ipa_with_stress(&out, &out_len, &out_cap, FA_EZAFE_MARK, 3, 0, 0);
+                if (has_dic_ez && !in_latin_word) {
+                    const char *after_m = p + max_match_bytes;
+                    if (!is_split_prefix &&
+                        fa_should_apply_dic_ezafe(rules, after_m, sp_mi, mi_len, sp_nemi, nemi_len)) {
+                        fa_append_ipa_with_stress(&out, &out_len, &out_cap, FA_EZAFE_MARK, 3, 0, 0);
+                    } else if (fa_is_known_prefix(rules, p, (size_t)max_match_bytes)) {
+                        const char *nz = NULL;
+                        if (is_split_prefix) {
+                            nz = after_m;
+                        } else if ((unsigned char)after_m[0] == 0xE2 &&
+                                   (unsigned char)after_m[1] == 0x80 &&
+                                   (unsigned char)after_m[2] == 0x8C) {
+                            nz = after_m + 3;
+                        }
+                        if (nz && *nz) {
+                            unsigned ncp = 0;
+                            utf8_next(nz, &ncp);
+                            int starts_ar_al = (ar_al_len > 0 && memcmp(nz, sp_ar_al, ar_al_len) == 0);
+                            if (fa_wf_is_letter(ncp) && !starts_ar_al) {
+                                fa_append_ipa_with_stress(&out, &out_len, &out_cap, "e", 1, 0, 0);
+                            }
+                        }
+                    }
                 }
                 p += max_match_bytes;
             }
