@@ -3267,6 +3267,30 @@ static char *fa_normalize_finalize_u32(const char *pre_text, const FaDict *d, co
         if (compact.data[i] == ' ' || fa_is_punct_cp(compact.data[i])) {
             in_latin_tok = 0;
         }
+        /* ادغام فاصلهٔ غلط پیش از «ای» نکره/صفتی و «ی» اضافه پس از واژه‌های مختوم به های غیرملفوظ
+         * (مثل «هسته ای» -> «هسته‌ای»، «حرفه ای» -> «حرفه‌ای»، «نوشته ای» -> «نوشته‌ای»، «خانه ی من» -> «خانه‌ی من») */
+        if (!in_latin_tok && compact.data[i] == ' ' && expanded.len >= 3 &&
+            expanded.data[expanded.len - 1] == 0x0647) {
+            uint32_t prev2 = expanded.data[expanded.len - 2];
+            if (prev2 != 0x0627 && prev2 != 0x0622 && prev2 != 0x0648 && fa_is_letter_cp(prev2)) {
+                size_t wl = 0;
+                while (wl < expanded.len && fa_is_letter_cp(expanded.data[expanded.len - 1 - wl])) wl++;
+                if (wl >= 3) {
+                    /* حالت ۱: «...ه ای» -> «...ه‌ای» */
+                    if (i + 2 < compact.len && compact.data[i + 1] == 0x0627 && compact.data[i + 2] == 0x06CC &&
+                        (i + 3 >= compact.len || !fa_is_letter_cp(compact.data[i + 3]))) {
+                        fau32_push(&expanded, ZW);
+                        continue;
+                    }
+                    /* حالت ۲: «...ه ی <واژه>» -> «...ه‌ی <واژه>» */
+                    if (i + 3 < compact.len && compact.data[i + 1] == 0x06CC && compact.data[i + 2] == ' ' &&
+                        fa_is_letter_cp(compact.data[i + 3])) {
+                        fau32_push(&expanded, ZW);
+                        continue;
+                    }
+                }
+            }
+        }
         if (!in_latin_tok && compact.data[i] == ZW && i + 1 < compact.len && compact.data[i + 1] == 0x0648) {
             int has_zw2 = (i + 2 < compact.len && compact.data[i + 2] == ZW);
             int has_sp2 = (i + 2 < compact.len && compact.data[i + 2] == ' ');

@@ -248,6 +248,11 @@ FA_CASES = [
     ("ماه دی و پانزدهم دی و ویتامین دی و دی ولت و سی دی و دی وی دی و دی ان ای و ال سی دی و آی دی.", ["mˈɑh dˈej", "pɑnzdˈahom dˈej", "viːtɑmˈiːne dˈiː", "dˈiː vˈelt", "sˈiː dˈiː", "dˈiː vˈiː dˈiː", "dˈiː ʔˈen ʔˈej", "ʔˈel sˈiː dˈiː", "ʔˈɑj dˈiː"]),
     ("دیوار گچ و ماشین ون و غش کرد و لت و پار و هق هق و شط و نص صریح و کژ و مژ و گه گاه.", ["ɡˈatʃ", "vˈan", "qˈaʃ", "lˈat", "hˈeq", "ʃˈat", "nˈas", "kˈaʒ", "ɡˈah"]),
     ("تالس و آکویناس و بیکن و بارکلی و دیدرو و جان استوارت میل و هوسرل و لویناس و گادامر و ریکور و فرگه و کواین و آدورنو و آلتوسر و گرامشی و بدیو و هایک و فریدمن و شومپیتر و هنری کیسینجر و ابن خلدون و دازاین و پوپولیسم و پست‌مدرنیسم.", ["tɑlˈes", "ʔɑkviːnˈɑs", "bejkˈen", "bɑrklˈiː", "diːderˈoː", "mˈiːl", "hosˈerl", "leviːnˈɑs", "ɡɑdɑmˈer", "riːkˈoːr", "fereɡˈeː", "kvˈɑjn", "ʔɑdornˈoː", "ʔɑltuːsˈer", "ɡerɑmʃˈiː", "badijˈuː", "hɑjˈek", "friːdmˈan", "ʃoːmpetˈer", "henrˈiː kiːsiːndʒˈer", "ʔˈebne xaldˈuːn", "dɑzˈɑjn", "puːpolˈiːsm", "postmodernˈiːsm"]),
+    # --- Silent-heh + ZWNJ/space + ای/ی (هسته‌ای / هسته ای / حرفه‌ای / خانه ی من) ---
+    ("برنامه هسته‌ای ایران و انرژی هسته ای و کار حرفه ای و فضای رسانه ای و خانه ی من و صفحه ی اول و ای ایران.", ["barnˈɑmeːje hasteʔˈiːje ˈiːrɑn", "ʔenerʒˈiːje hasteʔˈiː", "herfeʔˈiː", "rasɑneʔˈiː", "xɑnˈeːje mˈan", "safhˈeːje ˈavval", "ˈej ˈiːrɑn"]),
+    # --- Famous scientific terms (climate, physics, biology, medicine, chemistry, math/CS) ---
+    ("پدیده ال‌نینیو و لانینیا و استراتوسفر و پانگه‌آ و بوزون هیگز و گراویتون و آندرومدا و کوازار و اثر دوپلر و پارادوکس فرمی.", ["ʔelniːnijˈoː", "lɑniːnijˈɑ", "ʔesterɑtosfˈer", "pɑnɡeʔˈɑ", "bozˈone hˈiːɡz", "ɡerɑviːtˈon", "ʔɑndromedˈɑ", "kuːɑzˈɑr", "ʔasˈare doplˈer", "pɑrɑdˈokse fermˈiː"]),
+    ("یوکاریوت و آدرنالین و سروتونین و اسمز و امیکرون و مرفین و کدئین و بنزن و اتانول و فرمالدهید و تبدیل فوریه و رگرسیون و مارکوف و کوبرنتیس و کیوبیت.", ["juːkɑrijˈot", "ʔɑdrenɑlˈiːn", "serotonˈiːn", "ʔosmˈoz", "ʔomiːkrˈon", "morfˈiːn", "kodeʔˈiːn", "benzˈen", "ʔetɑnˈol", "formɑldehˈiːd", "tabdˈiːle fuːrijˈeː", "reɡresijˈon", "mɑrkˈof", "kuːbernetˈiːs", "kijuːbˈiːt"]),
 ]
 
 POS_CASES = [
