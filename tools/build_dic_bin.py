@@ -149,6 +149,7 @@ NOUN_VERB_AMBIG = {
     "کشت", "نبود", "شدن", "نگه", "برنج", "نبرد", "نمونه", "داده", "بسته",
     "گفته", "پدیده", "بازگشت", "برگشت", "کاشت", "رو", "بیمار", "شور",
     "آینده", "گذشته", "شهری", "روان", "کن", "شنود", "گذشت", "پیوست", "پزشکی",
+    "مردی", "بخور", "برس", "جنب", "شو", "شوید", "سپرم", "میدانی", "بده", "شستم",
 }
 
 PREP_NOUN_AMBIG = {
@@ -278,7 +279,7 @@ PARTICIPLE_SUFFIXES = (
 )
 
 
-def infer_pos_flags(word: str, ipa_val: str, homo_verb_keys: set[str]) -> int:
+def infer_pos_flags(word: str, ipa_val: str, homo_verb_keys: set[str], homo_noun_keys: set[str] | None = None) -> int:
     """Assign 1-byte Persian POS bitmask for DFAB v3."""
     if " " in word:
         return FA_POS_NOUN
@@ -302,7 +303,7 @@ def infer_pos_flags(word: str, ipa_val: str, homo_verb_keys: set[str]) -> int:
         flags |= FA_POS_ADV
     if w_clean in CONJUGATED_VERBS or w_clean in homo_verb_keys:
         flags |= FA_POS_VERB
-    if w_clean in NOUN_VERB_AMBIG:
+    if w_clean in NOUN_VERB_AMBIG or (homo_noun_keys is not None and w_clean in homo_noun_keys):
         flags |= FA_POS_NOUN
     if w_clean in PREP_NOUN_AMBIG:
         flags |= (FA_POS_PREP | FA_POS_NOUN)
@@ -375,6 +376,7 @@ def pack_dic(dic_path: Path, out_path: Path, homograph_path: Path | None) -> Non
     bg_added = 0
     bg_updated = 0
     homo_verb_keys: set[str] = set()
+    homo_noun_keys: set[str] = set()
     if homograph_path is not None:
         if not homograph_path.exists():
             raise FileNotFoundError(f"Homograph bundle not found: {homograph_path}")
@@ -403,8 +405,16 @@ def pack_dic(dic_path: Path, out_path: Path, homograph_path: Path | None) -> Non
             key = str(e.get("key", ""))
             if not key:
                 continue
-            if int(e.get("verb_mask", 0)) != 0 or int(e.get("rule_id", 0)) in (5, 7, 9, 10):
-                homo_verb_keys.add(key.replace("\u200c", ""))
+            vm = int(e.get("verb_mask", 0))
+            rid = int(e.get("rule_id", 0))
+            n_read = int(e.get("n_read", len([x for x in (e.get("r") or []) if x.get("ipa")])))
+            if vm != 0 or rid in (5, 7, 9, 10):
+                clean_k = key.replace("\u200c", "")
+                homo_verb_keys.add(clean_k)
+                # If at least one reading is NOT a verb (e.g. چشم, ببر, سپر, دود, مردی),
+                # preserve NOUN ambiguity so Viterbi POS does not force VERB unconditionally.
+                if vm != 0 and n_read > 1 and vm != ((1 << n_read) - 1):
+                    homo_noun_keys.add(clean_k)
             if key in words:
                 continue
             reads = e.get("r") or []
@@ -431,6 +441,25 @@ def pack_dic(dic_path: Path, out_path: Path, homograph_path: Path | None) -> Non
         pool_map[b] = off
         return off
 
+    # Mirror ZWNJ-before-الله / ZWNJ-before-ال and می‌/نمی‌ verb keys to joined forms
+    # (never overwriting existing entries such as میدان/میمون/میگو).
+    zwnj_mirrors = {}
+    for k, v in words.items():
+        if "\u200cالله" in k:
+            stripped = k.replace("\u200cالله", "الله")
+            if stripped not in words:
+                zwnj_mirrors[stripped] = v
+        if "\u200cال" in k:
+            stripped = k.replace("\u200cال", "ال")
+            if stripped not in words:
+                zwnj_mirrors[stripped] = v
+        if k.startswith(("می\u200c", "نمی\u200c")) and " " not in k:
+            stripped = k.replace("\u200c", "")
+            if stripped not in words:
+                zwnj_mirrors[stripped] = v
+    if zwnj_mirrors:
+        words.update(zwnj_mirrors)
+
     items = sorted(
         ((k.replace("\x00", "").encode("utf-8"), k, v) for k, v in words.items()),
         key=lambda x: x[0],
@@ -443,7 +472,7 @@ def pack_dic(dic_path: Path, out_path: Path, homograph_path: Path | None) -> Non
         if "|" in v and not (v.endswith("|ez") or v.endswith("|adj")):
             raise ValueError(f"Invalid tag in dic entry {k!r}: {v!r}")
         word_tbl.extend(struct.pack("<II", intern(k), intern(v)))
-        pf = infer_pos_flags(k, v, homo_verb_keys)
+        pf = infer_pos_flags(k, v, homo_verb_keys, homo_noun_keys)
         pos_tbl.append(pf)
         if pf & FA_POS_NOUN: pos_counts["N"] += 1
         if pf & FA_POS_ADJ:  pos_counts["ADJ"] += 1
