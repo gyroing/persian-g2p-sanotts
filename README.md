@@ -32,8 +32,8 @@ Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sha
 
 | Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
-| **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.34 MB | **38,432** base entries (incl. conjugated verbs, colloquial Persian, Iranian/world historical figures & Arabic `الله`/`الـ` constructs) + **3,227** disambiguating bigrams + auto-mirrored `می`/`نمی` forms = **42,252** runtime keys + **1-byte POS bitmask** per entry (**3,012** tagged verbs, **432** `\|ez`, **264** `\|adj`) |
-| **Persian Homographs** | `data/homograph_bundle.json` | `dbmo/homograph.bin` (`FHOM v3`) | 377.4 KB | **745** homograph entries (**274** with directional `prev`/`next`/`strong` cues), **2,284** normalized cue sets, **40** lexical rule tables, **10** SOV rule families |
+| **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.36 MB | **39,052** base entries (incl. conjugated verbs, colloquial Persian, Iranian/world historical figures, Greek philosophy, universities, press & Arabic `الله`/`الـ` constructs) + **3,252** disambiguating bigrams + auto-mirrored `می`/`نمی` forms = **42,876** runtime keys + **1-byte POS bitmask** per entry (**3,015** tagged verbs, **432** `\|ez`, **264** `\|adj`) |
+| **Persian Homographs** | `data/homograph_bundle.json` | `dbmo/homograph.bin` (`FHOM v3`) | 379.0 KB | **746** homograph entries (**276** with directional `prev`/`next`/`strong` cues), **2,292** normalized cue sets, **40** lexical rule tables, **10** SOV rule families |
 | **Persian Rules & Morphology** | `data/fa_rules.json` | `dbmo/fa_rules.bin` (`FG2P v2`) | 47.5 KB | **734** attached clitic/affix rules (consonant / vowel-ɑ / vowel-u,i / silent-h allomorphs + stress shift), **345** nominal clitics, **39** symbol mappings, **17** compound prefixes, **128** rule KV tables (incl. Jalali & Gregorian months, Arabic `الـ`/`الله`, Latin letter-digit codes, plural & ezafe guards) |
 | **Persian POS Tagger** | `tools/train_pos_model.py` + `data/fa_corpus.tsv` | `dbmo/pos_model.bin` (`FPOS v1`) | 256.1 KB | **8-class** lexicon-constrained Viterbi `int8` Averaged Perceptron (**32,768** hashed buckets + `8×8` transition matrix + runtime OOV morphology; `99.14%` dev / `95.13%` real-dev / `100.00%` held-out) |
 | **Persian Ezafe Scorer** | `tools/train_ezafe_model.py` + `data/fa_corpus.tsv` | `dbmo/ezafe_model.bin` (`FEZF v1`) | 128.0 KB | **131,072**-bucket `int8` hashed Averaged Perceptron powered by `FPOS v1` (`P=99.89%`, `R=96.45%`, `F1=98.14%` on dev; `P=92.4%` on real-dev) |
@@ -46,7 +46,7 @@ Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sha
 
 | Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
-| **English Dictionary (Delta)** | `data/en_dic.json` | `dbmo/en_dic.bin` (`LDIC v1`) | 188.1 KB | **6,866** base entries (**26** A–Z letter names, **672** exact acronyms/brands/tech tokens like `C++`, `C#`, `F#`, `.NET`, `ChatGPT`, **6,168** lowercase delta/irregulars/contractions) + **197** bigrams (distilled from a 51,853-word lexicon) |
+| **English Dictionary (Delta)** | `data/en_dic.json` | `dbmo/en_dic.bin` (`LDIC v1`) | 188.5 KB | **6,884** base entries (**26** A–Z letter names, **672** exact acronyms/brands/tech tokens like `C++`, `C#`, `F#`, `.NET`, `ChatGPT`, **6,186** lowercase delta/irregulars/contractions) + **197** bigrams (distilled from a 51,854-word lexicon) |
 | **English Homographs** | `data/en_homograph_bundle.json` | `dbmo/en_homograph.bin` (`EHOM v2`) | 36.8 KB | **425** heteronyms, **92** cue sets, PoS tags + directional SVO rules + capitalization preference + clause/duplicate windowing |
 | **English LTS Rules (CART)** | `data/en_rules.json` | `dbmo/en_rules.bin` (`ERUL v2`) | 120.7 KB | **26** letter-to-sound CART decision trees (**20,338** nodes, **176** phoneme symbols) + phonological inflection/derivation stemming (`-ing`, `-ed`, `-s/-es`, prefixes/suffixes, `'s` possessives, CamelCase splitting) |
 
@@ -259,7 +259,7 @@ cc -O3 -std=c99 -Iinclude my_g2p_app.c -lm -o my_g2p_app && ./my_g2p_app
 ## Editing Homographs & Running Tests
 
 - Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh`.
-- Run the **176-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
+- Run the **185-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
 
 ```bash
 python3 tests/run_tests.py
@@ -286,20 +286,20 @@ python3 tests/run_tests.py
 │   ├── snt_front_f32.c         # sanoTTS PiperLite frontend runtime (pure C99 + NEON/OpenMP)
 │   └── snt_piperlite.c         # sanoTTS PiperLite decoder runtime (pure C99 + NEON/OpenMP)
 ├── data/                       # Human-editable JSON/TSV source lexicons, corpus, homographs & rules
-│   ├── dic.json                # 38,432 Persian words (formal + conjugated verbs + colloquial + |ez/|adj)
+│   ├── dic.json                # 39,052 Persian words (formal + conjugated verbs + colloquial + |ez/|adj)
 │   ├── fa_corpus.tsv           # Annotated real Persian POS + Ezafe corpus (1,081 sentences, CC BY 4.0)
-│   ├── homograph_bundle.json   # 745 Persian homographs, 2,284 cues (274 directional), 3,231 bigrams
+│   ├── homograph_bundle.json   # 746 Persian homographs, 2,292 cues (276 directional), 3,252 bigrams
 │   ├── fa_rules.json           # 734 Persian clitics, numbers, dates, symbols, normalization rules
-│   ├── en_dic.json             # 6,866 English runtime delta entries (abb + exact + lower)
+│   ├── en_dic.json             # 6,884 English runtime delta entries (abb + exact + lower)
 │   ├── en_homograph_bundle.json# 425 English heteronyms, 92 cues, 197 bigrams
 │   └── en_rules.json           # 26 English CART LTS trees (20,338 nodes)
-├── dbmo/                       # Shared runtime G2P binaries (~2.45 MB) + both TTS neural models
-│   ├── dic_fa.bin              # Persian dictionary + bigrams + 1B POS (DFAB v3, 1.34 MB)
-│   ├── homograph.bin           # Persian homograph engine (FHOM v3, 377.4 KB)
+├── dbmo/                       # Shared runtime G2P binaries (~2.47 MB) + both TTS neural models
+│   ├── dic_fa.bin              # Persian dictionary + bigrams + 1B POS (DFAB v3, 1.36 MB)
+│   ├── homograph.bin           # Persian homograph engine (FHOM v3, 379.0 KB)
 │   ├── fa_rules.bin            # Persian G2P rules & dates (FG2P v2, 47.5 KB)
 │   ├── pos_model.bin           # Contextual 8-class Viterbi Persian POS tagger (FPOS v1, 256.1 KB)
 │   ├── ezafe_model.bin         # Contextual Persian Ezafe perceptron scorer (FEZF v1, 128.0 KB)
-│   ├── en_dic.bin              # English dictionary + bigrams (LDIC v1, 188.1 KB)
+│   ├── en_dic.bin              # English dictionary + bigrams (LDIC v1, 188.5 KB)
 │   ├── en_homograph.bin        # English homograph engine (EHOM v2, 36.8 KB)
 │   ├── en_rules.bin            # English CART LTS trees (ERUL v2, 120.7 KB)
 │   ├── nano/                   # sanoTTS Nano sub-1 MB int8 model (667.6 KB)
@@ -313,6 +313,6 @@ python3 tests/run_tests.py
 │   ├── fa2ipa.c                # Standalone text -> IPA / POS / language-tagged stream CLI
 │   └── fa_lf_formant.c         # Standalone C99 LF-Klatt formant synthesizer
 ├── tests/
-│   └── run_tests.py            # Automated 176-case Persian/Homograph/POS/Ezafe/Date/English regression suite
+│   └── run_tests.py            # Automated 185-case Persian/Homograph/POS/Ezafe/Date/English regression suite
 └── LICENSE                     # CC BY 4.0
 ```

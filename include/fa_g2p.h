@@ -3307,15 +3307,30 @@ static char *fa_normalize_finalize_u32(const char *pre_text, const FaDict *d, co
                 int is_zsuf = fa_is_zwnj_vav_suffix(rules, compact.data, i + 1, compact.len);
                 int is_zpre = fa_is_zwnj_vav_prefix(rules, compact.data, i);
                 int expand_as_conj = (!is_zpre && !is_zsuf);
-                /* اگر فقط پیشوند در فهرست بود (مثل کم‌وبیش، پس‌وپیش، خوش‌وبش)، با دیکشنری بررسی شود که «وY» واژه نیست و «Y» واژه است */
-                if (!expand_as_conj && is_zpre && !is_zsuf && d) {
+                /* بررسی با دیکشنری: اگر «وY» خودش یک واژه است (مثل ولت در دی‌ولت، وزیر در نخست‌وزیر، وعده)
+                 * یا «Y» واژهٔ معتبری نیست (مثل دویچه‌وله، برتون‌وودز)، «و» را به عطف نشکن! */
+                if (d) {
                     size_t re = i + 2;
                     while (re < compact.len && fa_is_letter_cp(compact.data[re])) re++;
                     size_t vav_y_len = re - (i + 1);
                     size_t y_len     = re - (i + 2);
-                    if (y_len >= 2 &&
-                        !fa_u32_span_in_dict(d, compact.data + i + 1, vav_y_len) &&
-                        fa_u32_span_in_dict(d, compact.data + i + 2, y_len)) {
+                    int vy_in_dic = (vav_y_len >= 2) && fa_u32_span_in_dict(d, compact.data + i + 1, vav_y_len);
+                    int y_in_dic  = (y_len >= 2) && fa_u32_span_in_dict(d, compact.data + i + 2, y_len);
+                    if (vy_in_dic) {
+                        expand_as_conj = 0;
+                    } else if (expand_as_conj) {
+                        /* فقط اگر «Y» واقعاً در دیکشنری باشد (مثل رفت‌وآمد، حمل‌ونقل، سی‌وسه‌پل، سی‌وشش) */
+                        if (!y_in_dic || (y_len == 2 && !fa_u32_span_in_dict(d, compact.data + (i > 2 ? i - 2 : 0), i > 2 ? 2 : i))) {
+                            if (y_len < 3 && !y_in_dic) expand_as_conj = 0;
+                            else if (!y_in_dic) expand_as_conj = 0;
+                            else if (y_len == 2) {
+                                /* برای Y دوحرفی، تنها اگر جزء چپ هم واژهٔ دیکشنری باشد (مثل سی‌وشش، سی‌وسه‌پل، کم‌وبیش) */
+                                size_t ls2 = i;
+                                while (ls2 > 0 && fa_is_letter_cp(compact.data[ls2 - 1])) ls2--;
+                                if (!fa_u32_span_in_dict(d, compact.data + ls2, i - ls2)) expand_as_conj = 0;
+                            }
+                        }
+                    } else if (is_zpre && !is_zsuf && y_len >= 2 && y_in_dic) {
                         expand_as_conj = 1;
                     }
                 }
@@ -3712,6 +3727,10 @@ static int fa_wf_ye_vocalic(const uint32_t *seg, size_t seg_len, size_t idx,
     if (fa_wf_is_alef_like(prev_cp) || prev_cp == 0x0648) return 0;
     if (fa_wf_is_alef_like(next_cp) || next_cp == 0x0648) return 0;
     if (idx + 1 == seg_len) return 1;
+    /* همخوان + ی + همخوان (مثل پولیس، آشیل، اولیس، چرنوبیل، رئالیسم، میسیسیپی، روبیکا) همواره واکهٔ iː است */
+    if (prev_cp != 0 && prev_cp != 0x06CC && next_cp != 0 && next_cp != 0x06CC) {
+        return 1;
+    }
     if (!st->has_vowel && next_cp != 0 && !fa_wf_is_alef_like(next_cp)) {
         return 1;
     }
@@ -4025,8 +4044,8 @@ static void fa_wf_build_segment(const uint32_t *seg, size_t seg_len,
                         st.open_cons = 1;
                     }
                 } else if (st.has_vowel && st.open_cons == 1) {
-                    /* استثنا: در پایان واژه پس از غلتِ «ی» بعد از آ/ا/و (مثل آیم/بیایم/بگویم)، «jm/jd/jn» خوشهٔ پایانی نیست */
-                    if (at_end && st.prev_cp == 0x06CC && i >= 2 &&
+                    /* استثنا: در پایان فعل پس از غلتِ «ی» بعد از آ/ا/و (مثل آیم/بیایم/بگویم/بیاید)، «jm/jd» خوشهٔ پایانی نیست */
+                    if (at_end && (cp == 0x0645u || cp == 0x062Fu) && st.prev_cp == 0x06CC && i >= 2 &&
                         (fa_wf_is_alef_like(seg[i - 2]) || seg[i - 2] == 0x0648)) {
                         fa_wf_emit_vowel(out, out_len, out_cap, &st, "a");
                         fa_wf_append_str(out, out_len, out_cap, cipa);
@@ -4921,13 +4940,20 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
         if (l_let < 2 || r_let < 2) continue;
 
         int is_pref = fa_is_known_prefix(rules, wbuf, sp);
-        /* هیچ جزء دوحرفیِ آغازشده با «ا» (اف/اب/ات/اخ/اس/ام/...) پیشوند ترکیبی فارسی نیست (جلوگیری از اف+کاری) */
+        /* هیچ جزء دوحرفیِ آغازشده با «ا» یا مختوم به «ی» (به‌جز پیشوندهای ثبت‌شده مثل بی/می) جزء اول ترکیب بی‌نیم‌فاصله نیست */
         if (l_let == 2 && !is_pref &&
-            (r_let < 4 || ((unsigned char)wbuf[0] == 0xD8 && (unsigned char)wbuf[1] == 0xA7))) continue;
+            (r_let < 4 ||
+             ((unsigned char)wbuf[0] == 0xD8 && (unsigned char)wbuf[1] == 0xA7) ||
+             (sp >= 2 && (unsigned char)wbuf[sp - 2] == 0xDB && (unsigned char)wbuf[sp - 1] == 0x8C))) continue;
         /* اگر جزء دوم با «الـ» عربی شروع شود، از شکافتن معمولی رد شو (توسط قاعدهٔ الـ میانی با -ol- پوشش داده می‌شود) */
         if (ar_al_len > 0 && (wbytes - sp) >= ar_al_len + 4u &&
             memcmp(wbuf + sp, ar_al_w, ar_al_len) == 0) continue;
         if (r_let == 2 && (l_let < 3 || !fa_rhs_split_allowed(d, wbuf + sp, wbytes - sp, r_let))) continue;
+        /* از شکافتن پسوند وام‌واژه‌ای «ـیسم» به «ـی + سم (sˈam)» جلوگیری کن (پوپولیسم، مونادیسم، دوآلیسم) */
+        if (r_let == 2 && sp >= 2 && (wbytes - sp) == 4 &&
+            (unsigned char)wbuf[sp - 2] == 0xDB && (unsigned char)wbuf[sp - 1] == 0x8C &&
+            (unsigned char)wbuf[sp] == 0xD8 && (unsigned char)wbuf[sp + 1] == 0xB3 &&
+            (unsigned char)wbuf[sp + 2] == 0xD9 && (unsigned char)wbuf[sp + 3] == 0x85) continue;
 
         char lbuf[128];
         memcpy(lbuf, wbuf, sp);
@@ -5992,12 +6018,22 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                 size_t emit_len = vlen;
                 if (zwnj_chain && !in_latin_word && ar_al_len > 0 &&
                     (size_t)max_match_bytes >= ar_al_len + 4u &&
-                    memcmp(p, sp_ar_al, ar_al_len) == 0 &&
-                    emit_len >= 3u && (unsigned char)emit_val[0] == 0xCA &&
-                    (unsigned char)emit_val[1] == 0x94 && emit_val[2] == 'a') {
-                    fa_append_ipa_with_stress(&out, &out_len, &out_cap, "o", 1, 0, 0);
-                    emit_val += 3u;
-                    emit_len -= 3u;
+                    memcmp(p, sp_ar_al, ar_al_len) == 0) {
+                    if (emit_len >= 3u && (unsigned char)emit_val[0] == 0xCA &&
+                        (unsigned char)emit_val[1] == 0x94 && emit_val[2] == 'a') {
+                        fa_append_ipa_with_stress(&out, &out_len, &out_cap, "o", 1, 0, 0);
+                        emit_val += 3u;
+                        emit_len -= 3u;
+                    } else if (emit_len >= 3u && (unsigned char)emit_val[0] == 0xCB &&
+                               (unsigned char)emit_val[1] == 0x88 && emit_val[2] == 'a') {
+                        fa_append_ipa_with_stress(&out, &out_len, &out_cap, "o", 1, 0, 0);
+                        emit_val += 3u;
+                        emit_len -= 3u;
+                    } else if (emit_len >= 1u && emit_val[0] == 'a') {
+                        fa_append_ipa_with_stress(&out, &out_len, &out_cap, "o", 1, 0, 0);
+                        emit_val += 1u;
+                        emit_len -= 1u;
+                    }
                 }
                 fa_append_ipa_with_stress(&out, &out_len, &out_cap, emit_val, emit_len,
                                           strip_this_stress || (is_split_prefix && !is_mi), 0);

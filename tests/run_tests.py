@@ -239,6 +239,15 @@ FA_CASES = [
     ("جنگنده اف-۳۵ و اف-۱۶ و سامانه اس-۴۰۰ و تفنگ ام-۱۶ و موتور وی-۸ و ویتامین دی-۳ و ماسک ان-۹۵ و بی-۵۲ و زد-۱۰.", ["ʔˈef sˈijo pˈandʒ", "ʔˈef ʃˈɑnzdah", "ʔˈes tʃɑhˈɑrsad", "ʔˈem ʃˈɑnzdah", "vˈiː hˈaʃt", "dˈiː sˈeː", "ʔˈen nˈavado pˈandʒ", "bˈiː pandʒˈɑho dˈo", "zˈed dˈah"]),
     ("فرصت استدلال علّی و رابطه علی و معلولی و تبیین علی و علی به مدرسه رفت.", ["fˈorsate ʔestedlˈɑle ʔellˈiː", "rɑbetˈeːje ʔellˈiː", "tabjˈiːne ʔellˈiː", "ˈali bˈeː"]),
     ("تولید ناخالص داخلی و اقشار جامعه و هموطنان و ناوگان و داستایفسکی و کینز و انگلس و هرودوت و تهماسب و کوروش و امیرکبیر.", ["nɑxɑlˈes", "ʔaqʃˈɑr", "hamvatanˈɑn", "nɑvɡˈɑn", "dɑstɑjevskˈiː", "kˈejnz", "ʔenɡˈels", "herodˈot", "tahmˈɑsb", "kuːrˈoʃ", "ʔamiːrkabˈiːr"]),
+    # --- 8 encyclopedic categories: Greek philosophy, universities, press (لوموند/دی‌ولت), figures, myths, events, places, tech ---
+    ("روزنامه لوموند و لوموند دیپلماتیک و دی‌ولت و دی تسایت و دویچه‌وله و وال‌استریت و الشرق‌الاوسط و سی‌ان‌ان و بی‌بی‌سی.", ["lomˈond", "lomˈonde diːplomɑtˈiːk", "diːvˈelt", "diː tesˈɑjt", "dojtʃeːvelˈeː", "vɑlʔesterˈiːt", "ʔaʃʃˈarq olʔoːsˈat", "siːʔenʔˈen", "biːbiːsˈiː"]),
+    ("لوگوس و اپیستمه و تخنه و هیولی و پولیس و پارادایم و رئالیسم و فیثاغورس و پارمنیدس و پرینستون و ییل و ام‌آی‌تی.", ["loɡˈos", "ʔepiːstemˈeː", "texnˈeː", "hajuːlˈɑ", "polˈiːs", "pɑrɑdˈɑjm", "reʔɑlˈiːsm", "fiːsɑquːrˈes", "pɑrmeniːdˈes", "periːnstˈon", "jˈejl", "ʔemʔɑjtˈiː"]),
+    ("زاکربرگ و اوپنهایمر و شرودینگر و شوپنهاور و نظام‌الملک و پرومته و کرونوس و مینوتور و آشیل و واترگیت و برگزیت و چرنوبیل و برتون‌وودز.", ["zɑkerbˈerɡ", "ʔopenhɑjmˈer", "ʃroːdiːnɡˈer", "ʃopenhɑvˈer", "nezɑmolmˈolk", "perometˈeː", "kronˈos", "miːnotˈoːr", "ʔɑʃˈiːl", "vɑterɡˈejt", "bereɡzˈiːt", "tʃernobˈiːl", "beretonvˈuːdz"]),
+    ("تخت‌جمشید و سی‌وسه‌پل و باب‌المندب و جبل‌الطارق و دیپ‌مایند و فیدیبو و روبیکا و مایکت و کابل برق و پایتخت افغانستان کابل و مجله کلک و کلک زد.", ["taxtedʒamʃˈiːd", "siːjoseːpˈol", "bɑbolmandˈab", "dʒabalottɑrˈeq", "diːpmˈɑjnd", "fiːdiːbˈoː", "ruːbiːkˈɑ", "mɑjkˈet", "kˈɑbl", "kɑbˈol", "kˈelk", "kalˈak"]),
+    # --- 'دی' homograph (month vs Latin D / German Die), restored 2-char Persian words, philosophers & -یسم ---
+    ("ماه دی و پانزدهم دی و ویتامین دی و دی ولت و سی دی و دی وی دی و دی ان ای و ال سی دی و آی دی.", ["mˈɑh dˈej", "pɑnzdˈahom dˈej", "viːtɑmˈiːne dˈiː", "dˈiː vˈelt", "sˈiː dˈiː", "dˈiː vˈiː dˈiː", "dˈiː ʔˈen ʔˈej", "ʔˈel sˈiː dˈiː", "ʔˈɑj dˈiː"]),
+    ("دیوار گچ و ماشین ون و غش کرد و لت و پار و هق هق و شط و نص صریح و کژ و مژ و گه گاه.", ["ɡˈatʃ", "vˈan", "qˈaʃ", "lˈat", "hˈeq", "ʃˈat", "nˈas", "kˈaʒ", "ɡˈah"]),
+    ("تالس و آکویناس و بیکن و بارکلی و دیدرو و جان استوارت میل و هوسرل و لویناس و گادامر و ریکور و فرگه و کواین و آدورنو و آلتوسر و گرامشی و بدیو و هایک و فریدمن و شومپیتر و هنری کیسینجر و ابن خلدون و دازاین و پوپولیسم و پست‌مدرنیسم.", ["tɑlˈes", "ʔɑkviːnˈɑs", "bejkˈen", "bɑrklˈiː", "diːderˈoː", "mˈiːl", "hosˈerl", "leviːnˈɑs", "ɡɑdɑmˈer", "riːkˈoːr", "fereɡˈeː", "kvˈɑjn", "ʔɑdornˈoː", "ʔɑltuːsˈer", "ɡerɑmʃˈiː", "badijˈuː", "hɑjˈek", "friːdmˈan", "ʃoːmpetˈer", "henrˈiː kiːsiːndʒˈer", "ʔˈebne xaldˈuːn", "dɑzˈɑjn", "puːpolˈiːsm", "postmodernˈiːsm"]),
 ]
 
 POS_CASES = [
@@ -273,6 +282,8 @@ EN_CASES = [
     ("I got my certificate today.", ["sɝˈtɪfɪkət"]),
     ("Write an essay about this complex topic.", ["ˈɛsˌeɪ", "ˈkɑmpɫɛks"]),
     ("He is closer than before.", ["ˈkɫoʊsɝ"]),
+    ("The act of using a key at the eco spa was an apt anecdote.", ["ˈækt", "ˈki", "ˈikoʊ", "ˈspɑ", "ˈæpt", "ˈænəkˌdoʊt"]),
+    ("An ape and an owl opt for an icy axe in awe.", ["ˈeɪp", "ˈaʊɫ", "ˈɑpt", "ˈaɪsi", "ˈæks", "ˈɔ"]),
     ("I will resume my work after sending my resume.", ["wɪɫ ɹəˈzum", "maɪ ˈɹɛzəmeɪ"]),
     ("They object to the object on the table.", ["əbˈdʒɛkt", "ˈɑbdʒɛkt"]),
     ("The content of the box made him content.", ["ˈkɑntɛnt", "kənˈtɛnt"]),
