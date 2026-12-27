@@ -256,6 +256,9 @@ FA_CASES = [
     # --- 'ضد' & all |ez compound prefixes (ZWNJ, joined, spaced, 4-letter compounds) ---
     ("ضد آب و ضدآب و ضد‌آب و ضد‌یخ و ضدحمله و ضد‌حمله و ضدویروس و ضد‌ویروس و ضدگلوله و ضدهسته‌ای و ضدونقیض و برضد او.", ["zˈedde ˈɑb", "zeddeˈɑb", "zeddejˈax", "zeddehamlˈeː", "zeddevˈiruːs", "zeddeɡolˈuleː", "zeddehasteʔˈiː", "zeddonˈaqiːz", "barzˈedde ˈuː"]),
     ("غیرقانونی و غیر‌قانونی و غیردولتی و شبه‌نظامی و فوق‌تخصص و فوق‌العاده و تحت‌فشار و بیغم و کمسن.", ["qejreqɑnuːnˈiː", "qejredoːlatˈiː", "ʃebhenezɑmˈiː", "foːqetaxˈassos", "foːqolʔɑdˈeː", "tahtefˈeʃɑr", "biqˈam", "kamsˈen"]),
+    # --- رای/راي (rˈaʔj), spaced compounds (راه اندازی/بهره برداری/شکل گیری/رای گیری), & spaced plurals (کتاب ها/نیرو های مسلح) ---
+    ("رای مردم و راي گيري و رأی داد و برای راه اندازی این سیستم و بهره برداری از پروژه و شکل گیری دولت.", ["rˈaʔj", "raʔjɡiːrˈiː", "rɑhʔandɑzˈiː", "bahreːbardɑrˈiː", "ʃeklɡiːrˈiː"]),
+    ("نیرو های مسلح و کتاب ها و کتاب های خوب و کتاب هایی و سازمان های جهانی و سلاح های هسته ای و خانه های قدیمی.", ["niruːhˈɑje mosˈallah", "ketɑbhˈɑ", "ketɑbhˈɑje xˈuːb", "ketɑbhɑjˈiː", "sɑzmɑnhˈɑje dʒahˈɑni", "selɑhhˈɑje hasteʔˈiː", "xɑneːhˈɑje qadiːmˈiː"]),
 ]
 
 POS_CASES = [

@@ -3291,6 +3291,79 @@ static char *fa_normalize_finalize_u32(const char *pre_text, const FaDict *d, co
                 }
             }
         }
+        /* ادغام فاصلهٔ غلط پیش از پسوند جمع «ها/های/هایی/...» (مثل «کتاب ها» -> «کتاب‌ها»، «نیرو های مسلح» -> «نیرو‌های مسلح»)
+         * و نیز ترکیبات نیم‌فاصله‌دار ثبت‌شده در دیکشنری وقتی با فاصله نوشته شوند (مثل «راه اندازی» -> «راه‌اندازی») */
+        if (!in_latin_tok && compact.data[i] == ' ' && expanded.len >= 2 &&
+            fa_is_letter_cp(expanded.data[expanded.len - 1]) &&
+            i + 2 < compact.len && fa_is_letter_cp(compact.data[i + 1])) {
+            size_t l_len = 0;
+            while (l_len < expanded.len && fa_is_letter_cp(expanded.data[expanded.len - 1 - l_len])) l_len++;
+            size_t rs = i + 1, re = rs;
+            while (re < compact.len && fa_is_letter_cp(compact.data[re])) re++;
+            size_t r_len = re - rs;
+            if (l_len >= 2 && l_len <= 24 && r_len >= 2 && r_len <= 24) {
+                uint8_t lpos = 0;
+                if (d) {
+                    FaBuf lw;
+                    fa_u32_to8(expanded.data + expanded.len - l_len, l_len, &lw);
+                    lpos = fa_dict_pos(d, lw.data);
+                    fabuf_free(&lw);
+                }
+                int l_is_func = ((lpos & (FA_POS_PREP | FA_POS_CONJ | FA_POS_PRON | FA_POS_DET)) != 0u);
+                if (!l_is_func) {
+                    /* الف) پسوند جمع با فاصله: ها / های / هایی / هایم / هایت / هایش / هایمان / هایتان / هایشان */
+                    int is_pl_tok = 0;
+                    if (compact.data[rs] == 0x0647 && compact.data[rs + 1] == 0x0627) {
+                        if (r_len == 2) {
+                            is_pl_tok = 1; /* ها */
+                        } else if (r_len == 3 && compact.data[rs + 2] == 0x06CC) {
+                            /* «های و هوی» را نچسبان */
+                            int next_vav = (re + 2 < compact.len && compact.data[re] == ' ' &&
+                                            compact.data[re + 1] == 0x0648 &&
+                                            (re + 2 >= compact.len || !fa_is_letter_cp(compact.data[re + 2])));
+                            if (!next_vav) is_pl_tok = 1; /* های */
+                        } else if (r_len == 4 && compact.data[rs + 2] == 0x06CC &&
+                                   (compact.data[rs + 3] == 0x06CC || compact.data[rs + 3] == 0x0645 ||
+                                    compact.data[rs + 3] == 0x062A || compact.data[rs + 3] == 0x0634)) {
+                            is_pl_tok = 1; /* هایی / هایم / هایت / هایش */
+                        } else if (r_len == 6 && compact.data[rs + 2] == 0x06CC &&
+                                   (compact.data[rs + 3] == 0x0645 || compact.data[rs + 3] == 0x062A ||
+                                    compact.data[rs + 3] == 0x0634) &&
+                                   compact.data[rs + 4] == 0x0627 && compact.data[rs + 5] == 0x0646) {
+                            is_pl_tok = 1; /* هایمان / هایتان / هایشان */
+                        }
+                    }
+                    if (is_pl_tok) {
+                        fau32_push(&expanded, ZW);
+                        continue;
+                    }
+                    /* ب) ترکیب نیم‌فاصله‌دار ثبت‌شده در دیکشنری (مثل «راه اندازی» -> «راه‌اندازی»، «رای گیری» -> «رای‌گیری») */
+                    if (d && r_len >= 3 && l_len + 1 + r_len <= 48) {
+                        int l_is_mi = (l_len == 2 && expanded.data[expanded.len - 2] == 0x0645 &&
+                                       expanded.data[expanded.len - 1] == 0x06CC) ||
+                                      (l_len == 3 && expanded.data[expanded.len - 3] == 0x0646 &&
+                                       expanded.data[expanded.len - 2] == 0x0645 &&
+                                       expanded.data[expanded.len - 1] == 0x06CC);
+                        int r_is_cop = (r_len == 3 && compact.data[rs] == 0x0627 &&
+                                        ((compact.data[rs + 1] == 0x0633 && compact.data[rs + 2] == 0x062A) ||
+                                         (compact.data[rs + 1] == 0x0646 && compact.data[rs + 2] == 0x062F)));
+                        if (!l_is_mi && !r_is_cop) {
+                            uint32_t comb_zw[48], comb_sp[48];
+                            memcpy(comb_zw, expanded.data + expanded.len - l_len, l_len * sizeof(uint32_t));
+                            comb_zw[l_len] = ZW;
+                            memcpy(comb_zw + l_len + 1, compact.data + rs, r_len * sizeof(uint32_t));
+                            memcpy(comb_sp, comb_zw, (l_len + 1 + r_len) * sizeof(uint32_t));
+                            comb_sp[l_len] = ' ';
+                            if (fa_u32_span_in_dict(d, comb_zw, l_len + 1 + r_len) &&
+                                !fa_u32_span_in_dict(d, comb_sp, l_len + 1 + r_len)) {
+                                fau32_push(&expanded, ZW);
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if (!in_latin_tok && compact.data[i] == ZW && i + 1 < compact.len && compact.data[i + 1] == 0x0648) {
             int has_zw2 = (i + 2 < compact.len && compact.data[i + 2] == ZW);
             int has_sp2 = (i + 2 < compact.len && compact.data[i + 2] == ' ');
