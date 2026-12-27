@@ -6,8 +6,18 @@ mkdir -p dbmo
 python3 tools/build_dic_bin.py --in data/dic.json --homograph data/homograph_bundle.json --out dbmo/dic_fa.bin
 python3 tools/build_homograph_bin.py --in data/homograph_bundle.json --out dbmo/homograph.bin
 python3 tools/build_fa_rules_bin.py --in data/fa_rules.json --out dbmo/fa_rules.bin
-python3 tools/train_pos_model.py --dic data/dic.json --homograph data/homograph_bundle.json --corpus data/fa_corpus.tsv --out dbmo/pos_model.bin
-python3 tools/train_ezafe_model.py --dic data/dic.json --homograph data/homograph_bundle.json --pos dbmo/pos_model.bin --corpus data/fa_corpus.tsv --out dbmo/ezafe_model.bin
+
+TMP_DIR="${TMPDIR:-/tmp}"
+cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude tools/train_pos.c -lm -o "$TMP_DIR/fa_train_pos"
+"$TMP_DIR/fa_train_pos" --dic dbmo/dic_fa.bin --corpus data/fa_corpus.tsv --out dbmo/pos_model.bin
+rm -f "$TMP_DIR/fa_train_pos"
+
+# Preserve pre-trained FEZF v2 (512 KB, 533k CC0 sentences) unless missing or --retrain-ezafe is passed
+if [ ! -f dbmo/ezafe_model.bin ] || [ "${1:-}" = "--retrain-ezafe" ]; then
+  cc -O3 -std=c99 -Wall -Wvla -Wextra -Wpedantic -Iinclude tools/train_ezafe.c -lm -o "$TMP_DIR/fa_train_ezafe"
+  "$TMP_DIR/fa_train_ezafe" --corpus data/fa_corpus.tsv --out dbmo/ezafe_model.bin
+  rm -f "$TMP_DIR/fa_train_ezafe"
+fi
 
 python3 tools/build_en_dic_bin.py --in data/en_dic.json --homograph data/en_homograph_bundle.json --out dbmo/en_dic.bin
 python3 tools/build_en_homograph_bin.py --in data/en_homograph_bundle.json --out dbmo/en_homograph.bin

@@ -135,7 +135,7 @@ FA_CASES = [
     ("تاریخ 2026-12-25 و 25/12/2026 است.", ["bˈisto pˈandʒome dˈesɑmbre dˈo hˈezɑro bˈisto ʃˈeʃ"]),
     # --- Contextual POS + Ezafe disambiguation (NOUN vs VERB) ---
     ("شکست تیم ما تلخ بود و پره پنکه شکست.", ["ʃˈekaste tˈime mˈɑ", "parrˈeːje pˈankeː ʃˈekast"]),
-    ("ساخت این بنا طول کشید و او خانه را ساخت.", ["sˈɑxt ˈiːn", "rˈɑ sˈɑxt"]),
+    ("ساخت این بنا طول کشید و او خانه را ساخت.", ["sˈɑxte ˈiːn", "rˈɑ sˈɑxt"]),
     # --- Real-world Persian news anti-false-positive ezafe tests ---
     ("دونالد ترامپ اظهار داشت و ترامپ راهبرد جدیدی اعلام کرد.", ["dˈonɑld tˈerɑmp ˈezhɑr dˈɑʃt", "tˈerɑmp rˈɑhborde dʒˈadidiː ʔeʔlˈɑm kˈard"]),
     ("مردم آسیب ببینند و از مردم خواسته شد که صبر کنند.", ["mˈardom ˈɑsib bˈebiːnand", "ˈaz mˈardom xˈɑsteː ʃˈod"]),
@@ -155,11 +155,11 @@ FA_CASES = [
     ("شاعران بزرگ ایران آثار ماندگاری خلق کرده‌اند.", ["ʃɑʔerˈɑne bozˈorɡe ˈiːrɑn"]),
     # --- Expanded Persian homograph & directional FHOM v3 tests ---
     ("وزیر دفاع اعلام کرد که نیروهای پیشمرگه کرد در اربیل پیشروی کرد.", ["ʔeʔlˈɑm kˈard", "piːʃmarɡˈeːje kˈord", "piːʃravˈiː kˈard"]),
-    ("شکر خدا را به جا آورد و چای و شکر خریدم.", ["ʃˈokr xodˈɑ", "ʃˈekar"]),
+    ("شکر خدا را به جا آورد و چای و شکر خریدم.", ["ʃˈokre xodˈɑ", "ʃˈekar"]),
     ("مردم ترک در ترکیه هستند و ترک اعتیاد کرد و دیوار ترک خورد.", ["tˈork", "tˈark", "tarˈak"]),
     ("علم فیزیک پیشرفت کرد و علم عزاداری محرم را بلند کردند.", ["ʔˈelme", "ʔalˈame"]),
     ("سم مار کشنده است و سم اسب آسیب دید.", ["sˈam", "sˈome"]),
-    ("معدن مس سرچشمه و مس میت در احکام فقهی.", ["mˈese", "mˈasse"]),
+    ("معدن مس سرچشمه و مس میت در احکام فقهی.", ["maʔdˈane mˈes", "mˈasse"]),
     ("دیر به جلسه رسیدیم و دیر راهبان در کوهستان است.", ["dˈiːr", "dˈejre"]),
     ("سیر و پیاز تازه و سیر تحول تاریخ ایران.", ["sˈiːr", "sˈejre"]),
     ("به طور کلی کوه طور سینا معروف است.", ["tˈore", "tˈuːr"]),
@@ -235,7 +235,7 @@ FA_CASES = [
     ("فرورانش صفحه‌ای و گرانش زمین و سرایش شعر و آمیزش فرهنگی و سبک‌شناسی و بازمی‌گردد.", ["foruːrɑnˈeʃ", "ɡerɑnˈeʃ", "sorɑjˈeʃe", "ʔɑmiːzˈeʃe", "sabkʃenɑsˈiː", "bɑzmiːɡˈardad"]),
     ("تأسیس مؤسسه و متأثر از تفأل و رأس مثلث و حوضه آبریز و ماندگار و برکنار و خسارت مادی و زبان مادی هگمتانه.", ["taʔsˈiːs", "moʔassesˈeː", "motaʔassˈer", "tafaʔʔˈol", "rˈaʔse", "hoːzˈeː", "mɑndeɡˈɑr", "barkenˈɑr", "mɑddˈiː", "mɑdˈiː"]),
     # --- Critical 'به' anti-hijack, Latin hyphen-digit codes (اف-۳۵), shadda (علّی), & 36k serious corpus fixes ---
-    ("به بیرون رفت و به ماشین نگاه کرد و به بهترین شکل و به چه دلیل و به ایده جالب و به یکی از دوستان و مربای به و به به.", ["bˈeː bˈiruːn", "bˈeː mˈɑʃin", "nˈeɡɑh kˈard", "bˈeː behtarˈiːne", "bˈeː tʃˈeː", "bˈeː ʔiːdˈeː", "bˈeː jˈeki", "morabbˈɑje bˈeh", "bˈah bˈah"]),
+    ("به بیرون رفت و به ماشین نگاه کرد و به بهترین شکل و به چه دلیل و به ایده جالب و به یکی از دوستان و مربای به و به به.", ["bˈeː bˈiruːn", "bˈeː mˈɑʃin", "nˈeɡɑh kˈard", "bˈeː behtarˈiːn ʃˈekl", "bˈeː tʃˈeː", "bˈeː ʔiːdˈeː", "bˈeː jˈeki", "morabbˈɑje bˈeh", "bˈah bˈah"]),
     ("جنگنده اف-۳۵ و اف-۱۶ و سامانه اس-۴۰۰ و تفنگ ام-۱۶ و موتور وی-۸ و ویتامین دی-۳ و ماسک ان-۹۵ و بی-۵۲ و زد-۱۰.", ["ʔˈef sˈijo pˈandʒ", "ʔˈef ʃˈɑnzdah", "ʔˈes tʃɑhˈɑrsad", "ʔˈem ʃˈɑnzdah", "vˈiː hˈaʃt", "dˈiː sˈeː", "ʔˈen nˈavado pˈandʒ", "bˈiː pandʒˈɑho dˈo", "zˈed dˈah"]),
     ("فرصت استدلال علّی و رابطه علی و معلولی و تبیین علی و علی به مدرسه رفت.", ["fˈorsate ʔestedlˈɑle ʔellˈiː", "rɑbetˈeːje ʔellˈiː", "tabjˈiːne ʔellˈiː", "ˈali bˈeː"]),
     ("تولید ناخالص داخلی و اقشار جامعه و هموطنان و ناوگان و داستایفسکی و کینز و انگلس و هرودوت و تهماسب و کوروش و امیرکبیر.", ["nɑxɑlˈes", "ʔaqʃˈɑr", "hamvatanˈɑn", "nɑvɡˈɑn", "dɑstɑjevskˈiː", "kˈejnz", "ʔenɡˈels", "herodˈot", "tahmˈɑsb", "kuːrˈoʃ", "ʔamiːrkabˈiːr"]),
@@ -245,7 +245,7 @@ FA_CASES = [
     ("زاکربرگ و اوپنهایمر و شرودینگر و شوپنهاور و نظام‌الملک و پرومته و کرونوس و مینوتور و آشیل و واترگیت و برگزیت و چرنوبیل و برتون‌وودز.", ["zɑkerbˈerɡ", "ʔopenhɑjmˈer", "ʃroːdiːnɡˈer", "ʃopenhɑvˈer", "nezɑmolmˈolk", "perometˈeː", "kronˈos", "miːnotˈoːr", "ʔɑʃˈiːl", "vɑterɡˈejt", "bereɡzˈiːt", "tʃernobˈiːl", "beretonvˈuːdz"]),
     ("تخت‌جمشید و سی‌وسه‌پل و باب‌المندب و جبل‌الطارق و دیپ‌مایند و فیدیبو و روبیکا و مایکت و کابل برق و پایتخت افغانستان کابل و مجله کلک و کلک زد.", ["taxtedʒamʃˈiːd", "siːjoseːpˈol", "bɑbolmandˈab", "dʒabalottɑrˈeq", "diːpmˈɑjnd", "fiːdiːbˈoː", "ruːbiːkˈɑ", "mɑjkˈet", "kˈɑbl", "kɑbˈol", "kˈelk", "kalˈak"]),
     # --- 'دی' homograph (month vs Latin D / German Die), restored 2-char Persian words, philosophers & -یسم ---
-    ("ماه دی و پانزدهم دی و ویتامین دی و دی ولت و سی دی و دی وی دی و دی ان ای و ال سی دی و آی دی.", ["mˈɑh", "dˈej", "pɑnzdˈahom dˈej", "viːtɑmˈiːne dˈiː", "dˈiː vˈelt", "sˈiː dˈiː", "dˈiː vˈiː dˈiː", "dˈiː ʔˈen ʔˈej", "ʔˈel sˈiː dˈiː", "ʔˈɑj dˈiː"]),
+    ("ماه دی و پانزدهم دی و ویتامین دی و دی ولت و سی دی و دی وی دی و دی ان ای و ال سی دی و آی دی.", ["mˈɑh", "dˈej", "pɑnzdˈahome dˈej", "viːtɑmˈiːne dˈiː", "dˈiː vˈelt", "sˈiː dˈiː", "dˈiː vˈiː dˈiː", "dˈiː ʔˈen ʔˈej", "ʔˈel sˈiː dˈiː", "ʔˈɑj dˈiː"]),
     ("دیوار گچ و ماشین ون و غش کرد و لت و پار و هق هق و شط و نص صریح و کژ و مژ و گه گاه.", ["ɡˈatʃ", "vˈan", "qˈaʃ", "lˈat", "hˈeq", "ʃˈat", "nˈas", "kˈaʒ", "ɡˈah"]),
     ("تالس و آکویناس و بیکن و بارکلی و دیدرو و جان استوارت میل و هوسرل و لویناس و گادامر و ریکور و فرگه و کواین و آدورنو و آلتوسر و گرامشی و بدیو و هایک و فریدمن و شومپیتر و هنری کیسینجر و ابن خلدون و دازاین و پوپولیسم و پست‌مدرنیسم.", ["tɑlˈes", "ʔɑkviːnˈɑs", "bejkˈen", "bɑrklˈiː", "diːderˈoː", "mˈiːl", "hosˈerl", "leviːnˈɑs", "ɡɑdɑmˈer", "riːkˈoːr", "fereɡˈeː", "kvˈɑjn", "ʔɑdornˈoː", "ʔɑltuːsˈer", "ɡerɑmʃˈiː", "badijˈuː", "hɑjˈek", "friːdmˈan", "ʃoːmpetˈer", "henrˈiː kiːsiːndʒˈer", "ʔˈebne xaldˈuːn", "dɑzˈɑjn", "puːpolˈiːsm", "postmodernˈiːsm"]),
     # --- Silent-heh + ZWNJ/space + ای/ی (هسته‌ای / هسته ای / حرفه‌ای / خانه ی من) ---
@@ -259,6 +259,14 @@ FA_CASES = [
     # --- رای/راي (rˈaʔj), spaced compounds (راه اندازی/بهره برداری/شکل گیری/رای گیری), & spaced plurals (کتاب ها/نیرو های مسلح) ---
     ("رای مردم و راي گيري و رأی داد و برای راه اندازی این سیستم و بهره برداری از پروژه و شکل گیری دولت.", ["rˈaʔj", "raʔjɡiːrˈiː", "rɑhʔandɑzˈiː", "bahreːbardɑrˈiː", "ʃeklɡiːrˈiː"]),
     ("نیرو های مسلح و کتاب ها و کتاب های خوب و کتاب هایی و سازمان های جهانی و سلاح های هسته ای و خانه های قدیمی.", ["niruːhˈɑje mosˈallah", "ketɑbhˈɑ", "ketɑbhˈɑje xˈuːb", "ketɑbhɑjˈiː", "sɑzmɑnhˈɑje dʒahˈɑni", "selɑhhˈɑje hasteʔˈiː", "xɑneːhˈɑje qadiːmˈiː"]),
+    # --- FEZF v2 (512 KB, 30 feats) multiword-homograph & contextual ezafe tests ---
+    ("کرم خاکی و مد روز و جزر و مد دریا و نان تست و طبق اخلاص و دو بعد زمان و مکان و اعمال خود.", ["kˈerme xɑkˈiː", "mˈode rˈuːz", "mˈade darjˈɑ", "nˈɑne tˈost", "tabˈaqe", "bˈoʔde zamˈɑn", "ʔaʔmˈɑle xˈod"]),
+    ("این ماشین سریع است. راه طولانی نیست. سه عدد سیب خریدم. دو جلد کتاب خریدم. از در کاخ داخل شدند. قبل از نوشیدن فوت کن. در حال حرکت است. روش زندگی کردن.", ["mˈɑʃin sˈariʔ ˈast", "rˈɑh tuːlɑnˈiː nˈist", "sˈeː ˈadad sˈib", "dˈo dʒˈeld ketˈɑb", "kˈɑx dˈɑxel ʃˈodand", "nuʃˈidan fˈuːt kˈon", "hˈɑle harˈekat ˈast", "rˈaveʃe zˈendeɡˌi kˈardan"]),
+    ("بیانیه شدیدالحن و شدیداللحن و تند در قالب تشکلی مستقل و تشکلی جدید تشکیل شد.", ["ʃadiːdollˈahn", "tˈond", "taʃakkˈoliː mostˈaqel", "taʃakkˈoliː dʒˈadid"]),
+    ("در زمان جنگ صورت گرفت و بعدها و بعد‌ها و بعد ها عملیات وعده و ده‌ها روستا و مدل Llama و Llama.cpp و Meta و Ubuntu و LoRA و Next.js و json و api و gpu و لاما و الاما و کوئن و جما و جمینای و ترمکس.", ["baʔdhˈɑ", "dˈahhɑ ruːstˈɑ", "ˈɫɑmə", "si pi ˈpi", "ˈmɛtə", "uˈbuntu", "ˈɫɔɹə", "ˈnɛkst", "ˈdʒeɪsən", "eɪ pi ˈaɪ", "dʒi pi ˈju", "lɑmˈɑ", "olɑmˈɑ", "kuːʔˈen", "dʒemˈɑ", "dʒemiːnˈɑj", "termˈoks"]),
+    ("سابقه انکار و انکارناپذیر و فرانکشتاین و فرانکنشتاین. این واژه را وارد ادبیات کرد.", ["sɑbeqˈeːje ʔenkˈɑr", "ʔenkɑrnɑpazˈiːr", "ferɑnkeʃtˈɑjn", "ferɑnkenʃtˈɑjn", "vˈɑrede ˌadabˈijɑt kˈard"]),
+    ("عوام و عوامفریب و عوام‌فریب و عوامفریبی و عوامزده و عوام‌زده و عوامزدگان و عوام‌زدگان و عوامگرا و عوامپسند و دلفریب.", ["ʔavˈɑm", "ʔavɑmfarˈiːb", "ʔavɑmfarˈiːbiː", "ʔavɑmzadˈeː", "ʔavɑmzadeɡˈɑn", "ʔavɑmɡerˈɑ", "ʔavɑmpasˈand", "delfarˈiːb"]),
+    ("نیل به دمکراسی و نیل به آزادی و رود نیل در مصر و نیل آرمسترانگ و تحت سیطره و هیمنه.", ["nˈejl bˈeː dˌemokrˈɑsi", "nˈejl bˈeː ɑzˈɑdiː", "rˈuːde nˈiːl", "nˈiːl ʔɑrmesterˈɑnɡ", "sejtarˈeː", "hejmanˈeː"]),
 ]
 
 POS_CASES = [

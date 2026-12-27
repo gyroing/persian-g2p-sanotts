@@ -5121,9 +5121,10 @@ static int fa_latin_letter_ipa(const FaG2PRules *rules, const char *s, size_t le
             cur++;
         }
         if (col && (size_t)(col - ws) == len && memcmp(ws, s, len) == 0) {
-            *ipa_out = col + 1;
-            *ipa_len_out = (size_t)(cur - (col + 1));
-            return (*ipa_len_out > 0);
+            size_t ilen = (size_t)(cur - (col + 1));
+            if (ipa_out) *ipa_out = col + 1;
+            if (ipa_len_out) *ipa_len_out = ilen;
+            return (ilen > 0);
         }
     }
     return 0;
@@ -5434,6 +5435,7 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
 
         const char *matched_val = NULL;
         int max_match_bytes = 0;
+        uint32_t matched_ez_mask = 0u;
 
         uint32_t r_lo = 0, r_hi = 0;
         fa_dict_initial_range(d, p, &r_lo, &r_hi);
@@ -5444,11 +5446,21 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
             int sub_bytes = 0;
             int sub_has_space = 0;
             int sub_has_vowel_diac = 0;
+            int cur_word_idx = 0;
+            uint32_t cur_ez_mask = 0u;
             for (int char_count = 0; char_count < 24 && *cur && r_lo < r_hi; ) {
                 unsigned cur_cp = 0;
                 const char *next_cur = utf8_next(cur, &cur_cp);
                 int clen = (int)(next_cur - cur);
                 if (cur_cp == 0xE005 || cur_cp == 0xE009) break;
+                if (cur_cp == 0xE004) {
+                    if (sub_bytes > 0 && *next_cur == ' ') {
+                        if (cur_word_idx < 32) cur_ez_mask |= (1u << cur_word_idx);
+                        cur = next_cur;
+                        continue;
+                    }
+                    break;
+                }
                 if (cur_cp == ' ' && in_latin_word) break;
                 if (fa_is_diacritic_cp(cur_cp)) {
                     if (cur_cp == 0x064E || cur_cp == 0x064F || cur_cp == 0x0650) sub_has_vowel_diac = 1;
@@ -5458,7 +5470,7 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                     }
                     continue;
                 }
-                if (cur_cp == ' ') sub_has_space = 1;
+                if (cur_cp == ' ') { sub_has_space = 1; cur_word_idx++; }
                 if (sub_bytes + clen >= 128) break;
                 memcpy(sub + sub_bytes, cur, (size_t)clen);
                 sub_bytes += clen;
@@ -5497,6 +5509,7 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                     if (mw_boundary_ok) {
                         matched_val = fa_dict_val(d, r_lo);
                         max_match_bytes = (int)(cur - p);
+                        matched_ez_mask = sub_has_space ? cur_ez_mask : 0u;
                     }
                 }
 
@@ -5624,6 +5637,7 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                 if (fb_matched_val && fb_max_bytes > max_match_bytes) {
                     matched_val = fb_matched_val;
                     max_match_bytes = fb_max_bytes;
+                    matched_ez_mask = 0u;
                 }
             }
         }
@@ -5723,7 +5737,17 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                     memcmp(we - allah_l, allah_s, allah_l) == 0);
                 int ends_allahi = (allahi_l > 0 && full_wb > allahi_l &&
                     memcmp(we - allahi_l, allahi_s, allahi_l) == 0);
-                if (starts_al || ends_allah || ends_allahi) {
+                /* جلوگیری از ربودن پیشوندی واژه‌های تنوین‌دار بدون اعراب (مثل شدیدا=ʃadˈidan در شدیدالحن، عملا در عملاق) */
+                int ends_alef_tanvin = 0;
+                if (after_m_cp != 0x062A && max_match_bytes >= 6 &&
+                    (unsigned char)p[max_match_bytes - 2] == 0xD8 &&
+                    (unsigned char)p[max_match_bytes - 1] == 0xA7) {
+                    size_t mv_len = fa_ipa_strip_ez(matched_val, NULL);
+                    if (mv_len >= 2 && matched_val[mv_len - 2] == 'a' && matched_val[mv_len - 1] == 'n') {
+                        ends_alef_tanvin = 1;
+                    }
+                }
+                if (starts_al || ends_allah || ends_allahi || ends_alef_tanvin) {
                     matched_val = NULL;
                     max_match_bytes = 0;
                 }
@@ -6149,8 +6173,29 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                         emit_len -= 1u;
                     }
                 }
-                fa_append_ipa_with_stress(&out, &out_len, &out_cap, emit_val, emit_len,
-                                          strip_this_stress || (is_split_prefix && !is_mi), 0);
+                if (matched_ez_mask != 0u) {
+                    int widx = 0;
+                    size_t seg_s = 0;
+                    int st_flag = strip_this_stress || (is_split_prefix && !is_mi);
+                    for (size_t k = 0; k <= emit_len; k++) {
+                        if (k == emit_len || emit_val[k] == ' ') {
+                            fa_append_ipa_with_stress(&out, &out_len, &out_cap, emit_val + seg_s, k - seg_s,
+                                                      st_flag, 0);
+                            if (k < emit_len) {
+                                int next_ar_link_o = (k + 1 < emit_len && emit_val[k + 1] == 'o');
+                                if (!next_ar_link_o && widx < 32 && (matched_ez_mask & (1u << widx))) {
+                                    fa_append_ipa_with_stress(&out, &out_len, &out_cap, FA_EZAFE_MARK, 3, 0, 0);
+                                }
+                                fa_append_ipa_with_stress(&out, &out_len, &out_cap, " ", 1, 0, 0);
+                                widx++;
+                                seg_s = k + 1;
+                            }
+                        }
+                    }
+                } else {
+                    fa_append_ipa_with_stress(&out, &out_len, &out_cap, emit_val, emit_len,
+                                              strip_this_stress || (is_split_prefix && !is_mi), 0);
+                }
                 if (has_dic_ez && !in_latin_word) {
                     const char *after_m = p + max_match_bytes;
                     if (!is_split_prefix &&
@@ -6496,9 +6541,10 @@ static inline const char *fa_pos_tag_name(uint8_t bit) {
     return "UNK";
 }
 
-/* ---- مدل خطی int8 کسرهٔ اضافه (FEZF v1) ---- */
+/* ---- مدل خطی int8 کسرهٔ اضافه (FEZF v1/v2) ---- */
 
 typedef struct {
+    uint32_t      version;
     uint32_t      n_buckets;
     uint32_t      mask;
     float         scale;
@@ -6512,7 +6558,8 @@ static inline int fa_ezafe_init(FaEzafeModel *ez, const uint8_t *buf, size_t sz)
     memset(ez, 0, sizeof(*ez));
     if (!buf || sz < 24u) return -1;
     if (memcmp(buf, "FEZF", 4) != 0) return -2;
-    if (rd_u32_le(buf + 4u) != 1u) return -3;
+    uint32_t ver = rd_u32_le(buf + 4u);
+    if (ver != 1u && ver != 2u) return -3;
     uint32_t nb = rd_u32_le(buf + 8u);
     if (nb == 0u || (nb & (nb - 1u)) != 0u) return -4;
     if (24u + (size_t)nb != sz) return -5;
@@ -6522,6 +6569,7 @@ static inline int fa_ezafe_init(FaEzafeModel *ez, const uint8_t *buf, size_t sz)
     memcpy(&bi, buf + 16u, 4u);
     memcpy(&th, buf + 20u, 4u);
 
+    ez->version   = ver;
     ez->n_buckets = nb;
     ez->mask      = nb - 1u;
     ez->scale     = sc;
@@ -6809,7 +6857,8 @@ static inline int32_t fa_ez_add_feat(const FaEzafeModel *ez, const char *fstr) {
 static int fa_ezafe_model_predict(const FaEzafeModel *ez,
                                   const char *wm1, const char *w0, const char *w1, const char *w2,
                                   uint8_t pm1, uint8_t p0, uint8_t p1, uint8_t p2,
-                                  int t0_ez, int t0_adj, int t1_ez, int t1_adj) {
+                                  int t0_ez, int t0_adj, int t1_ez, int t1_adj,
+                                  int prev_ez) {
     if (!ez || !ez->loaded) return 0;
     char s0_2[24], s0_3[32], s1_2[24], s1_3[32];
     fa_ez_utf8_suffix(w0, 2, s0_2, sizeof(s0_2));
@@ -6819,7 +6868,7 @@ static int fa_ezafe_model_predict(const FaEzafeModel *ez,
     int is_bos = (wm1[0] == '<') ? 1 : 0;
     int is_eos = (w2[0] == '<') ? 1 : 0;
 
-    char fb[192];
+    char fb[256];
     int32_t acc = 0;
     snprintf(fb, sizeof(fb), "p0=%u", (unsigned)p0); acc += fa_ez_add_feat(ez, fb);
     snprintf(fb, sizeof(fb), "p1=%u", (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
@@ -6842,6 +6891,18 @@ static int fa_ezafe_model_predict(const FaEzafeModel *ez,
     snprintf(fb, sizeof(fb), "w1_p2=%s_%u", w1, (unsigned)p2); acc += fa_ez_add_feat(ez, fb);
     snprintf(fb, sizeof(fb), "bos=%d_%u_%u", is_bos, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
     snprintf(fb, sizeof(fb), "eos=%d_%u_%u", is_eos, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+
+    if (ez->version >= 2u) {
+        snprintf(fb, sizeof(fb), "p0_w1=%u_%s", (unsigned)p0, w1); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "wm1_w0=%s|%s", wm1, w0); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "w1_w2=%s|%s", w1, w2); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "w0_w2=%s|%s", w0, w2); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "wm1_01=%s|%s|%s", wm1, w0, w1); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "w012=%s|%s|%s", w0, w1, w2); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "pez=%d_%u_%u", prev_ez, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "pez_w0=%d_%s", prev_ez, w0); acc += fa_ez_add_feat(ez, fb);
+        snprintf(fb, sizeof(fb), "wm1_p01=%s_%u_%u", wm1, (unsigned)p0, (unsigned)p1); acc += fa_ez_add_feat(ez, fb);
+    }
 
     float score = ez->bias + ez->scale * (float)acc;
     return (score >= ez->threshold) ? 1 : 0;
@@ -7352,16 +7413,52 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         int t0_ez = 0, t0_adj = 0;
         if (v0) fa_ipa_strip_tags(v0, &t0_ez, &t0_adj);
 
-        int w0_blocked = toks[i].has_ez || t0_ez || toks[i].letters < 2 ||
+        int use_v2 = (ez && ez->loaded && ez->version >= 2u);
+        int w0_blocked = toks[i].has_ez || (!use_v2 && t0_ez) || toks[i].letters < 2 ||
                          fa_starts_with_mi_zwnj(w0, sp_mi, mi_len, sp_nemi, nemi_len) ||
-                         (blk_prev && *blk_prev && fa_space_list_contains(blk_prev, w0)) ||
-                         ((p0 & (FA_POS_CONJ | FA_POS_DET | FA_POS_PRON | FA_POS_ADV | FA_POS_PREP)) != 0u) ||
-                         ((p0 & FA_POS_VERB) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) ||
-                         fa_ez_has_indef_or_poss_clitic(d, w0);
+                         fa_ez_has_indef_or_poss_clitic(d, w0) ||
+                         (use_v2 ? (
+                             ((p0 & (FA_POS_CONJ | FA_POS_DET)) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+                         ) : (
+                             (blk_prev && *blk_prev && fa_space_list_contains(blk_prev, w0)) ||
+                             ((p0 & (FA_POS_CONJ | FA_POS_DET | FA_POS_PRON | FA_POS_ADV | FA_POS_PREP)) != 0u) ||
+                             ((p0 & FA_POS_VERB) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+                         ));
         if (w0_blocked) { prev_injected_ez = toks[i].has_ez; continue; }
 
         int w1_is_en = toks[i + 1].is_en;
         if (!w1_is_en && toks[i + 1].letters < 2) { prev_injected_ez = 0; continue; }
+
+        /* محافظ کدهای لاتین-عددی و علامت منفی/مثبت پیش از عدد (مثل اف-۱۶، منفی پنج) */
+        if (!w1_is_en && fa_ez_is_num_word(rules, w1)) {
+            const char *sign_w = fa_rules_kv(rules, "sp.num_sign_words");
+            if ((sign_w && *sign_w && fa_space_list_contains(sign_w, w0)) ||
+                fa_latin_letter_ipa(rules, w0, strlen(w0), NULL, NULL)) {
+                prev_injected_ez = 0;
+                continue;
+            }
+        }
+
+        /* محافظ عبارات عربی «الـ + الـ» (مثل الحشد الشعبی، الشرق الاوسط): هیچ‌گاه کسرهٔ اضافهٔ فارسی نمی‌گیرند */
+        if (!w1_is_en) {
+            const char *ar_al = fa_rules_kv(rules, "sp.ar_al");
+            size_t ar_al_l = ar_al ? strlen(ar_al) : 0u;
+            if (ar_al_l > 0 && strlen(w0) >= ar_al_l + 4u && strlen(w1) >= ar_al_l + 4u &&
+                memcmp(w0, ar_al, ar_al_l) == 0 && memcmp(w1, ar_al, ar_al_l) == 0) {
+                prev_injected_ez = 0;
+                continue;
+            }
+        }
+
+        /* محافظ شمارنده‌ها و واحدهای اندازه‌گیری پس از عدد پیش از اسم (مثل سه عدد سیب، دو جلد کتاب، پنج نفر دانشجو) */
+        if (!w1_is_en && i > 0 && (p1 & FA_POS_NOUN) != 0u && (p1 & FA_POS_ADJ) == 0u &&
+            fa_ez_is_num_word(rules, toks[i - 1].w)) {
+            const char *cls_w = fa_rules_kv(rules, "sp.ez_num_classifiers");
+            if (cls_w && *cls_w && fa_space_list_contains(cls_w, w0)) {
+                prev_injected_ez = 0;
+                continue;
+            }
+        }
 
         const char *v1 = w1_is_en ? NULL : fa_dict_find(d, w1);
         int t1_ez = 0, t1_adj = 0;
@@ -7369,20 +7466,25 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
 
         int w1_blocked = (!w1_is_en) && (
             fa_starts_with_mi_zwnj(w1, sp_mi, mi_len, sp_nemi, nemi_len) ||
-            (blk_next && *blk_next && fa_space_list_contains(blk_next, w1)) ||
-            ((p1 & (FA_POS_CONJ | FA_POS_PREP | FA_POS_DET)) != 0u) ||
-            ((p1 & FA_POS_VERB) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) ||
-            (!t1_adj && fa_ez_is_past_participle(d, rules, w1))
+            (use_v2 ? (
+                ((p1 & FA_POS_CONJ) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+            ) : (
+                (blk_next && *blk_next && fa_space_list_contains(blk_next, w1)) ||
+                ((p1 & (FA_POS_CONJ | FA_POS_PREP | FA_POS_DET)) != 0u) ||
+                ((p1 & FA_POS_VERB) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) ||
+                (!t1_adj && fa_ez_is_past_participle(d, rules, w1))
+            ))
         );
         if (w1_blocked) { prev_injected_ez = 0; continue; }
 
-        /* محافظ ۲: واژهٔ OOV (مثل اسامی خاص «ترامپ»، «دونالد»، «پوتین») قبل از اسم نباید کسره بگیرد */
-        if (!w1_is_en && v0 == NULL && (p1 & FA_POS_NOUN) && !t1_adj && !(p1 & (FA_POS_ADJ | FA_POS_PRON))) {
+        /* محافظ ۲: واژهٔ OOV (مثل اسامی خاص «ترامپ»، «دونالد»، «پوتین») قبل از اسم نباید کسره بگیرد (فقط در v1) */
+        if (!use_v2 && !w1_is_en && v0 == NULL && (p1 & FA_POS_NOUN) && !t1_adj && !(p1 & (FA_POS_ADJ | FA_POS_PRON))) {
             prev_injected_ez = 0;
             continue;
         }
 
-        /* محافظ ۱: اگر جفت «W0 W1» خودش هم‌آیند/بایگرام در دیکشنری است، کسره تزریق نکن */
+        /* محافظ ۱: اگر جفت «W0 W1» خودش هم‌آیند/بایگرام در دیکشنری است، در v1 کسره تزریق نمی‌شود؛
+         * در v2 فقط اگر مدخل یک‌واژه‌ای/ادغام‌شده (بدون فاصله در IPA) باشد مسدود می‌شود تا بایگرام‌های هموگراف کسره بگیرند */
         int is_mw = 0;
         if (!w1_is_en) {
             size_t l0 = strlen(w0), l1 = strlen(w1);
@@ -7391,7 +7493,15 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                 memcpy(pair, w0, l0);
                 pair[l0] = ' ';
                 memcpy(pair + l0 + 1, w1, l1 + 1);
-                if (fa_dict_find(d, pair) != NULL) is_mw = 1;
+                const char *mv = fa_dict_find(d, pair);
+                if (mv != NULL) {
+                    if (!use_v2) {
+                        is_mw = 1;
+                    } else {
+                        size_t mv_len = fa_ipa_strip_ez(mv, NULL);
+                        if (memchr(mv, ' ', mv_len) == NULL) is_mw = 1;
+                    }
+                }
             }
         }
         if (is_mw) { prev_injected_ez = 0; continue; }
@@ -7414,21 +7524,51 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         }
         if (w2_is_num_sign_block) { prev_injected_ez = 0; continue; }
 
-        /* محافظ ۳: پیش‌فعل فعل مرکب + فعل (داده از sp.ez_lv_preverbs در fa_rules.bin) */
-        if (!w1_is_en && w2_is_verb && fa_ez_is_lv_preverb(rules, w1)) {
-            prev_injected_ez = 0;
-            continue;
+        /* محافظ ۳: پیش‌فعل فعل مرکب + فعل صرف‌شده (داده از sp.ez_lv_preverbs در fa_rules.bin)
+         * در v2 برای جلوگیری از مسدودسازی «در حالِ حرکت است / روشِ زندگی کردن»، صرفاً وقتی فعلِ w2
+         * غیرربطی (خارج از sp.ez_copula_simple) و غیرمصدر (مختوم به «دن/تن» نباشد) باشد اعمال می‌شود */
+        if (!w1_is_en && i + 2 < ntok && !toks[i + 2].is_en && fa_ez_is_lv_preverb(rules, w1)) {
+            int w2_can_verb = w2_is_verb || ((fa_dict_pos(d, w2) & FA_POS_VERB) != 0u);
+            int apply_g3 = (!use_v2 && w2_is_verb);
+            if (use_v2 && w2_can_verb && !t0_ez) {
+                size_t w2l = strlen(w2);
+                int w2_inf = (w2l >= 6u &&
+                              (unsigned char)w2[w2l - 2] == 0xD9 && (unsigned char)w2[w2l - 1] == 0x86 &&
+                              (unsigned char)w2[w2l - 4] == 0xD8 &&
+                              ((unsigned char)w2[w2l - 3] == 0xAF || (unsigned char)w2[w2l - 3] == 0xAA));
+                const char *cop_s = fa_rules_kv(rules, "sp.ez_copula_simple");
+                int w2_cop = (cop_s && *cop_s && fa_space_list_contains(cop_s, w2));
+                if (!w2_inf && !w2_cop) apply_g3 = 1;
+            }
+            if (apply_g3) {
+                prev_injected_ez = 0;
+                continue;
+            }
         }
 
-        /* محافظ ۴: جلوگیری از زنجیرهٔ بی‌رویهٔ اسم+اسم پس از گروه حرف‌اضافه (مثل «در بحرانِ انرژی محرومیت...») */
-        if (!w1_is_en && prev_injected_ez && (p1 & FA_POS_NOUN) && !t1_adj && !(p1 & (FA_POS_ADJ | FA_POS_PRON)) &&
+        /* محافظ ۴: جلوگیری از زنجیرهٔ بی‌رویهٔ اسم+اسم پس از گروه حرف‌اضافه (فقط در v1) */
+        if (!use_v2 && !w1_is_en && prev_injected_ez && (p1 & FA_POS_NOUN) && !t1_adj && !(p1 & (FA_POS_ADJ | FA_POS_PRON)) &&
             i >= 2 && (cpos[i - 2] & FA_POS_PREP)) {
             prev_injected_ez = 0;
             continue;
         }
 
         int inject = 0;
-        if (t1_adj && !w2_is_copula_block) {
+        if (use_v2 && !w1_is_en) {
+            /* محافظ صفت مسندی در آغاز بند: «[این/آن] اسم + صفت + است/نیست/بود/شد» (مثل این ماشین سریع است، زمین تخت نیست) */
+            int w1_can_adj = ((p1 & FA_POS_ADJ) != 0u) || ((fa_dict_pos(d, w1) & FA_POS_ADJ) != 0u);
+            int at_clause_subj = (i == 0) || (i == 1 && (pm1 & FA_POS_DET) != 0u);
+            int cop_at_end = (i + 3 >= ntok) || ((cpos[i + 3] & FA_POS_CONJ) != 0u);
+            int pred_adj_v2 = at_clause_subj && cop_at_end && w2_is_copula_block && w1_can_adj &&
+                              !t0_ez && !fa_ez_has_indef_or_poss_clitic(d, w1);
+            if (!pred_adj_v2) {
+                const char *wm1_s = (i > 0) ? toks[i - 1].w : "<BOS>";
+                inject = fa_ezafe_model_predict(ez, wm1_s, w0, w1, w2,
+                                                pm1, p0, p1, p2,
+                                                t0_ez, t0_adj, t1_ez, t1_adj,
+                                                prev_injected_ez);
+            }
+        } else if (t1_adj && !w2_is_copula_block) {
             inject = 1;
         } else if (!w1_is_en && ez && ez->loaded) {
             int pred_adj_block = (((p1 & FA_POS_ADJ) != 0u) && ((p1 & FA_POS_NOUN) == 0u) && w2_is_copula_block);
@@ -7436,7 +7576,8 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                 const char *wm1_s = (i > 0) ? toks[i - 1].w : "<BOS>";
                 inject = fa_ezafe_model_predict(ez, wm1_s, w0, w1, w2,
                                                 pm1, p0, p1, p2,
-                                                t0_ez, t0_adj, t1_ez, t1_adj);
+                                                t0_ez, t0_adj, t1_ez, t1_adj,
+                                                prev_injected_ez);
             }
         } else if (!w1_is_en) {
             if ((p0 & FA_POS_NOUN) && (p1 & FA_POS_PRON)) inject = 1;
