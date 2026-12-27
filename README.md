@@ -275,7 +275,7 @@ cc -O3 -std=c99 -Iinclude my_g2p_app.c -lm -o my_g2p_app && ./my_g2p_app
 ## Editing Homographs & Running Tests
 
 - Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh`.
-- Run the **199-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
+- Run the **201-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
 
 ```bash
 python3 tests/run_tests.py
@@ -331,6 +331,6 @@ python3 tests/run_tests.py
 │   ├── fa2ipa.c                # Standalone text -> IPA / POS / language-tagged stream CLI
 │   └── fa_lf_formant.c         # Standalone C99 LF-Klatt formant synthesizer
 ├── tests/
-│   └── run_tests.py            # Automated 199-case Persian/Homograph/POS/Ezafe/Date/English regression suite
+│   └── run_tests.py            # Automated 201-case Persian/Homograph/POS/Ezafe/Date/English regression suite
 └── LICENSE                     # CC BY 4.0
 ```

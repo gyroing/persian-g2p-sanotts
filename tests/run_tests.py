@@ -267,6 +267,8 @@ FA_CASES = [
     ("سابقه انکار و انکارناپذیر و فرانکشتاین و فرانکنشتاین. این واژه را وارد ادبیات کرد.", ["sɑbeqˈeːje ʔenkˈɑr", "ʔenkɑrnɑpazˈiːr", "ferɑnkeʃtˈɑjn", "ferɑnkenʃtˈɑjn", "vˈɑrede ˌadabˈijɑt kˈard"]),
     ("عوام و عوامفریب و عوام‌فریب و عوامفریبی و عوامزده و عوام‌زده و عوامزدگان و عوام‌زدگان و عوامگرا و عوامپسند و دلفریب.", ["ʔavˈɑm", "ʔavɑmfarˈiːb", "ʔavɑmfarˈiːbiː", "ʔavɑmzadˈeː", "ʔavɑmzadeɡˈɑn", "ʔavɑmɡerˈɑ", "ʔavɑmpasˈand", "delfarˈiːb"]),
     ("نیل به دمکراسی و نیل به آزادی و رود نیل در مصر و نیل آرمسترانگ و تحت سیطره و هیمنه.", ["nˈejl bˈeː dˌemokrˈɑsi", "nˈejl bˈeː ɑzˈɑdiː", "rˈuːde nˈiːl", "nˈiːl ʔɑrmesterˈɑnɡ", "sejtarˈeː", "hejmanˈeː"]),
+    ("از آمادگی ۶۵۰ گردان برای مقابله. گردان زرهی و گردان‌های القسام و فرمانده گردان و رستوران گردان و صندلی گردان و در گردان و تشنج و تشتت و تنش.", ["ʃˈeʃsado pandʒˈɑh ɡordˈɑn", "ɡordˈɑn zˈerehiː", "ɡordɑnhˈɑje", "farmɑndˈehe ɡordˈɑn", "restˈurɑne ɡardˈɑn", "sandalˈiː ɡardˈɑn", "dˈar ɡardˈɑn", "taʃannˈodʒ", "taʃattˈot", "tanˈeʃ"]),
+    ("ناامن و ناامنی و ناامید و ناامیدی و ناامیدکننده و ناآرام و ناآرامی و ناآگاه و نااهل و ناایمن و بداندیش و بداخلاق و بیافتد.", ["nɑʔˈamn", "nɑʔamnˈiː", "nɑʔomˈiːd", "nɑʔomiːdˈiː", "nɑʔomiːdkonandˈeː", "nɑʔɑrˈɑm", "nɑʔɑrɑmˈiː", "nɑʔɑɡˈɑh", "nɑʔˈahl", "nɑʔiːmˈen", "badʔandˈiːʃ", "badʔaxlˈɑq", "bejˈoftad"]),
 ]
 
 POS_CASES = [

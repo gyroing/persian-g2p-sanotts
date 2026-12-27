@@ -200,6 +200,6 @@ cc -O3 -std=c99 -Iinclude my_app.c -lm -o my_app
 # مشاهدهٔ هم‌زمان برچسب‌های POS بافت‌محور (--pos) و IPA استریمی
 ./extra/fa2ipa -m dbmo --pos --stream "شکست تیم ما تلخ بود و پره پنکه شکست."
 
-# اجرای ۱۹۹ تست رگرسیون خودکار
+# اجرای ۲۰۱ تست رگرسیون خودکار
 python3 tests/run_tests.py
 ```
