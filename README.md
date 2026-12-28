@@ -39,7 +39,7 @@ This standalone, zero-dependency, pure-C99 bilingual (Persian + English) G2P eng
 | Component | Source | Runtime Binary | Size | Counts & Capabilities |
 | :--- | :--- | :--- | ---: | :--- |
 | **Persian Dictionary** | `data/dic.json` | `dbmo/dic_fa.bin` (`DFAB v3`) | 1.42 MB | **40,490+** base entries (incl. conjugated & written colloquial verbs/clitics, world/contemporary political & historical figures, Greek philosophy, universities, press, scientific/AI terminology & Arabic `الله`/`الـ` constructs) + **3,277** disambiguating bigrams + auto-mirrored `می`/`نمی` forms = **44,671** runtime keys + **1-byte POS bitmask** per entry (**4,288** tagged verbs, **433** `\|ez`, **265** `\|adj`) |
-| **Persian Homographs** | `data/homograph_bundle.json` | `dbmo/homograph.bin` (`FHOM v3`) | 384.8 KB | **747** homograph entries (**278** with directional `prev`/`next`/`strong` cues), **2,305** normalized cue sets, **40** lexical rule tables, **10** SOV rule families |
+| **Persian Homographs** | `data/homograph_bundle.json` | `dbmo/homograph.bin` (`FHOM v3`) | 387.1 KB | **748** homograph entries (**279** with directional `prev`/`next`/`strong` cues), **2,316** normalized cue sets, **40** lexical rule tables, **10** SOV rule families |
 | **Persian Rules & Morphology** | `data/fa_rules.json` | `dbmo/fa_rules.bin` (`FG2P v2`) | 48.5 KB | **734** attached clitic/affix rules (consonant / vowel-ɑ / vowel-u,i / silent-h allomorphs + stress shift), **345** nominal clitics, **39** symbol mappings, **22** compound prefixes, **130** rule KV tables (incl. Jalali & Gregorian months, Arabic `الـ`/`الله`, Latin letter-digit codes, plural & ezafe guards) |
 | **Persian POS Tagger** | `tools/train_pos.c` + `dbmo/dic_fa.bin` + `data/fa_corpus.tsv` | `dbmo/pos_model.bin` (`FPOS v1`) | 256.1 KB | **8-class** lexicon-constrained Viterbi `int8` Averaged Perceptron (**32,768** hashed buckets + `8×8` transition matrix + runtime OOV morphology; `99.07%` dev / `95.22%` real-dev / `100.00%` held-out; trains in ~0.5s in C99) |
 | **Persian Ezafe Scorer** | `tools/train_ezafe.c` + CC0 `HomoRich` (533k leak-free) + `data/fa_corpus.tsv` | `dbmo/ezafe_model.bin` (`FEZF v2`) | 512.0 KB | **524,288**-bucket, **30-feature** `int8` hashed Averaged Perceptron powered by `FPOS v1` (`F1=95.28%` CC0 dev; **`Ezafe F1=90.86%`** & **`Homograph 80.19%/83.96%`** on strictly held-out `SentenceBench` at **~3,500–4,500+ sent/s** on CPU) |
@@ -307,7 +307,7 @@ echo "رادیو و تلویزیون و کتاب و دفتر." | ./extra/fa2ipa 
 ## Editing Homographs & Running Tests
 
 - Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh`.
-- Run the **214-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, `و` `va`/`o`, Contemporary Political Figures, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
+- Run the **217-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, `و` `va`/`o`, Contemporary Political Figures, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
 
 ```bash
 python3 tests/run_tests.py
@@ -363,6 +363,6 @@ python3 tests/run_tests.py
 │   ├── fa2ipa.c                # Standalone text -> IPA / POS / language-tagged stream CLI
 │   └── fa_lf_formant.c         # Standalone C99 LF-Klatt formant synthesizer
 ├── tests/
-│   └── run_tests.py            # Automated 214-case Persian/Homograph/POS/Ezafe/Date/English regression suite
+│   └── run_tests.py            # Automated 217-case Persian/Homograph/POS/Ezafe/Date/English regression suite
 └── LICENSE                     # CC BY 4.0
 ```

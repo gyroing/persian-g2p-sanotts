@@ -286,6 +286,12 @@ FA_CASES = [
     # --- برین (barˈiːn transcendental/supreme vs berˈiːn colloquial) & قسم (qˈesm kind/division vs qasˈam oath) ---
     ("تحلیل برین یا متعالی و در سه قسم تحلیل فلسفی و یا یکی از دو قسم منطق برین یا متعالی.", ["tˈahlile barˈiːn", "sˈeː qˈesme", "dˈo qˈesm", "mˈanteqe barˈiːn"]),
     ("فردوس برین و عالم برین و شما زود برین خونه و او به خدا قسم خورد و قسم دروغ و دو مورد مهم و سه جور مختلف.", ["fˈerdoːs barˈiːn", "ʔɑlˈame barˈiːn", "berˈiːn xˈuːneː", "qasˈam xˈord", "qasˈame dˈoruːq", "dˈo moːrˈede", "sˈeː dʒˈuːre"]),
+    # --- پهلوی homograph (pahlˈavi dynasty/language/name vs pahlˈuːje beside/flank of) ---
+    ("شاهزاده رضا پهلوی و محمد رضا پهلوی و سلسله پهلوی و دوران پهلوی اول و زبان پهلوی ساسانی و او پهلوی من نشست و درد پهلوی راست و پهلوی دیوار ایستاد.", ["ʃɑhzˈɑdeː rˈezɑ pahlˈavi", "mohˈammad rˈezɑ pahlˈavi", "selsˈeleːje pahlˈavi", "doːrˈɑne pahlˈavije ˈavval", "zabˈɑne pahlˈavi", "pahlˈuːje mˈan", "dˈarde pahlˈuːje rˈɑst", "pahlˈuːje dˈivɑr"]),
+    # --- Guard 'به' (bˈeː) against cue_id=0 ('ابر') hijack: آسمان/زیر/پشت/هوا/خورشید/نشانه ---
+    ("سیاهی از محل به آسمان بلند شد و به زیر میز و به پشت خانه و به هوا رفت و به نشانه اعتراض و به خورشید نگاه کرد و مربای به خورد.", ["bˈeː ˈɑsemˌɑn", "bˈeː zˈire", "bˈeː pˈoʃte", "bˈeː hˈavɑ", "bˈeː neʃɑnˈeːje", "bˈeː xˈorʃid", "morabbˈɑje bˈeh"]),
+    # --- Stopword-cleanup audit regressions: مصر/مردی/سرور/شکر/پهلوی هم/متهم ---
+    ("او در مصر است و سفر به مصر بود و او بر نظرش مصر است و مردی از راه رسید و من به سرور وصل شدم و سرور ما قطع شد و شکر را در چای ریخت و شاهزاده رضا پهلوی هم گفت.", ["dˈar mˈesr", "bˈeː mˈesr", "mosˈer", "mˈardiː ˈaz rˈɑh", "bˈeː servˈer", "servˈere mˈɑ", "ʃˈekar rˈɑ", "rˈezɑ pahlˈavi hˈam"]),
 ]
 
 POS_CASES = [

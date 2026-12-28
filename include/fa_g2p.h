@@ -1041,7 +1041,8 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
     if (zwnj_next) {
         size_t zlen = strlen(zwnj_next);
         for (uint8_t r = 0; r < n_read; r++) {
-            if (fa_hm_word_in_list(hb, zwnj_next, zlen, fa_fh_cue_str(hb, r_cue[r]))) {
+            if (r_cue[r] != FA_HOMO_NO_CUE &&
+                fa_hm_word_in_list(hb, zwnj_next, zlen, fa_fh_cue_str(hb, r_cue[r]))) {
                 scores[r] += 3;
             }
         }
@@ -1088,7 +1089,8 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
             if (s_cue[r] != FA_HOMO_NO_CUE &&
                 fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, s_cue[r]))) {
                 scores[r] += weight * 2;
-            } else if (fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, r_cue[r]))) {
+            } else if (r_cue[r] != FA_HOMO_NO_CUE &&
+                       fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, r_cue[r]))) {
                 scores[r] += weight;
             }
         }

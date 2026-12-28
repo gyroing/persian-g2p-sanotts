@@ -95,9 +95,11 @@ def parse_cues(raw_cues: object) -> tuple[list[str], dict[str, int]]:
 
 
 def resolve_cue_ref(ref: object, id_to_idx: dict[str, int], context: str) -> int:
-    key = "0" if ref is None else str(ref).strip()
+    if ref is None:
+        return NO_CUE
+    key = str(ref).strip()
     if key == "":
-        key = "0"
+        return NO_CUE
     if key not in id_to_idx:
         raise ValueError(f"Unresolved cue reference '{key}' in {context}")
     return id_to_idx[key]
@@ -169,17 +171,21 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
                 ipa_val = item.get("ipa")
                 if ipa_val is None:
                     r_offs.append(0xFFFFFFFF)
-                    r_cues.append(0)
+                    r_cues.append(NO_CUE)
                     p_cues.append(NO_CUE)
                     n_cues.append(NO_CUE)
                     s_cues.append(NO_CUE)
                 else:
                     r_offs.append(intern(str(ipa_val)))
-                    raw_ref = item["cue_id"] if "cue_id" in item else item.get("cue_ref", 0)
-                    r_cues.append(resolve_cue_ref(raw_ref, id_to_idx, f"entry '{ekey}' r[{idx}]"))
+                    raw_ref = item["cue_id"] if "cue_id" in item else item.get("cue_ref")
+                    rc = resolve_cue_ref(raw_ref, id_to_idx, f"entry '{ekey}' r[{idx}]")
                     pc = resolve_opt_cue_ref(item.get("prev_cue_id"), id_to_idx, f"entry '{ekey}' r[{idx}].prev")
                     nc = resolve_opt_cue_ref(item.get("next_cue_id"), id_to_idx, f"entry '{ekey}' r[{idx}].next")
                     sc = resolve_opt_cue_ref(item.get("strong_cue_id"), id_to_idx, f"entry '{ekey}' r[{idx}].strong")
+                    # Guard against accidental cue_id=0 ('ابر') leak into unrelated entries
+                    if ekey != "ابر" and (rc == 0 or pc == 0 or nc == 0 or sc == 0):
+                        raise ValueError(f"Accidental cue_id=0 ('ابر') reference in entry '{ekey}' r[{idx}]")
+                    r_cues.append(rc)
                     if pc != NO_CUE or nc != NO_CUE or sc != NO_CUE:
                         has_dir = True
                     p_cues.append(pc)
@@ -187,7 +193,7 @@ def pack_homograph(bundle_path: Path, out_path: Path) -> None:
                     s_cues.append(sc)
             else:
                 r_offs.append(0xFFFFFFFF)
-                r_cues.append(0)
+                r_cues.append(NO_CUE)
                 p_cues.append(NO_CUE)
                 n_cues.append(NO_CUE)
                 s_cues.append(NO_CUE)
