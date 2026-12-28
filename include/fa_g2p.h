@@ -3170,12 +3170,12 @@ static int fa_vav_is_clause_or_punct_after(const FaG2PRules *rules,
 }
 
 static int fa_vav_followed_by_prep_conj_pron(const FaG2PRules *rules,
-                                             const uint32_t *cps, size_t n, size_t after_vav_idx) {
+                                             const uint32_t *cps, size_t n, size_t vav_idx) {
     if (!rules || !rules->loaded) return 0;
     const char *cfg_list = fa_rules_kv(rules, "sp.va_words");
     if (!cfg_list || !*cfg_list) return 0;
 
-    size_t q = after_vav_idx;
+    size_t q = vav_idx + 1;
     while (q < n && (cps[q] == ' ' || cps[q] == 0x200C || cps[q] == 0xE005)) q++;
     if (q >= n) return 0;
 
@@ -3187,6 +3187,24 @@ static int fa_vav_followed_by_prep_conj_pron(const FaG2PRules *rules,
     FaBuf tmp;
     fa_u32_to8(cps + wstart, wlen, &tmp);
     int found = fa_space_list_contains(cfg_list, tmp.data);
+    if (found) {
+        /* عطف موازی دو ضمیر/اشاره (مثل من و تو، این و آن، ما و شما): «اُ» (o) طبیعی‌تر است نه «وَ» */
+        const char *pron_list = fa_rules_kv(rules, "sp.va_pron_words");
+        if (pron_list && *pron_list && fa_space_list_contains(pron_list, tmp.data)) {
+            size_t b = vav_idx;
+            while (b > 0 && (cps[b - 1] == ' ' || cps[b - 1] == 0x200C)) b--;
+            size_t bend = b;
+            while (b > 0 && fa_is_letter_cp(cps[b - 1])) b--;
+            if (bend > b && (bend - b) < 64) {
+                FaBuf ptmp;
+                fa_u32_to8(cps + b, bend - b, &ptmp);
+                if (fa_space_list_contains(pron_list, ptmp.data)) {
+                    found = 0;
+                }
+                fabuf_free(&ptmp);
+            }
+        }
+    }
     fabuf_free(&tmp);
     return found;
 }
@@ -3452,7 +3470,7 @@ static char *fa_normalize_finalize_u32(const char *pre_text, const FaDict *d, co
         int next_not_let = (i + 1 >= expanded.len) || !fa_is_letter_cp(expanded.data[i + 1]);
         if (c == 0x0648 && prev_not_let && next_not_let) {
             if (fa_vav_is_clause_or_punct_after(rules, expanded.data, expanded.len, i) ||
-                fa_vav_followed_by_prep_conj_pron(rules, expanded.data, expanded.len, i + 1)) {
+                fa_vav_followed_by_prep_conj_pron(rules, expanded.data, expanded.len, i)) {
                 fau32_push(&vav_marked, 0xE006u);
                 continue;
             }
@@ -7394,7 +7412,51 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         if (i > 0) {
             fabuf_append_n(out, toks[i - 1].raw_end, (size_t)(toks[i].raw_start - toks[i - 1].raw_end));
         }
-        fabuf_append_n(out, toks[i].raw_start, (size_t)(toks[i].raw_end - toks[i].raw_start));
+        size_t raw_len = (size_t)(toks[i].raw_end - toks[i].raw_start);
+        /* واو ربط جمله‌ای پس از فعل صرف‌شده (کار کرد و نتیجه گرفت، باران بارید و هوا سرد شد -> va)
+         * به‌جز ترکیب‌های عطفی ثابت مانند «رفت و آمد»، «گفت و گو»، «بگو و بخند» که «o» می‌مانند */
+        int upgrade_clause_va = 0;
+        if (raw_len == 2u &&
+            (unsigned char)toks[i].raw_start[0] == 0xD9 &&
+            (unsigned char)toks[i].raw_start[1] == 0x88 &&
+            i > 0 && i + 1 < ntok &&
+            (cpos[i - 1] & FA_POS_VERB) != 0u) {
+            const char *pw = toks[i - 1].w;
+            const char *nw = toks[i + 1].w;
+            size_t pl = strlen(pw), nl = strlen(nw);
+            int is_idiom = 0;
+            if (pl >= 4 && nl >= 4 &&
+                (unsigned char)pw[0] == 0xD8 && (unsigned char)pw[1] == 0xA8 &&
+                (unsigned char)nw[0] == 0xD8 && (unsigned char)nw[1] == 0xA8) {
+                is_idiom = 1; /* بگو و بخند، بگیر و ببند، بزن و بکوب، بده و بستان */
+            }
+            if (!is_idiom && pl + nl + 8 < 128) {
+                char sp_tri[128], zw_tri[128], jn_tri[128];
+                memcpy(sp_tri, pw, pl);
+                sp_tri[pl] = ' ';
+                sp_tri[pl + 1] = '\xD9'; sp_tri[pl + 2] = '\x88';
+                sp_tri[pl + 3] = ' ';
+                memcpy(sp_tri + pl + 4, nw, nl + 1);
+                memcpy(zw_tri, pw, pl);
+                zw_tri[pl] = '\xE2'; zw_tri[pl + 1] = '\x80'; zw_tri[pl + 2] = '\x8C';
+                zw_tri[pl + 3] = '\xD9'; zw_tri[pl + 4] = '\x88';
+                memcpy(zw_tri + pl + 5, nw, nl + 1);
+                memcpy(jn_tri, pw, pl);
+                jn_tri[pl] = '\xD9'; jn_tri[pl + 1] = '\x88';
+                memcpy(jn_tri + pl + 2, nw, nl + 1);
+                if (fa_dict_find(d, sp_tri) != NULL ||
+                    fa_dict_find(d, zw_tri) != NULL ||
+                    fa_dict_find(d, jn_tri) != NULL) {
+                    is_idiom = 1;
+                }
+            }
+            if (!is_idiom) upgrade_clause_va = 1;
+        }
+        if (upgrade_clause_va) {
+            fabuf_append_n(out, FA_VA_MARK, 3);
+        } else {
+            fabuf_append_n(out, toks[i].raw_start, raw_len);
+        }
 
         int cur_injected = 0;
         if (i + 1 >= ntok || toks[i].is_en || *(toks[i].raw_end) != ' ') {

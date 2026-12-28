@@ -269,6 +269,19 @@ FA_CASES = [
     ("نیل به دمکراسی و نیل به آزادی و رود نیل در مصر و نیل آرمسترانگ و تحت سیطره و هیمنه.", ["nˈejl bˈeː dˌemokrˈɑsi", "nˈejl bˈeː ɑzˈɑdiː", "rˈuːde nˈiːl", "nˈiːl ʔɑrmesterˈɑnɡ", "sejtarˈeː", "hejmanˈeː"]),
     ("از آمادگی ۶۵۰ گردان برای مقابله. گردان زرهی و گردان‌های القسام و فرمانده گردان و رستوران گردان و صندلی گردان و در گردان و تشنج و تشتت و تنش.", ["ʃˈeʃsado pandʒˈɑh ɡordˈɑn", "ɡordˈɑn zˈerehiː", "ɡordɑnhˈɑje", "farmɑndˈehe ɡordˈɑn", "restˈurɑne ɡardˈɑn", "sandalˈiː ɡardˈɑn", "dˈar ɡardˈɑn", "taʃannˈodʒ", "taʃattˈot", "tanˈeʃ"]),
     ("ناامن و ناامنی و ناامید و ناامیدی و ناامیدکننده و ناآرام و ناآرامی و ناآگاه و نااهل و ناایمن و بداندیش و بداخلاق و بیافتد.", ["nɑʔˈamn", "nɑʔamnˈiː", "nɑʔomˈiːd", "nɑʔomiːdˈiː", "nɑʔomiːdkonandˈeː", "nɑʔɑrˈɑm", "nɑʔɑrɑmˈiː", "nɑʔɑɡˈɑh", "nɑʔˈahl", "nɑʔiːmˈen", "badʔandˈiːʃ", "badʔaxlˈɑq", "bejˈoftad"]),
+    # --- Persian 'و' (va vs o): phrase/idiom/parallel-pronoun -> o, clause-linking after VERB & discourse adverbs -> va ---
+    ("من و تو و این و آن و ما و شما و کتاب و دفتر و سیاه و سفید.", ["mˈan o tˈo", "ˈiːn o ˈɑn", "mˈɑ o ʃomˈɑ", "kˈetɑb o dˈaftar", "siˈɑh o sˈefid"]),
+    ("رفت و آمد و گفت و گو و بگو و بخند و آمد و شد و زد و خورد و پخت و پز.", ["rˈaft o ʔɑmˈad", "ɡˈoft o ɡˈuː", "beɡˈuː o bexˈand", "ʔɑmˈad o ʃˈod", "zˈad o xˈord", "pˈoxt o pˈaz"]),
+    ("کار کرد و نتیجه گرفت. او به خانه رفت و سپس خوابید. باران بارید و هوا سرد شد. و اما در پایان و همچنین در ادامه.", ["kˈard va nˈatidʒˌeː", "rˈaft va sˈepas", "bˈɑrid va hˈavɑ", "va ˈammˌɑ", "va hamtʃenˈiːn"]),
+    # --- Written colloquial Persian verbs, clitics & pronouns (zero collision with formal) ---
+    ("می‌رم خونه‌مون و می‌خوام آروم بشینم. نمی‌دونم چرا نیومد و بهم نگفت. بذار برات بگم چی شده و باهاش صحبت کن. چطوری چیکار می‌کنی هیچکی اونو ندید.", ["mˈiːram xuːnˈemuːn", "mˈiːxɑm ɑrˈuːm bˈeʃiːnam", "nˈemiːduːnam", "najˈumad va bˈeham nˈaɡoft", "bezˈɑr barˈɑt bˈeɡam", "bɑhˈɑʃ", "tʃetˈoriː tʃiːkˈɑr mˈiːkoniː hˈiːtʃkiː ʔˈuːno nˈadiːd"]),
+    # --- Contemporary world & US/EU/Middle-East political, diplomatic & economic figures ---
+    ("اسکات بسنت و جی دی ونس و مارکو روبیو و پیت هگست و تولسی گابارد و کش پتل و استیو ویتکاف و کارولین لویت و جنت یلن و کوین هاست.", ["ʔeskˈɑt besˈent", "dʒˈiː dˈiː vˈens", "mˈɑrko ruːbijˈoː", "pˈiːt heɡsˈet", "tolsˈiː ɡɑbˈɑrd", "kˈaʃ", "patˈel", "ˈestiv vitkˈɑf", "levˈiːt", "dʒanˈet jelˈen", "kevˈiːn hasˈet"]),
+    ("اولاف شولتس و فریدریش مرتس و اورزولا فون در لاین و کایا کالاس و جوزپ بورل و ینس استولتنبرگ و مارک کارنی و جاستین ترودو و کریستی نوم.", ["ʃˈolts", "friːdriːʃ mˈerts", "ʔorzolˈɑ fˈon dˈer lˈɑjn", "kɑjˈɑ kɑlˈɑs", "ʒozˈep borˈel", "ʔestoltenbˈerɡ", "kɑrnˈiː", "dʒɑstˈiːn torodˈoː", "keriːstˈiː", "nˈom"]),
+    ("شی جین‌پینگ و وارن بافت و خاویر میلی و جوزف عون و سرگئی لاوروف و دیمیتری پسکوف و رافائل گروسی و کریستالینا جورجیوا و مجلس سنا و پ‌ک‌ک و گازپروم.", ["ʃˈiː dʒiːnpˈiːnɡ", "vɑrˈen bɑfˈet", "miːlˈej", "dʒozˈef ʔˈoːn", "lɑvrˈof", "diːmiːtrˈiː peskˈof", "ɡrosˈiː", "keriːstɑliːnˈɑ dʒordʒiːvˈɑ", "senˈɑ", "peːkɑkˈɑ", "ɡɑzprˈom"]),
+    # --- برین (barˈiːn transcendental/supreme vs berˈiːn colloquial) & قسم (qˈesm kind/division vs qasˈam oath) ---
+    ("تحلیل برین یا متعالی و در سه قسم تحلیل فلسفی و یا یکی از دو قسم منطق برین یا متعالی.", ["tˈahlile barˈiːn", "sˈeː qˈesme", "dˈo qˈesm", "mˈanteqe barˈiːn"]),
+    ("فردوس برین و عالم برین و شما زود برین خونه و او به خدا قسم خورد و قسم دروغ و دو مورد مهم و سه جور مختلف.", ["fˈerdoːs barˈiːn", "ʔɑlˈame barˈiːn", "berˈiːn xˈuːneː", "qasˈam xˈord", "qasˈame dˈoruːq", "dˈo moːrˈede", "sˈeː dʒˈuːre"]),
 ]
 
 POS_CASES = [
