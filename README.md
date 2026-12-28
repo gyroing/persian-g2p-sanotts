@@ -12,6 +12,12 @@ Bundled alongside it are **two zero-dependency pure-C99 neural TTS engines** sha
 
 ---
 
+## Architecture Overview
+
+This standalone, zero-dependency, pure-C99 bilingual (Persian + English) G2P engine operates completely independently of eSpeak-ng, Python, or neural runtimes, emitting standard IPA streams with automatic token-level language tagging (`FA / EN / PUNCT`). Its Persian pipeline combines a binary lexicon and morphological/phonotactic rules with a **Lexicon-Constrained Viterbi Averaged Perceptron** POS tagger (`FPOS v1`), a 30-feature **Feature-Hashed Averaged Perceptron** Ezafe predictor (`FEZF v2`), and a **3-Layer Hybrid Homograph Disambiguator** (bigrams, SOV syntactic rules, and directional cue-voting with POS scoring), paired with a symmetric English engine using a compact delta dictionary, SVO homograph disambiguation (`EHOM v2`), and **CART decision trees** for OOV words. All tables and `int8` weights pack into under 3 MB of memory-mappable `.bin` files and integrate effortlessly either as header-only C99 (`fa_g2p.h` / `en_g2p.h`) for native TTS/ASR backends (sanoTTS, Piper, VITS, Matcha) or via the `fa2ipa` CLI from Python, Go, Rust, and Node.js at thousands of sentences per second on CPU.
+
+---
+
 ## Highlights
 
 - **Zero Dependencies (Pure C99 + `libm`)**: No eSpeak-ng, no ONNX Runtime, no PyTorch, no ICU, no Python at runtime. Compiles anywhere with a C99 compiler (`gcc`, `clang`, Termux, Android NDK, embedded Linux, Raspberry Pi, HaikuOS, WebAssembly).
@@ -178,12 +184,32 @@ If you want to use **only the Persian + English G2P** inside your own TTS (Piper
 
 | Purpose | Headers (`include/`) | Binary Tables (`dbmo/`) | Total Size |
 | :--- | :--- | :--- | ---: |
-| **Persian Only (Minimal)** | `fa_g2p.h`, `en_g2p.h` | `dic_fa.bin`, `homograph.bin`, `fa_rules.bin` | ~1.47 MB |
-| **Persian + Contextual POS & Ezafe** | `fa_g2p.h`, `en_g2p.h` | + `pos_model.bin`, `ezafe_model.bin` | ~1.84 MB |
-| **Full Persian + English Bilingual** | `fa_g2p.h`, `en_g2p.h` | + `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~2.18 MB |
+| **Persian Only (Minimal)** | `fa_g2p.h`, `en_g2p.h` | `dic_fa.bin`, `homograph.bin`, `fa_rules.bin` | ~1.88 MB |
+| **Persian + Contextual POS & Ezafe** | `fa_g2p.h`, `en_g2p.h` | + `pos_model.bin`, `ezafe_model.bin` | ~2.65 MB |
+| **Full Persian + English Bilingual** | `fa_g2p.h`, `en_g2p.h` | + `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~3.00 MB |
 | **English Only** | `en_g2p.h` | `en_dic.bin`, `en_homograph.bin`, `en_rules.bin` | ~346 KB |
 
-> Neither `dbmo/nano/`, `dbmo/piperlite/`, nor `src/snt_*.c` is required for standalone G2P. All top-level `dbmo/*.bin` files are strictly G2P tables.
+> Neither `dbmo/nano/`, `dbmo/piperlite/`, `fa_tts*.c`, nor `src/snt_*.c` is required for standalone G2P. You can delete them completely in G2P-only deployments; all top-level `dbmo/*.bin` files are strictly G2P tables.
+
+### 1b. G2P-Only Build (Without TTS Engines)
+
+- **Compile only the G2P CLI** (using the pre-built `dbmo/*.bin` files):
+  ```bash
+  cc -O3 -std=c99 -Iinclude extra/fa2ipa.c -lm -o fa2ipa
+  ```
+- **Rebuild only G2P `.bin` tables + `fa2ipa` after editing `data/*.json`** (or simply remove the `fa_tts` / `fa_tts_hq` / `fa_lf_formant` compile lines at the bottom of `build.sh`):
+  ```bash
+  python3 tools/build_dic_bin.py --in data/dic.json --homograph data/homograph_bundle.json --out dbmo/dic_fa.bin
+  python3 tools/build_homograph_bin.py --in data/homograph_bundle.json --out dbmo/homograph.bin
+  python3 tools/build_fa_rules_bin.py --in data/fa_rules.json --out dbmo/fa_rules.bin
+  cc -O3 -std=c99 -Iinclude tools/train_pos.c -lm -o /tmp/fa_train_pos && \
+    /tmp/fa_train_pos --dic dbmo/dic_fa.bin --corpus data/fa_corpus.tsv --out dbmo/pos_model.bin && rm -f /tmp/fa_train_pos
+  python3 tools/build_en_dic_bin.py --in data/en_dic.json --homograph data/en_homograph_bundle.json --out dbmo/en_dic.bin
+  python3 tools/build_en_homograph_bin.py --in data/en_homograph_bundle.json --out dbmo/en_homograph.bin
+  python3 tools/build_en_rules_bin.py --in data/en_rules.json --out dbmo/en_rules.bin
+  cc -O3 -std=c99 -Iinclude extra/fa2ipa.c -lm -o fa2ipa
+  ```
+  *(Pass `--retrain-ezafe` to `build.sh` or run `tools/train_ezafe.c` only if you want to retrain `dbmo/ezafe_model.bin` from scratch.)*
 
 ### 2. Minimal C99 Embedding Example (`my_g2p_app.c`)
 
@@ -253,22 +279,28 @@ Compile with zero external dependencies:
 cc -O3 -std=c99 -Iinclude my_g2p_app.c -lm -o my_g2p_app && ./my_g2p_app
 ```
 
-### 3. Using PersianG2P from Python / Node.js / Go / Rust via CLI (`extra/fa2ipa`)
+### 3. Output Modes & Using PersianG2P from Python / Node.js / Go / Rust (`extra/fa2ipa`)
 
 ```bash
-# Plain standard IPA
+# 1) Plain standard IPA (stdout or -o file, or read from stdin)
 ./extra/fa2ipa -m dbmo "او کار را خیلی کند انجام می‌دهد و ممکن است کار را کند."
+echo "رادیو و تلویزیون و کتاب و دفتر." | ./extra/fa2ipa -m dbmo -o out.ipa
 
-# Language-tagged stream ([FA:...] [EN:...] [P:...])
+# 2) Language-tagged stream ([FA:...] [EN:...] [P:...]) for bilingual TTS/ASR routing
 ./extra/fa2ipa -m dbmo --stream "تاریخ 1404/05/12 درباره Python و C++"
 
-# Contextual Viterbi POS tags (--pos) + IPA stream
+# 3) Contextual Viterbi POS tags (--pos) + IPA stream, or normalized text (--debug)
 ./extra/fa2ipa -m dbmo --pos --stream "شکست تیم ما تلخ بود و پره پنکه شکست."
 # POS: شکست/NOUN تیم/NOUN ما/PRON تلخ/ADJ بود/VERB و/CONJ پره/NOUN پنکه/NOUN شکست/VERB ./PUNCT
-# [FA:ʃˈekaste tˈime mˈɑ tˈalx bˈuːd o parrˈeːje pˈankeː ʃˈekast] [P:.]
+# [FA:ʃˈekaste tˈime mˈɑ tˈalx bˈuːd va parrˈeːje pˈankeː ʃˈekast] [P:.]
 ```
 
-> **Tip for non-sanoTTS models (e.g., Piper, VITS, Kokoro):** `fa_g2p_stream()` always emits **pure standard IPA** for both `FA_LANG_FA` and `FA_LANG_EN` without any model-specific phoneme hacks. In your `on_token()` callback, map `FA_LANG_FA` and `FA_LANG_EN` spans to your target acoustic model's symbol table (see `fa_tts_map_en_ipa_to_fa()` in `fa_tts.c` for a reference adapter).
+**Available Output Formats:**
+- **Plain IPA (`fa_g2p_text_to_ipa` / default `fa2ipa`)**: single UTF-8 string of standard IPA phonemes + punctuation — drop-in for single-inventory TTS or evaluation scripts.
+- **Language-Tagged Stream (`fa_g2p_stream` / `fa2ipa --stream`)**: emits each span with `FA_LANG_FA` (`[FA:...]`), `FA_LANG_EN` (`[EN:...]`), or `FA_LANG_PUNCT` (`[P:...]`) so your backend can map Persian and English IPA to different phoneme IDs or acoustic voices.
+- **Selective Table Loading**: omit `pos_model.bin`, `ezafe_model.bin`, or `en_*.bin` if you want a smaller footprint (pass `NULL, 0` in C or override individual paths with `-d/-H/-r/-P/-Z/-L/-E/-R` in `fa2ipa`).
+
+> **Tip for non-sanoTTS models (e.g., Piper, VITS, Matcha, Kokoro):** `fa_g2p_stream()` always emits **pure standard IPA** for both `FA_LANG_FA` and `FA_LANG_EN` without any model-specific phoneme hacks. In your `on_token()` callback, map `FA_LANG_FA` and `FA_LANG_EN` spans to your target acoustic model's symbol table (see `fa_tts_map_en_ipa_to_fa()` and `q -> q1` in `fa_tts.c` for a reference adapter).
 
 ---
 

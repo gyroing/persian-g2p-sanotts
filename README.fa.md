@@ -12,6 +12,12 @@
 
 ---
 
+## معماری و روش‌های به‌کاررفته
+
+این موتور G2P دوزبانه (فارسی و انگلیسی) به‌صورت کاملاً مستقل، بدون وابستگی خارجی (بدون نیاز به eSpeak-ng، PyTorch یا ONNX) و به زبان **C99 خالص** پیاده‌سازی شده است و با تشخیص خودکار زبان در سطح توکن (`FA / EN / PUNCT`)، خروجی **IPA استاندارد** را به‌شکل استریمی تولید می‌کند. هستهٔ فارسی آن ترکیبی از فرهنگ لغت و قواعد صرفی باینری، **برچسب‌زن نقش دستوری Viterbi Averaged Perceptron** (`FPOS v1`)، **تشخیص‌دهندهٔ کسرهٔ اضافهٔ Feature-Hashed Averaged Perceptron** (`FEZF v2`) و **موتور رفع ابهام هم‌نگاره‌های سه‌لایه** (بایگرام، قواعد نحوی SOV و رأی‌گیری سرنخ‌های جهت‌دار و POS) است؛ در کنار آن، بخش انگلیسی از دیکشنری فشرده، رفع ابهام هم‌نگاره‌های SVO (`EHOM v2`) و **درخت‌های تصمیم CART** برای واژگان جدید بهره می‌برد. تمام جداول و وزن‌های `int8` در فایل‌های باینری فشرده (مجموعاً حدود ۳ مگابایت) ذخیره شده‌اند و می‌توان از آن هم به‌صورت مستقیم در C/C++ (تک‌هدر `fa_g2p.h` و `en_g2p.h` برای اتصال به هر موتور TTS مانند sanoTTS، Piper، VITS یا Matcha) و هم از طریق ابزار خط فرمان `fa2ipa` در زبان‌هایی مثل Python، Go، Rust و Node.js با سرعت چند هزار جمله در ثانیه روی CPU استفاده کرد.
+
+---
+
 ## ویژگی‌های کلیدی
 
 - **کاملاً بدون وابستگی (Pure C99 + `libm`)**: بدون نیاز به `espeak-ng`، `ONNX Runtime`، `PyTorch`، `ICU` یا پایتون در زمان اجرا. با یک دستور `cc` روی لینوکس، Termux، اندروید، رزبری‌پای، HaikuOS و WebAssembly کامپایل می‌شود.
@@ -150,12 +156,32 @@ cat article.txt | ./fa_tts_hq -m dbmo --sentence-silence 0.25 --paragraph-silenc
 اگر می‌خواهید از **PersianG2P** در هر موتور صوتی یا NLP دیگری (مثل Piper، VITS، Matcha، Kokoro، فورمانت یا پروژه‌های Python/Go/Rust/C++) استفاده کنید، اصلاً نیازی به پوشه‌های وزن عصبی `dbmo/nano/` یا `dbmo/piperlite/` ندارید؛ تمام فایل‌های سطح اول `dbmo/*.bin` صرفاً مربوط به G2P هستند:
 
 ### ۱) فایل‌های مورد نیاز (فقط G2P)
-- **فارسی پایه** (~۱٫۴۷ مگابایت): `include/fa_g2p.h` + `include/en_g2p.h` و فایل‌های `dbmo/dic_fa.bin`، `dbmo/homograph.bin`، `dbmo/fa_rules.bin`
-- **فارسی + POS و کسرهٔ اضافه بافت‌محور** (~۲٫۵۵ مگابایت): به‌علاوه `dbmo/pos_model.bin` و `dbmo/ezafe_model.bin` (اختیاری)
-- **دوزبانهٔ کامل فارسی + انگلیسی** (~۲٫۹۰ مگابایت): به‌علاوه `dbmo/en_dic.bin`، `dbmo/en_homograph.bin`، `dbmo/en_rules.bin` (اختیاری)
+- **فارسی پایه** (~۱٫۸۸ مگابایت): `include/fa_g2p.h` + `include/en_g2p.h` و فایل‌های `dbmo/dic_fa.bin`، `dbmo/homograph.bin`، `dbmo/fa_rules.bin`
+- **فارسی + POS و کسرهٔ اضافه بافت‌محور** (~۲٫۶۵ مگابایت): به‌علاوه `dbmo/pos_model.bin` و `dbmo/ezafe_model.bin` (اختیاری)
+- **دوزبانهٔ کامل فارسی + انگلیسی** (~۳٫۰۰ مگابایت): به‌علاوه `dbmo/en_dic.bin`، `dbmo/en_homograph.bin`، `dbmo/en_rules.bin` (اختیاری)
 - **فقط انگلیسی** (~۳۴۶ کیلوبایت): فقط `include/en_g2p.h` و سه فایل `dbmo/en_*.bin`
 
-### ۲) نمونه کد کوتاه C99 برای اتصال به موتور خودتان
+> برای استفادهٔ صرفاً G2P، می‌توانید پوشه‌های `dbmo/nano/`، `dbmo/piperlite/`، فایل‌های `fa_tts.c`، `fa_tts_hq.c` و پوشهٔ `src/` را به‌کل حذف کنید.
+
+### ۲) تغییر بیلد برای ساخت «فقط G2P» (بدون موتورهای صوتی)
+- **اگر فقط کامپایل ابزار G2P می‌خواهید** (باینری‌های آماده در `dbmo/*.bin` موجودند):
+  ```bash
+  cc -O3 -std=c99 -Iinclude extra/fa2ipa.c -lm -o fa2ipa
+  ```
+- **اگر `data/*.json` را ویرایش کرده‌اید و فقط می‌خواهید جداول G2P و `fa2ipa` را بسازید** (یا در انتهای `build.sh` خط‌های کامپایل `fa_tts`، `fa_tts_hq` و `fa_lf_formant` را حذف کنید):
+  ```bash
+  python3 tools/build_dic_bin.py --in data/dic.json --homograph data/homograph_bundle.json --out dbmo/dic_fa.bin
+  python3 tools/build_homograph_bin.py --in data/homograph_bundle.json --out dbmo/homograph.bin
+  python3 tools/build_fa_rules_bin.py --in data/fa_rules.json --out dbmo/fa_rules.bin
+  cc -O3 -std=c99 -Iinclude tools/train_pos.c -lm -o /tmp/fa_train_pos && \
+    /tmp/fa_train_pos --dic dbmo/dic_fa.bin --corpus data/fa_corpus.tsv --out dbmo/pos_model.bin && rm -f /tmp/fa_train_pos
+  python3 tools/build_en_dic_bin.py --in data/en_dic.json --homograph data/en_homograph_bundle.json --out dbmo/en_dic.bin
+  python3 tools/build_en_homograph_bin.py --in data/en_homograph_bundle.json --out dbmo/en_homograph.bin
+  python3 tools/build_en_rules_bin.py --in data/en_rules.json --out dbmo/en_rules.bin
+  cc -O3 -std=c99 -Iinclude extra/fa2ipa.c -lm -o fa2ipa
+  ```
+
+### ۳) نمونه کد کوتاه C99 برای اتصال به موتور خودتان
 
 ```c
 #include <stdio.h>
@@ -188,18 +214,24 @@ free(ipa);
 cc -O3 -std=c99 -Iinclude my_app.c -lm -o my_app
 ```
 
-### ۳) استفاده از طریق خط فرمان (`extra/fa2ipa`) برای Python / Node / Go / Rust
+### ۴) حالت‌های خروجی و استفاده از طریق خط فرمان (`extra/fa2ipa`) برای Python / Node / Go / Rust
 
 ```bash
-# خروجی IPA استاندارد
+# ۱) خروجی IPA استاندارد یک‌تکه (روی stdout، یا ذخیره در فایل با -o، یا خواندن از stdin)
 ./extra/fa2ipa -m dbmo "تاریخ 1404/05/12 درباره Python و C++"
+echo "رادیو و تلویزیون و کتاب و دفتر." | ./extra/fa2ipa -m dbmo -o out.ipa
 
-# خروجی استریم با تگ زبان ([FA:...] [EN:...] [P:...])
+# ۲) خروجی استریم با تگ زبان ([FA:...] [EN:...] [P:...]) برای مسیریابی در TTSهای دوزبانه
 ./extra/fa2ipa -m dbmo --stream "تاریخ 1404/05/12 درباره Python و C++"
 
-# مشاهدهٔ هم‌زمان برچسب‌های POS بافت‌محور (--pos) و IPA استریمی
+# ۳) مشاهدهٔ هم‌زمان برچسب‌های POS بافت‌محور (--pos) و IPA استریمی، یا متن نرمال‌شده (--debug)
 ./extra/fa2ipa -m dbmo --pos --stream "شکست تیم ما تلخ بود و پره پنکه شکست."
 
 # اجرای ۲۱۴ تست رگرسیون خودکار
 python3 tests/run_tests.py
 ```
+
+**انواع خروجی قابل استفاده:**
+- **IPA یک‌تکه (`fa_g2p_text_to_ipa` یا اجرای عادی `fa2ipa`)**: رشتهٔ استاندارد IPA برای موتورهای تک‌جدوله یا ارزیابی G2P.
+- **استریم برچسب‌دار زبان (`fa_g2p_stream` یا `fa2ipa --stream`)**: هر بخش را جداگانه با تگ `FA_LANG_FA` (`[FA:...]`)، `FA_LANG_EN` (`[EN:...]`) و `FA_LANG_PUNCT` (`[P:...]`) تحویل می‌دهد تا بتوانید واج‌های فارسی و انگلیسی را به جدول نماد یا صدای جداگانه نگاشت کنید (برای نمونه نگاشت `q -> q1` و آداپتور انگلیسی به فارسی در `fa_tts.c` را ببینید).
+- **بارگذاری انتخابی باینری‌ها**: در صورت نیاز به حجم کمتر می‌توانید فایل‌های اختیاری (`pos_model.bin`، `ezafe_model.bin` یا `en_*.bin`) را بارگذاری نکنید یا مسیر هر فایل را با فلگ‌های `-d / -H / -r / -P / -Z / -L / -E / -R` جداگانه بدهید.
