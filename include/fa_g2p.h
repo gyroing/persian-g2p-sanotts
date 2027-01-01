@@ -7991,7 +7991,9 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
          * در v2 برای جلوگیری از مسدودسازی «در حالِ حرکت است / روشِ زندگی کردن»، صرفاً وقتی فعلِ w2
          * غیرربطی (خارج از sp.ez_copula_simple) و غیرمصدر (مختوم به «دن/تن» نباشد) باشد اعمال می‌شود */
         if (!w1_is_en && i + 2 < ntok && !toks[i + 2].is_en && fa_ez_is_lv_preverb(rules, w1)) {
-            int w2_can_verb = w2_is_verb || ((fa_dict_pos(d, w2) & FA_POS_VERB) != 0u);
+            uint8_t dpos2 = fa_dict_pos(d, w2);
+            int w2_pure_v = ((dpos2 & FA_POS_VERB) != 0u && (dpos2 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u);
+            int w2_can_verb = w2_is_verb || w2_pure_v || ((!pos || !pos->loaded) && (dpos2 & FA_POS_VERB) != 0u);
             int apply_g3 = (!use_v2 && w2_is_verb);
             if (use_v2 && w2_can_verb && !t0_ez) {
                 size_t w2l = strlen(w2);
