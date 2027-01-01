@@ -7784,6 +7784,60 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         uint8_t p1  = cpos[i + 1];
         uint8_t p2  = (i + 2 < ntok) ? cpos[i + 2] : 0u;
 
+        /* کسرهٔ اضافهٔ تاریخ و ساعت پس از عدد (چه عددی و چه حروفی):
+         *  ۱) عدد روز ماه (۱..۳۱) پیش از نام ماه‌های شمسی/میلادی/قمری (۱۹ دی -> نوزدهِ دی، ۲۲ بهمن -> بیست و دویِ بهمن)
+         *  ۲) عدد ساعت (۲..۱۲، یا ۱ در بافت ساعت) پیش از اوقات شبانه‌روز (۸ صبح، ۷ عصر، ۵ غروب، ۱۲ ظهر، ۳ بامداد)
+         *  ۳) عدد ساعت پیش از «شب» فقط در بافت ساعت (ساعت ۱۰ شب، از ۹ تا ۱۱ شب؛ نه مدت مثل «سه شب در هتل» یا «سه روز») */
+        if (!toks[i].has_ez && !toks[i + 1].is_en) {
+            const char *day_nums   = fa_rules_kv(rules, "sp.ez_day_nums");
+            const char *clk_nums   = fa_rules_kv(rules, "sp.ez_clock_nums");
+            const char *mon_words  = fa_rules_kv(rules, "sp.ez_month_words");
+            const char *time_words = fa_rules_kv(rules, "sp.ez_time_words");
+            const char *clk_cues   = fa_rules_kv(rules, "sp.ez_clock_cues");
+            int force_num_ez = 0;
+
+            if (day_nums && *day_nums && fa_space_list_contains(day_nums, w0) &&
+                !(fa_latin_letter_ipa(rules, w0, strlen(w0), NULL, NULL) &&
+                  fa_latin_letter_ipa(rules, w1, strlen(w1), NULL, NULL))) {
+                int is_big_num = (i >= 2 && toks[i - 1].w[0] == '\xD9' && toks[i - 1].w[1] == '\x88' && toks[i - 1].w[2] == '\0' &&
+                                  fa_ez_is_num_word(rules, toks[i - 2].w) &&
+                                  !fa_space_list_contains(day_nums, toks[i - 2].w));
+                if (!is_big_num && mon_words && *mon_words && fa_space_list_contains(mon_words, w1)) {
+                    int tir_blk = 0;
+                    if (strcmp(w1, "\xD8\xAA\xDB\x8C\xD8\xB1") == 0 && i + 2 < ntok) {
+                        const char *tb = fa_rules_kv(rules, "sp.ez_month_tir_block");
+                        if (tb && *tb && fa_space_list_contains(tb, toks[i + 2].w)) tir_blk = 1;
+                    }
+                    if (!tir_blk) force_num_ez = 1;
+                } else {
+                    int is_one = (strcmp(w0, "\xDB\x8C\xDA\xA9") == 0);
+                    int is_clk_n = (clk_nums && *clk_nums && fa_space_list_contains(clk_nums, w0));
+                    int has_clk_ctx = 0;
+                    if (clk_cues && *clk_cues) {
+                        for (size_t k = (i > 4 ? i - 4 : 0); k < i; k++) {
+                            if (fa_space_list_contains(clk_cues, toks[k].w)) { has_clk_ctx = 1; break; }
+                        }
+                    }
+                    if (!has_clk_ctx && i >= 2 &&
+                        strcmp(toks[i - 1].w, "\xD8\xAA\xD8\xA7") == 0 &&
+                        ((clk_nums && fa_space_list_contains(clk_nums, toks[i - 2].w)) ||
+                         strcmp(toks[i - 2].w, "\xDB\x8C\xDA\xA9") == 0)) {
+                        has_clk_ctx = 1; /* الگوی بازهٔ ساعتی: «از ۹ تا ۱۱ شب» */
+                    }
+                    if (!is_big_num && time_words && *time_words && fa_space_list_contains(time_words, w1)) {
+                        if (is_clk_n || (is_one && has_clk_ctx)) force_num_ez = 1;
+                    } else if (!is_big_num && strcmp(w1, "\xD8\xB4\xD8\xA8") == 0 && (is_clk_n || is_one) && has_clk_ctx) {
+                        force_num_ez = 1; /* شب فقط در بافت ساعت */
+                    }
+                }
+            }
+            if (force_num_ez) {
+                fabuf_append_n(out, FA_EZAFE_MARK, 3);
+                prev_injected_ez = 1;
+                continue;
+            }
+        }
+
         const char *v0 = fa_dict_find(d, w0);
         int t0_ez = 0, t0_adj = 0;
         if (v0) fa_ipa_strip_tags(v0, &t0_ez, &t0_adj);
@@ -8054,6 +8108,18 @@ static char *fa_inject_ezafe_ex(const char *marked, const FaDict *d,
             toks[ntok].has_ez  = 0;
             toks[ntok].letters = 2;
             toks[ntok].is_en   = 1;
+            ntok++;
+            p = cur_nx;
+            continue;
+        }
+        if (cur_cp == 0xE002u) {
+            /* نشانگر عدد «۹» (نُه): به‌عنوان توکن «نه» در بافت حفظ شود تا ۹ دی / ۲۹ بهمن / ساعت ۹ شب / از ۹ تا ۱۱ شب کسره بگیرند */
+            toks[ntok].raw_start = p;
+            toks[ntok].raw_end   = cur_nx;
+            strcpy(toks[ntok].w, "\xD9\x86\xD9\x87");
+            toks[ntok].has_ez  = 0;
+            toks[ntok].letters = 2;
+            toks[ntok].is_en   = 0;
             ntok++;
             p = cur_nx;
             continue;
