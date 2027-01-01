@@ -327,7 +327,18 @@ static int fa_homo_clause_ensure_init(FaHomoClauseCtx *ctx) {
         size_t start_off = (size_t)(ws - ctx->clause);
         size_t end_off   = (size_t)(s - ctx->clause);
         if (end_off > 65535u) break;
-        size_t clen = fa_hm_clean_token(ws, end_off - start_off, d->wbuf[d->nw], sizeof(d->wbuf[0]));
+        size_t tok_len = end_off - start_off;
+        size_t clen = 0;
+        if (tok_len == 3u && (unsigned char)ws[0] == 0xEE && (unsigned char)ws[1] == 0x80 &&
+            ((unsigned char)ws[2] == 0x81 || (unsigned char)ws[2] == 0x82)) {
+            /* حفظ نشانگر «و» (U+E001 / U+E002) به‌صورت توکن «و» تا POS و هموگراف مرز بند را گم نکنند */
+            d->wbuf[d->nw][0] = '\xD9';
+            d->wbuf[d->nw][1] = '\x88';
+            d->wbuf[d->nw][2] = '\0';
+            clen = 2u;
+        } else {
+            clen = fa_hm_clean_token(ws, tok_len, d->wbuf[d->nw], sizeof(d->wbuf[0]));
+        }
         if (clen > 0) {
             d->wlen[d->nw]      = (uint8_t)clen;
             d->tok_start[d->nw] = (uint16_t)start_off;
@@ -3450,22 +3461,36 @@ static char *fa_normalize_finalize_u32(const char *pre_text, const FaDict *d, co
                     size_t y_len     = re - (i + 2);
                     int vy_in_dic = (vav_y_len >= 2) && fa_u32_span_in_dict(d, compact.data + i + 1, vav_y_len);
                     int y_in_dic  = (y_len >= 2) && fa_u32_span_in_dict(d, compact.data + i + 2, y_len);
-                    if (vy_in_dic) {
-                        expand_as_conj = 0;
-                    } else if (expand_as_conj) {
-                        /* فقط اگر «Y» واقعاً در دیکشنری باشد (مثل رفت‌وآمد، حمل‌ونقل، سی‌وسه‌پل، سی‌وشش) */
-                        if (!y_in_dic || (y_len == 2 && !fa_u32_span_in_dict(d, compact.data + (i > 2 ? i - 2 : 0), i > 2 ? 2 : i))) {
-                            if (y_len < 3 && !y_in_dic) expand_as_conj = 0;
-                            else if (!y_in_dic) expand_as_conj = 0;
-                            else if (y_len == 2) {
-                                /* برای Y دوحرفی، تنها اگر جزء چپ هم واژهٔ دیکشنری باشد (مثل سی‌وشش، سی‌وسه‌پل، کم‌وبیش) */
-                                size_t ls2 = i;
-                                while (ls2 > 0 && fa_is_letter_cp(compact.data[ls2 - 1])) ls2--;
-                                if (!fa_u32_span_in_dict(d, compact.data + ls2, i - ls2)) expand_as_conj = 0;
-                            }
+                    /* اگر «X و Y» خود یک ترکیب عطفیِ ثبت‌شده در دیکشنری است (مثل آب و رنگ)، همیشه به عطف بشکند */
+                    int sp_idiom_in_dic = 0;
+                    if (y_len >= 2 && y_in_dic) {
+                        size_t ls2 = i;
+                        while (ls2 > start && fa_is_letter_cp(compact.data[ls2 - 1])) ls2--;
+                        size_t l2 = i - ls2;
+                        if (l2 >= 2 && l2 + 3 + y_len <= 48) {
+                            uint32_t sp3[48];
+                            memcpy(sp3, compact.data + ls2, l2 * sizeof(uint32_t));
+                            sp3[l2] = ' '; sp3[l2 + 1] = 0x0648; sp3[l2 + 2] = ' ';
+                            memcpy(sp3 + l2 + 3, compact.data + i + 2, y_len * sizeof(uint32_t));
+                            if (fa_u32_span_in_dict(d, sp3, l2 + 3 + y_len)) sp_idiom_in_dic = 1;
                         }
-                    } else if (is_zpre && !is_zsuf && y_len >= 2 && y_in_dic) {
+                    }
+                    if (sp_idiom_in_dic) {
                         expand_as_conj = 1;
+                    } else if (vy_in_dic) {
+                        expand_as_conj = 0;
+                    } else if (y_len >= 2 && y_in_dic) {
+                        /* حتی اگر «وY» با پیشوند پسوندی مثل «ور» شروع شود (مثل چپ‌وراست، پشت‌ورو، آب‌ورنگ، حال‌وروز)،
+                         * وقتی «وY» خودش واژهٔ دیکشنری نیست و «Y» هست، در واقع واو عطف است */
+                        if (y_len >= 3) {
+                            expand_as_conj = 1;
+                        } else {
+                            size_t ls2 = i;
+                            while (ls2 > 0 && fa_is_letter_cp(compact.data[ls2 - 1])) ls2--;
+                            expand_as_conj = fa_u32_span_in_dict(d, compact.data + ls2, i - ls2);
+                        }
+                    } else {
+                        expand_as_conj = 0;
                     }
                 }
                 if (expand_as_conj) {
@@ -4389,7 +4414,7 @@ static char *fa_strdup_strip_ez(const char *val) {
     return p;
 }
 
-static int fa_should_apply_dic_ezafe(const FaG2PRules *rules, const char *after_p,
+static int fa_should_apply_dic_ezafe(const FaDict *d, const FaG2PRules *rules, const char *after_p,
                                      const char *sp_mi, size_t mi_len,
                                      const char *sp_nemi, size_t nemi_len) {
     if (!after_p || !*after_p) return 0;
@@ -4439,9 +4464,13 @@ static int fa_should_apply_dic_ezafe(const FaG2PRules *rules, const char *after_
     next_w[nw_len] = '\0';
     if (nw_len == 0) return 0;
 
-    /* اگر واژهٔ بعدی پیشوند فعلی «می/نمی» (با یا بدون نیم‌فاصله) است، اضافه نگذار */
+    /* اگر واژهٔ بعدی پیشوند فعلی «می/نمی» (با یا بدون نیم‌فاصله) یا فعل صرف‌شدهٔ خالص است، اضافه نگذار */
     if (mi_len > 0 && nw_len == mi_len && memcmp(next_w, sp_mi, mi_len) == 0) return 0;
     if (nemi_len > 0 && nw_len == nemi_len && memcmp(next_w, sp_nemi, nemi_len) == 0) return 0;
+    if (d) {
+        uint8_t npos = fa_dict_pos(d, next_w);
+        if ((npos & FA_POS_VERB) != 0u && (npos & (FA_POS_NOUN | FA_POS_ADJ)) == 0u) return 0;
+    }
 
     const char *blk = fa_rules_kv(rules, "sp.ezafe_block_next");
     if (blk && *blk && fa_space_list_contains(blk, next_w)) return 0;
@@ -5045,6 +5074,58 @@ static char *fa_try_compound_split(const FaDict *d, const FaG2PRules *rules, con
                     return comb;
                 }
                 free(r_fb);
+            }
+        }
+    }
+
+    /* قاعدهٔ ترکیبات عطفیِ چسبیده «XوY» (مثل چپوراست، بالاوپایین، پشتورو، کموبیش) هنگامی که «X و Y» در دیکشنری باشد */
+    for (size_t sp = 4; sp + 4 <= wbytes; sp++) {
+        if ((unsigned char)wbuf[sp] == 0xD9 && (unsigned char)wbuf[sp + 1] == 0x88) {
+            size_t llen = sp;
+            const char *rptr = wbuf + sp + 2;
+            size_t rlen = wbytes - (sp + 2);
+            if (llen >= 4 && llen < 60 && rlen >= 4 && rlen < 60 &&
+                fa_count_utf8_letters(wbuf, llen) >= 2 && fa_count_utf8_letters(rptr, rlen) >= 2) {
+                char lbuf[64], rbuf[64];
+                memcpy(lbuf, wbuf, llen); lbuf[llen] = '\0';
+                memcpy(rbuf, rptr, rlen); rbuf[rlen] = '\0';
+                if (fa_vav_is_dict_idiom(d, lbuf, llen, rbuf, rlen)) {
+                    const char *lval = fa_dict_find(d, lbuf);
+                    const char *rval = fa_dict_find(d, rbuf);
+                    if (lval && rval) {
+                        size_t lvlen = fa_ipa_strip_ez(lval, NULL);
+                        size_t rvlen = fa_ipa_strip_ez(rval, NULL);
+                        while (lvlen > 0 && lval[lvlen - 1] == ' ') lvlen--;
+                        while (rvlen > 0 && rval[rvlen - 1] == ' ') rvlen--;
+                        /* بررسی مصوت پایانی جزء اول برای درج میانجی j پیش از o (مثل بالاوپایین -> bɑlɑjopɑjˈiːn) */
+                        int l_vowel = 0;
+                        if (lvlen > 0) {
+                            size_t e = lvlen;
+                            unsigned last = 0;
+                            for (int pass = 0; pass < 2 && e > 0; pass++) {
+                                size_t b = e - 1;
+                                while (b > 0 && (((unsigned char)lval[b] & 0xC0) == 0x80)) b--;
+                                unsigned cp = 0;
+                                utf8_next(lval + b, &cp);
+                                e = b;
+                                last = cp;
+                                if (cp != 0x02D0) break;
+                            }
+                            if (last == 'a' || last == 'e' || last == 'i' || last == 'o' || last == 'u' ||
+                                last == 0x0251 || last == 0x0259 || last == 0x025B || last == 0x0254 || last == 0x00E6) {
+                                l_vowel = 1;
+                            }
+                        }
+                        size_t cap = lvlen + rvlen + 12;
+                        char *comb = (char *)xmalloc(cap);
+                        size_t olen = 0;
+                        fa_append_ipa_with_stress(&comb, &olen, &cap, lval, lvlen, 1, 0);
+                        if (l_vowel) fa_append_ipa_with_stress(&comb, &olen, &cap, "jo", 2, 0, 0);
+                        else         fa_append_ipa_with_stress(&comb, &olen, &cap, "o", 1, 0, 0);
+                        fa_append_ipa_with_stress(&comb, &olen, &cap, rval, rvlen, 0, 0);
+                        return comb;
+                    }
+                }
             }
         }
     }
@@ -5679,15 +5760,22 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
             }
         }
 
-        /* تطبیق ریشه‌ای پیشوند فعلی «می‌/نمی‌» با صورت چسبیده در دیکشنری (بدون نیاز به تکرار مدخل‌های نیم‌فاصله‌دار) */
+        /* تطبیق ریشه‌ای پیشوند فعلی «می‌/نمی‌» (با نیم‌فاصله یا فاصله) با صورت چسبیده در دیکشنری */
         if (matched_val && !zwnj_chain && !in_latin_word && (p == pword || p[-1] == ' ')) {
             int is_mi_pre   = (mi_len > 0 && (size_t)max_match_bytes == mi_len && memcmp(p, sp_mi, mi_len) == 0);
             int is_nemi_pre = (!is_mi_pre && nemi_len > 0 && (size_t)max_match_bytes == nemi_len && memcmp(p, sp_nemi, nemi_len) == 0);
-            if ((is_mi_pre || is_nemi_pre) &&
-                (unsigned char)p[max_match_bytes] == 0xE2 &&
-                (unsigned char)p[max_match_bytes + 1] == 0x80 &&
-                (unsigned char)p[max_match_bytes + 2] == 0x8C) {
-                const char *stem_p = p + max_match_bytes + 3;
+            int mi_sep = 0;
+            if (is_mi_pre || is_nemi_pre) {
+                if ((unsigned char)p[max_match_bytes] == 0xE2 &&
+                    (unsigned char)p[max_match_bytes + 1] == 0x80 &&
+                    (unsigned char)p[max_match_bytes + 2] == 0x8C) {
+                    mi_sep = 3;
+                } else if (p[max_match_bytes] == ' ') {
+                    mi_sep = 1;
+                }
+            }
+            if (mi_sep > 0) {
+                const char *stem_p = p + max_match_bytes + mi_sep;
                 const char *stem_e = stem_p;
                 char att_buf[128];
                 size_t att_len = (size_t)max_match_bytes;
@@ -5717,7 +5805,7 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                     att_buf[att_len] = '\0';
                     if (stem_let >= 2) {
                         const char *att_val = fa_dict_find(d, att_buf);
-                        if (att_val) {
+                        if (att_val && (mi_sep == 3 || (fa_dict_pos(d, att_buf) & FA_POS_VERB) != 0u)) {
                             /* محافظ ضدتله: فقط اگر تلفظِ صورت چسبیده الگوی پیشوند فعلی mi/nemi داشته باشد (نه میدان/میمون/میگو) */
                             int ok_prefix_ipa = 0;
                             if (is_nemi_pre) {
@@ -6145,9 +6233,23 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                 if (is_mi_zwnj_verb) {
                     matched_val = "m\xCB\x88i\xCB\x90";
                 } else if (!*word_end_p || !fa_wf_is_letter(after_cp)) {
-                    int is_nom = clitic_ipa ? fa_clitic_is_nominal(rules, tail_buf) : 0;
-                    const char *h_ipa = fa_homograph_resolve_ctx(&homo_ctx, p, (size_t)max_match_bytes, is_nom);
-                    if (h_ipa) matched_val = h_ipa;
+                    /* صفت مفعولی OOV (ریشهٔ ماضی + «ه» مثل خورده/خوانده/مانده/رانده/آورده): نباید توسط هموگراف التزامی ریشه (اگر/که) به مضارع برگردد */
+                    int is_past_part_clitic = 0;
+                    if (clitic_ipa &&
+                        (unsigned char)tail_buf[0] == 0xD9 && (unsigned char)tail_buf[1] == 0x87 &&
+                        tail_buf[2] == '\0' && max_match_bytes > 0 && max_match_bytes < 64) {
+                        char stem_tmp[64];
+                        memcpy(stem_tmp, p, (size_t)max_match_bytes);
+                        stem_tmp[max_match_bytes] = '\0';
+                        if ((fa_dict_pos(d, stem_tmp) & FA_POS_VERB) != 0u) {
+                            is_past_part_clitic = 1;
+                        }
+                    }
+                    if (!is_past_part_clitic) {
+                        int is_nom = clitic_ipa ? fa_clitic_is_nominal(rules, tail_buf) : 0;
+                        const char *h_ipa = fa_homograph_resolve_ctx(&homo_ctx, p, (size_t)max_match_bytes, is_nom);
+                        if (h_ipa) matched_val = h_ipa;
+                    }
                 }
             }
 
@@ -6236,7 +6338,7 @@ static char *text_to_ipa_ex(const char *text, const FaDict *d,
                 if (has_dic_ez && !in_latin_word) {
                     const char *after_m = p + max_match_bytes;
                     if (!is_split_prefix &&
-                        fa_should_apply_dic_ezafe(rules, after_m, sp_mi, mi_len, sp_nemi, nemi_len)) {
+                        fa_should_apply_dic_ezafe(d, rules, after_m, sp_mi, mi_len, sp_nemi, nemi_len)) {
                         fa_append_ipa_with_stress(&out, &out_len, &out_cap, FA_EZAFE_MARK, 3, 0, 0);
                     } else if (fa_is_known_prefix(rules, p, (size_t)max_match_bytes)) {
                         const char *nz = NULL;
@@ -7602,7 +7704,7 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                          fa_starts_with_mi_zwnj(w0, sp_mi, mi_len, sp_nemi, nemi_len) ||
                          fa_ez_has_indef_or_poss_clitic(d, w0) ||
                          (use_v2 ? (
-                             ((p0 & (FA_POS_CONJ | FA_POS_DET)) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+                             ((p0 & (FA_POS_CONJ | FA_POS_DET | FA_POS_VERB)) != 0u && (p0 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
                          ) : (
                              (blk_prev && *blk_prev && fa_space_list_contains(blk_prev, w0)) ||
                              ((p0 & (FA_POS_CONJ | FA_POS_DET | FA_POS_PRON | FA_POS_ADV | FA_POS_PREP)) != 0u) ||
@@ -7613,11 +7715,17 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         int w1_is_en = toks[i + 1].is_en;
         if (!w1_is_en && toks[i + 1].letters < 2) { prev_injected_ez = 0; continue; }
 
-        /* محافظ کدهای لاتین-عددی و علامت منفی/مثبت پیش از عدد (مثل اف-۱۶، منفی پنج) */
-        if (!w1_is_en && fa_ez_is_num_word(rules, w1)) {
-            const char *sign_w = fa_rules_kv(rules, "sp.num_sign_words");
-            if ((sign_w && *sign_w && fa_space_list_contains(sign_w, w0)) ||
-                fa_latin_letter_ipa(rules, w0, strlen(w0), NULL, NULL)) {
+        /* محافظ کدهای لاتین-عددی، مخفف‌های حروف لاتین (آی دی، سی دی، ال سی دی، دی وی دی، جی دی) و علامت منفی/مثبت */
+        if (!w1_is_en) {
+            if (fa_ez_is_num_word(rules, w1)) {
+                const char *sign_w = fa_rules_kv(rules, "sp.num_sign_words");
+                if ((sign_w && *sign_w && fa_space_list_contains(sign_w, w0)) ||
+                    fa_latin_letter_ipa(rules, w0, strlen(w0), NULL, NULL)) {
+                    prev_injected_ez = 0;
+                    continue;
+                }
+            } else if (fa_latin_letter_ipa(rules, w0, strlen(w0), NULL, NULL) &&
+                       fa_latin_letter_ipa(rules, w1, strlen(w1), NULL, NULL)) {
                 prev_injected_ez = 0;
                 continue;
             }
@@ -7651,7 +7759,7 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         int w1_blocked = (!w1_is_en) && (
             fa_starts_with_mi_zwnj(w1, sp_mi, mi_len, sp_nemi, nemi_len) ||
             (use_v2 ? (
-                ((p1 & FA_POS_CONJ) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
+                ((p1 & (FA_POS_CONJ | FA_POS_VERB)) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
             ) : (
                 (blk_next && *blk_next && fa_space_list_contains(blk_next, w1)) ||
                 ((p1 & (FA_POS_CONJ | FA_POS_PREP | FA_POS_DET)) != 0u) ||
@@ -7668,11 +7776,13 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
         }
 
         /* محافظ ۱: اگر جفت «W0 W1» خودش هم‌آیند/بایگرام در دیکشنری است، در v1 کسره تزریق نمی‌شود؛
-         * در v2 فقط اگر مدخل یک‌واژه‌ای/ادغام‌شده (بدون فاصله در IPA) باشد مسدود می‌شود تا بایگرام‌های هموگراف کسره بگیرند */
+         * در v2 فقط اگر مدخل یک‌واژه‌ای/ادغام‌شده (بدون فاصله در IPA) باشد مسدود می‌شود تا بایگرام‌های هموگراف کسره بگیرند.
+         * همچنین اگر شکل نیم‌فاصله‌دار یا چسبیدهٔ «W0‌W1 / W0W1» در دیکشنری ثبت شده (به‌جز پیشوندهای |ez)
+         * یا جزء دوم جزو پسوندهای ترکیبی مقید (sp.ez_compound_tails مثل دیدگی، کننده، گذاری، سوزی، نوردی) باشد، کسره نمی‌گیرد. */
         int is_mw = 0;
         if (!w1_is_en) {
             size_t l0 = strlen(w0), l1 = strlen(w1);
-            if (l0 + 1 + l1 < 128) {
+            if (l0 + 4 + l1 < 128) {
                 char pair[128];
                 memcpy(pair, w0, l0);
                 pair[l0] = ' ';
@@ -7685,6 +7795,23 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
                         size_t mv_len = fa_ipa_strip_ez(mv, NULL);
                         if (memchr(mv, ' ', mv_len) == NULL) is_mw = 1;
                     }
+                }
+                if (!is_mw && !t0_ez && (p0 & (FA_POS_PREP | FA_POS_CONJ | FA_POS_DET | FA_POS_PRON)) == 0u) {
+                    char zw_pair[128], jn_pair[128];
+                    memcpy(zw_pair, w0, l0);
+                    zw_pair[l0] = '\xE2'; zw_pair[l0 + 1] = '\x80'; zw_pair[l0 + 2] = '\x8C';
+                    memcpy(zw_pair + l0 + 3, w1, l1 + 1);
+                    memcpy(jn_pair, w0, l0);
+                    memcpy(jn_pair + l0, w1, l1 + 1);
+                    if (fa_dict_find(d, zw_pair) != NULL || fa_dict_find(d, jn_pair) != NULL) {
+                        is_mw = 1;
+                    }
+                }
+            }
+            if (!is_mw && !t0_ez && (p0 & (FA_POS_PREP | FA_POS_CONJ | FA_POS_DET | FA_POS_PRON)) == 0u) {
+                const char *ctails = fa_rules_kv(rules, "sp.ez_compound_tails");
+                if (ctails && *ctails && fa_space_list_contains(ctails, w1)) {
+                    is_mw = 1;
                 }
             }
         }
@@ -7707,6 +7834,14 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
             }
         }
         if (w2_is_num_sign_block) { prev_injected_ez = 0; continue; }
+
+        /* محافظ صفت مفعولی + فعل کمکی (ماضی نقلی/بعید/مجهول مثل شکست خورده است، انجام شده بود، آغاز کرده است):
+         * هیچ واژه‌ای پیش از فعل مرکب ماضی نقلی/مجهول کسرهٔ اضافه نمی‌گیرد */
+        if (use_v2 && !w1_is_en && !t1_adj && (w2_is_copula_block || w2_is_verb) &&
+            fa_ez_is_past_participle(d, rules, w1)) {
+            prev_injected_ez = 0;
+            continue;
+        }
 
         /* محافظ ۳: پیش‌فعل فعل مرکب + فعل صرف‌شده (داده از sp.ez_lv_preverbs در fa_rules.bin)
          * در v2 برای جلوگیری از مسدودسازی «در حالِ حرکت است / روشِ زندگی کردن»، صرفاً وقتی فعلِ w2

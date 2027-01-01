@@ -77,6 +77,9 @@ ADVS = {
     "کاش", "بیرون", "چطوری", "کجایی", "آره", "انگار", "بیزحمت",
     "آروم", "یهویی", "اصن", "واقعن", "حتمن", "قطعن", "بازم", "یواش", "یواشکی",
     "چیکار", "هیچوقت", "همش", "بی‌خیال", "الکی", "راحت", "سریع",
+    "به‌ویژه", "به\u200cویژه", "بویژه", "به‌خصوص", "بخصوص", "به‌طور", "بطور",
+    "به‌طورکلی", "به‌شدت", "به‌سرعت", "به‌زودی", "به‌تازگی", "به‌ندرت",
+    "به‌راحتی", "به‌سختی", "به‌خوبی", "به‌درستی",
 }
 
 COPULA_AUX = {
@@ -368,11 +371,14 @@ def infer_pos_flags(word: str, ipa_val: str, homo_verb_keys: set[str], homo_noun
     if w_clean in DET_PRON_AMBIG:
         flags |= (FA_POS_DET | FA_POS_PRON)
 
-    # Productive verbal prefix می/نمی + verb ending
+    # Productive verbal prefix می/نمی + verb ending (verified phonetically via IPA so nouns like میادین/میکروفون/میانه/میگرن never get tagged VERB)
     if (w_clean.startswith("می") or w_clean.startswith("نمی")) and len(w_clean) >= 4:
         if any(w_clean.endswith(s) for s in ("م", "ی", "د", "یم", "ید", "ند", "ه", "ن")):
-            # Exclude obvious nouns like میدان، میمون، میوه، میزان، میلاد، میراث، میزبان، میناکاری، میلیون
-            if not any(w_clean.startswith(x) for x in ("میدان", "میمون", "میوه", "میزان", "میلاد", "میراث", "میزبان", "میهن", "میهم", "مینا", "میلی", "میرزا")):
+            is_mi_verb_ipa = (
+                ipa_val.startswith(("mˈiː", "nˈemiː", "nˈemi"))
+                or (word.startswith(("می\u200c", "نمی\u200c")) and ipa_val.startswith(("mi", "mˈi", "mˌi", "nemi", "nˈemi", "nˌemi")))
+            )
+            if is_mi_verb_ipa:
                 flags |= FA_POS_VERB
 
     # Comparative / superlative adjectives (also adverbial: زودتر، سریع‌تر، بیشتر)
@@ -505,6 +511,10 @@ def pack_dic(dic_path: Path, out_path: Path, homograph_path: Path | None) -> Non
                 zwnj_mirrors[stripped] = v
         if "\u200cال" in k:
             stripped = k.replace("\u200cال", "ال")
+            if stripped not in words:
+                zwnj_mirrors[stripped] = v
+        if "\u200cو" in k and " " not in k:
+            stripped = k.replace("\u200cو", "و")
             if stripped not in words:
                 zwnj_mirrors[stripped] = v
         if k.startswith(("می\u200c", "نمی\u200c")) and " " not in k:
