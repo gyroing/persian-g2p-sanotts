@@ -307,7 +307,7 @@ echo "رادیو و تلویزیون و کتاب و دفتر." | ./extra/fa2ipa 
 ## Editing Homographs & Running Tests
 
 - Open [`tools/homograph_editor-v4.html`](tools/homograph_editor-v4.html) in any browser to visually inspect and edit `data/homograph_bundle.json`, then run `./build.sh`.
-- Run the **223-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, `و` `va`/`o`, Contemporary Political Figures, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
+- Run the **226-case** automated regression suite (Persian, Conjugated Verbs, Colloquial Persian, Dates, Ezafe, `و` `va`/`o`, Contemporary Political Figures, Anti-FP News, Viterbi POS, Mixed Code-Switching, English & Homographs):
 
 ```bash
 python3 tests/run_tests.py
@@ -363,6 +363,6 @@ python3 tests/run_tests.py
 │   ├── fa2ipa.c                # Standalone text -> IPA / POS / language-tagged stream CLI
 │   └── fa_lf_formant.c         # Standalone C99 LF-Klatt formant synthesizer
 ├── tests/
-│   └── run_tests.py            # Automated 223-case Persian/Homograph/POS/Ezafe/Date/English regression suite
+│   └── run_tests.py            # Automated 226-case Persian/Homograph/POS/Ezafe/Date/English regression suite
 └── LICENSE                     # CC BY 4.0
 ```

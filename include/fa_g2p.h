@@ -1095,8 +1095,8 @@ static const char *fa_homograph_resolve_ctx(FaHomoClauseCtx *ctx,
         int dist = (i < tok_s) ? (tok_s - i) : (i - tok_e);
         int weight = (dist == 1) ? 4 : ((dist == 2) ? 3 : ((dist <= 5) ? 2 : 1));
         for (uint8_t r = 0; r < n_read; r++) {
-            /* در rule_id=5 (ماضی در برابر التزامی)، ادات التزام (باید/شاید/ممکن/تا) فقط قبل از فعل اعتبار دارند */
-            if (rule_id == 5 && r == 1 && i > tok_e) continue;
+            /* در rule_id=5 و rule_id=10 (ماضی در برابر التزامی مثل ماند/خورد/آورد)، ادات التزام فقط قبل از فعل اعتبار دارند */
+            if ((rule_id == 5 || rule_id == 10) && r == 1 && i > tok_e) continue;
             if (s_cue[r] != FA_HOMO_NO_CUE &&
                 fa_hm_word_in_list(hb, d->wbuf[i], d->wlen[i], fa_fh_cue_str(hb, s_cue[r]))) {
                 scores[r] += weight * 2;
@@ -2331,6 +2331,32 @@ static void fa_numbers_to_words(FaBuf *buf, const FaG2PRules *rules) {
                 memcpy(frac, s + f_start, frac_len);
                 frac[frac_len] = '\0';
                 i = f_end;
+            }
+        } else if (!prev_is_dot) {
+            /* نگارش اعشار با کامای چسبیده بین دو عدد فارسی/لاتین (۸,۴ یا ۳,۱۴ یا ۸،۴):
+             * فقط وقتی بدون فاصله، غیرتکراری (نه فهرست مثل ۱,۲,۳) و دارای ۱ یا ۲ رقم اعشار باشد
+             * (جداکنندهٔ ۳رقمی هزارگان مثل ۱,۰۰۰ و ۱۲,۵۰۰ پیش‌تر در fa_transform_thousands_and_neg پردازش شده است) */
+            int prev_is_comma = (w_start > 0 && s[w_start - 1] == ',') ||
+                                (w_start >= 2 && (unsigned char)s[w_start - 2] == 0xD8 && (unsigned char)s[w_start - 1] == 0x8C);
+            size_t c_sep = 0;
+            if (!prev_is_comma) {
+                if (i + 1 < n && s[i] == ',' && fa_is_digit(s[i + 1])) c_sep = 1;
+                else if (i + 2 < n && (unsigned char)s[i] == 0xD8 && (unsigned char)s[i + 1] == 0x8C && fa_is_digit(s[i + 2])) c_sep = 2;
+            }
+            if (c_sep > 0) {
+                size_t f_start = i + c_sep;
+                size_t f_end = f_start;
+                while (f_end < n && fa_is_digit(s[f_end])) f_end++;
+                size_t fl = f_end - f_start;
+                int next_is_comma_digit = (f_end + 1 < n && s[f_end] == ',' && fa_is_digit(s[f_end + 1])) ||
+                                          (f_end + 2 < n && (unsigned char)s[f_end] == 0xD8 && (unsigned char)s[f_end + 1] == 0x8C && fa_is_digit(s[f_end + 2]));
+                if ((fl == 1 || fl == 2) && !next_is_comma_digit) {
+                    frac_len = fl;
+                    frac = (char *)xmalloc(frac_len + 1);
+                    memcpy(frac, s + f_start, frac_len);
+                    frac[frac_len] = '\0';
+                    i = f_end;
+                }
             }
         }
 
@@ -6959,6 +6985,16 @@ static int fa_read_clean_token(const char *p, char *out_buf, size_t out_cap,
         q += 3; /* نشانگر لاتین */
     }
     while (*q) {
+        if ((unsigned char)q[0] == 0xEE && (unsigned char)q[1] == 0x80 && (unsigned char)q[2] == 0x83) {
+            /* U+E003 (تنوین اً): به‌صورت «اً» حفظ شود تا POS قید تنوین‌دار را ADV بشناسد و بند نشکند */
+            if (n + 4 < out_cap) {
+                memcpy(out_buf + n, "\xD8\xA7\xD9\x8B", 4);
+                n += 4;
+                letters++;
+            }
+            q += 3;
+            continue;
+        }
         if ((unsigned char)q[0] == 0xEE && (unsigned char)q[1] == 0x80 && (unsigned char)q[2] == 0x84) {
             if (has_ez_mark_out) *has_ez_mark_out = 1;
             q += 3;
@@ -7321,6 +7357,49 @@ static uint8_t fa_pos_oov_morph_mask(const FaDict *d, const char *word) {
         };
         if (fa_pos_ends_any(w, wl, PART_SUFS, sizeof(PART_SUFS)/sizeof(PART_SUFS[0]))) m |= (FA_POS_NOUN | FA_POS_ADJ | FA_POS_VERB);
     }
+    /* صفت مفعولی + فعل معین چسبیده/نیم‌فاصله‌دار (کرده‌اند، شده‌اند، گفته‌ام، داده‌ایم، گرفته‌اید) */
+    if (m == 0u && nch >= 5 && wl >= 8) {
+        static const char *const PERF_SUFS[] = {
+            "\xD9\x87\xD8\xA7\xD9\x86\xD8\xAF", /* هاند */
+            "\xD9\x87\xD8\xA7\xDB\x8C\xD9\x85", /* هایم */
+            "\xD9\x87\xD8\xA7\xDB\x8C\xD8\xAF", /* هاید */
+            "\xD9\x87\xD8\xA7\xD9\x85",         /* هام */
+            "\xD9\x87\xD8\xA7\xDB\x8C"          /* های */
+        };
+        static const char *const PERF_STEMS[] = {
+            "\xDA\xA9\xD8\xB1\xD8\xAF",         /* کرد */
+            "\xD8\xB4\xD8\xAF",                 /* شد */
+            "\xD8\xA8\xD9\x88\xD8\xAF",         /* بود */
+            "\xD8\xAF\xD8\xA7\xD8\xAF",         /* داد */
+            "\xDA\xAF\xD9\x81\xD8\xAA",         /* گفت */
+            "\xDA\xAF\xD8\xB1\xD9\x81\xD8\xAA", /* گرفت */
+            "\xDB\x8C\xD8\xA7\xD9\x81\xD8\xAA", /* یافت */
+            "\xD8\xB1\xD9\x81\xD8\xAA",         /* رفت */
+            "\xD8\xA2\xD9\x85\xD8\xAF",         /* آمد */
+            "\xD8\xB3\xD8\xA7\xD8\xAE\xD8\xAA", /* ساخت */
+            "\xD9\x86\xD9\x88\xD8\xB4\xD8\xAA", /* نوشت */
+            "\xD8\xAE\xD9\x88\xD8\xA7\xD9\x86\xD8\xAF", /* خواند */
+            "\xD9\x85\xD8\xA7\xD9\x86\xD8\xAF", /* ماند */
+            "\xD8\xAE\xD9\x88\xD8\xB1\xD8\xAF", /* خورد */
+            "\xD8\xA2\xD9\x88\xD8\xB1\xD8\xAF", /* آورد */
+            "\xD8\xAF\xDB\x8C\xD8\xAF",         /* دید */
+            "\xD8\xB2\xD8\xAF"                  /* زد */
+        };
+        for (size_t pi = 0; pi < sizeof(PERF_SUFS) / sizeof(PERF_SUFS[0]); pi++) {
+            size_t pl = strlen(PERF_SUFS[pi]);
+            if (wl > pl + 3 && memcmp(w + wl - pl, PERF_SUFS[pi], pl) == 0) {
+                size_t sl = wl - pl;
+                for (size_t si = 0; si < sizeof(PERF_STEMS) / sizeof(PERF_STEMS[0]); si++) {
+                    size_t stl = strlen(PERF_STEMS[si]);
+                    if (sl >= stl && memcmp(w + sl - stl, PERF_STEMS[si], stl) == 0) {
+                        m |= FA_POS_VERB;
+                        break;
+                    }
+                }
+                if (m) break;
+            }
+        }
+    }
     /* «ی» نکره/نسبی و ضمایر ملکی (-م/-ت/-ش) روی ریشهٔ دیکشنری (پیش از پسوند ماضی تا «جدیدی/دوستم» فعل نشود!) */
     if (m == 0u && nch >= 4 && wl >= 4 && d) {
         int is_ye = ((unsigned char)w[wl - 2] == 0xDB && (unsigned char)w[wl - 1] == 0x8C);
@@ -7591,6 +7670,16 @@ static int fa_ez_is_past_participle(const FaDict *d, const FaG2PRules *rules, co
     return (parts && *parts && fa_space_list_contains(parts, w)) ? 1 : 0;
 }
 
+static int fa_raw_has_tanvin(const char *s, const char *e) {
+    if (!s || !e) return 0;
+    for (const unsigned char *p = (const unsigned char *)s; p < (const unsigned char *)e; p++) {
+        if (p + 1 < (const unsigned char *)e && p[0] == 0xD9 && p[1] == 0x8B) return 1;
+        if (p + 2 < (const unsigned char *)e && p[0] == 0xEE && p[1] == 0x80 && p[2] == 0x83) return 1;
+    }
+    if ((unsigned char)e[0] == 0xEE && (unsigned char)e[1] == 0x80 && (unsigned char)e[2] == 0x83) return 1;
+    return 0;
+}
+
 static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t ntok,
                                const FaDict *d, const FaG2PRules *rules,
                                const FaEzafeModel *ez, const FaPosModel *pos,
@@ -7758,6 +7847,7 @@ static void fa_ez_flush_clause(FaBuf *out, const FaEzClauseTok *toks, size_t nto
 
         int w1_blocked = (!w1_is_en) && (
             fa_starts_with_mi_zwnj(w1, sp_mi, mi_len, sp_nemi, nemi_len) ||
+            fa_raw_has_tanvin(toks[i + 1].raw_start, toks[i + 1].raw_end) ||
             (use_v2 ? (
                 ((p1 & (FA_POS_CONJ | FA_POS_VERB)) != 0u && (p1 & (FA_POS_NOUN | FA_POS_ADJ)) == 0u)
             ) : (
